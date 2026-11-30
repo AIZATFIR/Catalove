@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f6">
+  <title>Catalove — Launch Gate</title>
+  <link rel="stylesheet" href="/launch-gate/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail">
+      <a class="brand" href="#overview" aria-label="Catalove Launch Gate">
+        <span class="brand-mark">c</span><span><strong>catalove</strong><small>launch gate</small></span>
+      </a>
+      <div class="rail-caption">RUANG KERJA</div>
+      <nav class="nav" aria-label="Navigasi utama">
+        <button class="nav-item active" data-page="overview"><span class="nav-icon">◫</span> Ringkasan</button>
+        <button class="nav-item" data-page="pr"><span class="nav-icon">⑂</span> PR & review</button>
+        <button class="nav-item" data-page="infra"><span class="nav-icon">◈</span> Infrastruktur</button>
+        <button class="nav-item" data-page="checks"><span class="nav-icon">✓</span> Checklist launch</button>
+        <button class="nav-item" data-page="journal"><span class="nav-icon">≡</span> Catatan pemeriksaan</button>
+        <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span> Parameter</button>
+      </nav>
+      <div class="rail-bottom">
+        <div class="privacy-note"><span class="lock">▣</span><div><strong>Disimpan di browser ini</strong><small>Ekspor JSON untuk pindah perangkat.</small></div></div>
+        <div class="saved-state"><i></i><span id="save-indicator">Tersimpan otomatis</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb"><span>Catalove</span><b>/</b><strong id="page-crumb">Ringkasan</strong></div>
+        <div class="top-actions">
+          <span class="snapshot"><i class="live-dot"></i> Snapshot PR <span id="snapshot-date">29 Nov 2026</span></span>
+          <button class="button ghost small" id="export-btn">Ekspor progres</button>
+          <button class="button ghost small" id="import-btn">Impor JSON</button>
+          <input type="file" id="import-file" accept="application/json,.json" hidden>
+        </div>
+      </header>
+
+      <section class="page active" id="page-overview">
+        <div class="page-heading">
+          <div><div class="eyebrow">REVIEW PRODUKSI · PR #1</div><h1>Siap diluncurkan?<br><span>Pastikan buktinya.</span></h1><p class="lead">Satu tempat untuk memeriksa source, database, deployment, pemulihan, dan keputusan launch Catalove.</p></div>
+          <div class="pr-pill"><span class="pill-dot warning"></span><div><strong id="pr-state-title">Open · Draft</strong><small id="pr-branch-head">catalove/hosted-catalog</small></div><a id="pr-link" href="https://github.com/AIZATFIR/Catalove/pull/1" target="_blank" rel="noreferrer">Buka PR</a></div>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-label">TERVERIFIKASI</div><div class="stat-line"><strong id="verified-count">0</strong><span class="stat-unit">dari <b id="check-count">0</b> pemeriksaan</span></div><div class="progress-track"><span id="overall-progress"></span></div></article>
+          <article class="stat-card"><div class="stat-label">BLOCKER PRIORITAS</div><div class="stat-line"><strong id="blocker-count">0</strong><span class="tag tag-red">menghalangi launch</span></div><small class="stat-note" id="blocker-caption">Belum ada blocker terverifikasi.</small></article>
+          <article class="stat-card"><div class="stat-label">GATE PERSETUJUAN</div><div class="stat-line"><strong id="approval-count">0</strong><span class="tag tag-amber">write atau deploy</span></div><small class="stat-note">Approval dicatat terpisah; dashboard tidak mengeksekusi tindakan.</small></article>
+          <article class="stat-card"><div class="stat-label">HEAD YANG DITINJAU</div><div class="stat-line sha-line"><code id="head-short">—</code><button class="copy-button" id="copy-head" aria-label="Salin SHA">Salin</button></div><small class="stat-note">Bandingkan dengan SHA build dan deployment.</small></article>
+        </div>
+
+        <div class="content-grid">
+          <section class="panel matrix-panel">
+            <div class="panel-header"><div><div class="eyebrow">BUKTI SAAT INI</div><h2>Matriks verifikasi</h2></div><button class="text-button" data-nav="checks">Semua pemeriksaan </button></div>
+            <div class="matrix-wrap"><table class="matrix"><thead><tr><th>AREA</th><th>STATUS</th><th>BUKTI TERAKHIR</th><th></th></tr></thead><tbody id="matrix-body"></tbody></table></div>
+            <div class="legend"><span><i class="legend-dot green"></i>Terverifikasi</span><span><i class="legend-dot amber"></i>Diklaim / menunggu bukti</span><span><i class="legend-dot red"></i>Blocker</span><span><i class="legend-dot grey"></i>Belum dicek</span></div>
+          </section>
+          <aside class="panel next-panel">
+            <div class="eyebrow">LANGKAH PALING AMAN</div><h2 id="next-title">Mulai dari pemeriksaan read-only</h2><p id="next-copy"></p>
+            <div class="next-meta"><span class="tag" id="next-type">READ-ONLY</span><span id="next-area"></span></div>
+            <button class="button primary full" id="next-action">Buka langkah pemeriksaan</button>
+            <div class="separator"></div>
+            <div class="approval-callout"><span class="approval-icon">!</span><div><strong>External write dan deploy</strong><p>Perlu persetujuan eksplisit untuk target, commit, dan tindakan. Status checklist tidak menjadi izin otomatis.</p></div></div>
+          </aside>
+        </div>
+
+        <section class="section-block">
+          <div class="section-title"><div><div class="eyebrow">URUTAN VALIDASI</div><h2>Kerjakan dari risiko terkecil</h2></div><span class="subtle">Read-only dulu · approval sebelum perubahan live</span></div>
+          <div class="sequence" id="sequence-list"></div>
+        </section>
+        <section class="panel priority-panel"><div class="panel-header"><div><div class="eyebrow">BELUM SIAP LAUNCH</div><h2>Blocker dan risiko aktif</h2></div><button class="button ghost small" data-nav="journal">Catat hasil cek</button></div><div id="blocker-list" class="blocker-list"></div></section>
+      </section>
+
+      <section class="page" id="page-pr">
+        <div class="page-heading compact"><div><div class="eyebrow">GITHUB · AIZATFIR/CATALOVE</div><h1>Alur review PR <span>#1</span></h1><p class="lead">Ringkasan bersumber dari GitHub saat dashboard disiapkan. Refresh bukti dengan pemeriksaan baru.</p></div><a class="button primary" href="https://github.com/AIZATFIR/Catalove/pull/1" target="_blank" rel="noreferrer">Lihat PR di GitHub</a></div>
+        <div class="pr-overview-grid">
+          <article class="panel pr-main"><div class="pr-top"><div><span class="tag tag-amber">OPEN · DRAFT</span><h2 id="pr-title">feat: prepare Catalove for hosted client catalogs</h2></div><a id="pr-url-short" href="https://github.com/AIZATFIR/Catalove/pull/1" target="_blank" rel="noreferrer">#1</a></div>
+            <p class="pr-description">Fondasi katalog multi-store: data tenant, produk, pesanan, upload, onboarding, kuota, export, dan offboarding. PR menyebut belum mengubah production.</p>
+            <div class="branch-row"><div><small>BASE</small><code id="base-branch">main · fdb63e4</code></div><span class="branch-arrow">←</span><div><small>HEAD</small><code id="head-branch">catalove/hosted-catalog · c4e28b8</code></div></div>
+            <div class="status-box"><div class="status-heading"><strong>Commit status yang diperiksa</strong><span class="tag tag-green">1 check sukses</span></div><div class="status-row"><span class="checkmark">✓</span><span>Vercel preview</span><a id="preview-url" href="https://catalove-git-catalove-hosted-ca-bd987b-zafirs-projects-5b3c6ef2.vercel.app" target="_blank" rel="noreferrer">Ready</a></div><div class="status-row muted-row"><span class="empty-mark">—</span><span>GitHub Actions status tidak tampak pada status API saat dicek</span><b>Belum ada bukti status</b></div></div>
+            <div class="pr-actions"><div><strong>Reviews</strong><small>0 review submissions · 0 inline threads pada pemeriksaan ini.</small></div><span class="tag tag-grey">Belum disetujui</span></div>
+          </article>
+          <aside class="panel pr-gates"><div class="eyebrow">GATE MERGE</div><h2>Jangan merge dari klaim PR saja.</h2><ul class="gate-list"><li><span class="gate-check done">✓</span><div><strong>Head dan target branch diketahui</strong><small id="merge-head-copy">Head PR sesuai snapshot yang dicatat.</small></div></li><li><span class="gate-check pending">2</span><div><strong>CI dan review manusia lengkap</strong><small>Pastikan workflow test, lint, tenant DB, dan review terbaru ada di GitHub.</small></div></li><li><span class="gate-check pending">3</span><div><strong>Launch gate production terverifikasi</strong><small>Database, owner, backup, Cloud Run, health, serta URL Vercel harus jelas.</small></div></li></ul><div class="approval-callout"><span class="approval-icon">!</span><div><strong>Merge PR adalah tindakan eksternal</strong><p>Catat scope approval dan SHA yang akan di-merge. Approval tidak menekan tombol GitHub.</p></div></div><button class="button ghost full" data-nav="checks">Buka checklist launch</button></aside>
+        </div>
+        <section class="section-block"><div class="section-title"><div><div class="eyebrow">CATATAN SOURCE</div><h2>Yang disebut PR — belum tentu bukti live</h2></div></div><div class="claim-grid"><article class="claim-card"><span class="tag tag-amber">KLAIM DOKUMEN</span><h3>Enam migration sudah diterapkan</h3><p>README pada head PR menyatakan history lokal dan remote cocok. Periksa project ref lalu lihat `supabase migration list` sebelum status menjadi terverifikasi.</p></article><article class="claim-card"><span class="tag tag-amber">KLAIM DOKUMEN</span><h3>Owner belum memiliki membership</h3><p>Dokumen PR menyatakan tabel membership masih kosong. Verifikasi Auth user dan store target sebelum meminta approval untuk memberi role owner.</p></article><article class="claim-card"><span class="tag tag-amber">KLAIM DOKUMEN</span><h3>Preview tidak sama dengan production</h3><p>Vercel preview untuk head sukses. Dokumen PR menyebut production belum melayani branch ini; cek domain dan deployed commit secara terpisah.</p></article></div></section>
+      </section>
+
+      <section class="page" id="page-infra">
+        <div class="page-heading compact"><div><div class="eyebrow">TARGET PRODUCTION</div><h1>Infrastruktur <span>& recovery</span></h1><p class="lead">Cek identitas target sebelum mengubah resource apa pun. Nilai berikut bisa diedit di Parameter.</p></div><button class="button ghost" data-nav="settings">Edit parameter</button></div>
+        <div class="infra-summary-grid">
+          <article class="panel infra-card"><div class="infra-icon supa">DB</div><div><div class="eyebrow">SUPABASE</div><h2 id="infra-project-ref">vrugrxcajlkhsvmnayfc</h2><p>Project ref yang disebut dalam progres PR. Koneksi live belum diverifikasi independen.</p></div><span id="infra-supabase-status" class="tag tag-amber">Klaim · cek ulang</span></article>
+          <article class="panel infra-card"><div class="infra-icon run">CR</div><div><div class="eyebrow">CLOUD RUN</div><h2 id="infra-run-url">URL belum dicatat</h2><p>Region, image digest, revision aktif, service account, dan environment runtime belum terkonfirmasi.</p></div><span class="tag tag-red">Belum deploy</span></article>
+          <article class="panel infra-card"><div class="infra-icon vercel">V</div><div><div class="eyebrow">VERCEL PRODUCTION</div><h2 id="infra-vercel-url">catalove.vercel.app</h2><p>Bandingkan commit produksi dengan head PR; preview Ready tidak membuktikan production URL.</p></div><span class="tag tag-amber">Branch mismatch diklaim</span></article>
+        </div>
+        <section class="panel migration-panel"><div class="panel-header"><div><div class="eyebrow">HISTORY DATABASE</div><h2>Enam migration Catalove</h2><p class="subtle">Klaim pada README: seluruhnya applied dan cocok. Belum diverifikasi dari CLI / dashboard live.</p></div><span class="tag tag-amber">Klaim · 0/6 diverifikasi</span></div><div id="migration-list" class="migration-list"></div><div class="note-strip"><strong>Urutan aman:</strong> pastikan project ref sama persis → baca status migration → cek tabel, RLS, bucket, dan seed → simpan bukti. Jangan jalankan `db push` pada tahap verifikasi.</div></section>
+        <div class="infra-two-col"><section class="panel"><div class="eyebrow">RECOVERY</div><h2>Backup & restore drill</h2><p class="subtle">PR menyebut project memakai Supabase Free. Backup otomatis belum terbukti; rencana, titik pemulihan, dan restore drill belum tercatat.</p><div id="backup-list" class="mini-checks"></div></section><section class="panel"><div class="eyebrow">RUNTIME</div><h2>Health & smoke check</h2><p class="subtle">Gunakan URL produksi yang benar dan tes terhadap build/commit yang sedang dipertimbangkan.</p><div id="health-list" class="mini-checks"></div></section></div>
+      </section>
+
+      <section class="page" id="page-checks">
+        <div class="page-heading compact"><div><div class="eyebrow">GATE SEBELUM LAUNCH</div><h1>Checklist <span>yang bisa diaudit</span></h1><p class="lead">Perbarui status hanya setelah bukti, target, dan commit tercatat.</p></div><button class="button primary" data-nav="journal">+ Catat pemeriksaan</button></div>
+        <div class="filter-row"><div class="filter-tabs"><button class="filter active" data-filter="all">Semua</button><button class="filter" data-filter="blocker">Blocker</button><button class="filter" data-filter="approval">Perlu approval</button><button class="filter" data-filter="unverified">Belum verified</button></div><span class="subtle" id="filter-count"></span></div>
+        <div id="checklist-groups"></div>
+        <div class="panel red-banner"><span class="approval-icon">!</span><div><strong>Approval gate hanya catatan, bukan eksekusi.</strong><p>External write, perubahan izin, migration, merge, dan deployment perlu persetujuan eksplisit saat tindakan dilakukan sesuai kebijakan.</p></div></div>
+      </section>
+
+      <section class="page" id="page-journal">
+        <div class="page-heading compact"><div><div class="eyebrow">AUDIT TRAIL</div><h1>Catat hasil <span>pemeriksaan</span></h1><p class="lead">Simpan bukti, risiko, keputusan, dan rekomendasi berikutnya bersama commit serta target yang dicek.</p></div></div>
+        <div class="journal-grid"><section class="panel form-panel"><div class="eyebrow">PEMERIKSAAN BARU</div><h2>Tambahkan temuan</h2><form id="finding-form">
+          <div class="form-grid"><label>Area pemeriksaan<select name="checkId" id="finding-check"></select></label><label>Hasil<select name="status"><option value="verified">Terverifikasi</option><option value="claimed">Diklaim / perlu bukti</option><option value="blocked">Blocker</option><option value="unverified">Belum dicek</option></select></label>
+            <label>Branch yang diperiksa<input name="branch" id="finding-branch" placeholder="catalove/hosted-catalog"></label><label>Commit / image digest<input name="commit" id="finding-commit" placeholder="SHA commit atau sha256 image"></label>
+            <label class="wide">Log / bukti pemeriksaan<textarea name="evidence" rows="4" placeholder="Contoh: perintah, hasil status, URL dashboard, waktu dan target pemeriksaan…" required></textarea></label>
+            <label class="wide">Risiko yang ditemukan<textarea name="risk" rows="3" placeholder="Apa yang bisa gagal atau data apa yang terpengaruh?"></textarea></label>
+            <label class="wide">Keputusan / rekomendasi<textarea name="decision" rows="3" placeholder="Keputusan dan langkah terkecil berikutnya"></textarea></label>
+          </div>
+          <div class="approval-form"><label class="check-label"><input type="checkbox" name="approved"> Catat bahwa approval eksplisit sudah diberikan untuk tindakan tertentu</label><label>Scope approval (wajib jika dicentang)<input name="approvalScope" placeholder="Contoh: apply migration X pada project ref …"></label><label>Pemberi approval<input name="approver" placeholder="Nama / akun yang menyetujui"></label><p>Catatan approval ini tidak menggantikan persetujuan action-time untuk tool atau deployment.</p></div>
+          <div class="form-footer"><span class="subtle">Waktu pemeriksaan dicatat otomatis.</span><button class="button primary" type="submit">Simpan hasil pemeriksaan</button></div>
+        </form></section><aside class="panel reco-panel"><div class="eyebrow">REKOMENDASI DINAMIS</div><h2 id="journal-next-title">Langkah berikut</h2><p id="journal-next-copy"></p><div class="next-meta"><span class="tag" id="journal-next-type">READ-ONLY</span><span id="journal-next-area"></span></div><div class="separator"></div><div class="eyebrow">RIWAYAT TERBARU</div><div id="recent-activity" class="recent-activity"></div></aside></div>
+        <section class="section-block"><div class="section-title"><div><div class="eyebrow">SEMUA TEMUAN</div><h2>Log pemeriksaan tersimpan</h2></div><button class="text-button" id="clear-log">Hapus riwayat log</button></div><div id="journal-list" class="journal-list"></div></section>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="page-heading compact"><div><div class="eyebrow">KONTEKS VERIFIKASI</div><h1>Parameter <span>project</span></h1><p class="lead">Nilai ini menjadi baseline pembanding. Mengubahnya tidak menjalankan pemeriksaan eksternal.</p></div><button class="button ghost" id="restore-defaults">Pulihkan snapshot PR</button></div>
+        <section class="panel settings-panel"><form id="settings-form"><div class="settings-section"><h2>GitHub & branch</h2><div class="form-grid"><label>Repository<input name="repo" required></label><label>Nomor PR<input name="prNumber" required></label><label>Branch head<input name="branch" required></label><label>Branch base<input name="baseBranch" required></label><label class="wide">Head SHA<input name="headSha" required></label><label class="wide">URL PR<input name="prUrl" type="url" required></label></div></div>
+          <div class="settings-section"><h2>Supabase, runtime, dan domain</h2><div class="form-grid"><label>Supabase project ref<input name="supabaseRef"></label><label>Supabase project URL<input name="supabaseUrl" type="url"></label><label>Cloud Run service URL<input name="cloudRunUrl" type="url"></label><label>Region Cloud Run<input name="cloudRunRegion"></label><label>Vercel production URL<input name="vercelProdUrl" type="url"></label><label>Vercel preview URL<input name="vercelPreviewUrl" type="url"></label></div></div>
+          <div class="settings-section"><h2>Aturan launch</h2><div class="form-grid"><label>Branch yang diharapkan di production<input name="expectedProductionBranch"></label><label>Project berbayar / backup otomatis<select name="paidPlan"><option value="unknown">Belum dicek</option><option value="free">Free / tanpa backup otomatis</option><option value="paid">Paid plan (bukti dicatat)</option></select></label><label>Nama lingkungan<input name="environmentName" placeholder="Production Catalove"></label><label>Owner Auth email (opsional, bukan secret)<input name="ownerEmail" type="email"></label></div></div><div class="form-footer"><span class="subtle">Jangan simpan API key, password, token, atau PII pelanggan di dashboard ini.</span><button class="button primary" type="submit">Simpan parameter</button></div></form></section>
+        <section class="panel data-panel"><div><div class="eyebrow">PORTABILITAS</div><h2>Cadangkan progres dashboard</h2><p>Semua status dan catatan disimpan di localStorage browser ini. Ekspor file JSON untuk backup atau pindah perangkat; impor untuk melanjutkan dari snapshot lain.</p></div><div class="data-actions"><button class="button ghost" id="export-btn-2">Unduh JSON</button><button class="button ghost" id="import-btn-2">Impor JSON</button></div></section>
+      </section>
+      <footer class="footer"><span>Catalove Launch Gate <span class="footer-version">v1 · browser-local</span></span><span>Catat bukti. Pisahkan klaim dari verifikasi.</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/launch-gate/app.js" defer></script>
+</body>
+</html>
