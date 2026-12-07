@@ -27,6 +27,7 @@ export const Footer: React.FC = () => {
         { href: "/bio", label: "Bio" },
         { href: "/contact", label: "Kontak" },
         { href: "/privacy", label: "Privasi" },
+        { href: "/terms", label: "Ketentuan Preview" },
         { href: "/about", label: "Tentang" },
         { href: "/admin/login", label: "Admin" },
       ];
@@ -41,7 +42,7 @@ export const Footer: React.FC = () => {
           <p className="text-xs text-[#67575B] dark:text-[#D8CBC0]">
             {isTenantStore
               ? settings.store_tagline || `Katalog resmi ${storeName}.`
-              : "Simple yet interesting catalog for your brand."}
+              : "Katalog produk yang rapi dan mudah dicari."}
           </p>
         </div>
 

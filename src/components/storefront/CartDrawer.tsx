@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   X,
   ShoppingBag,
@@ -12,8 +13,6 @@ import {
   MessageCircle,
   CheckCircle2,
   ArrowRight,
-  Tag,
-  Gift,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useBusinessSettings } from "@/hooks/useBusinessSettings";
@@ -21,33 +20,18 @@ import { cakeService } from "@/lib/services/cake-service";
 import { orderService } from "@/lib/services/order-service";
 import { formatPrice } from "@/lib/utils/formatters";
 import { generateCartWhatsAppUrl } from "@/lib/utils/whatsapp";
+import { buildStoreContactWhatsAppUrl } from "@/lib/utils/store-whatsapp";
+import { usePublicOrderIntake } from "@/hooks/usePublicOrderIntake";
 import type { FulfillmentMethod, Product } from "@/types/catalove";
-
-interface PromoVoucher {
-  code: string;
-  label: string;
-  type: "percent" | "fixed";
-  value: number;
-}
-
-const PROMO_VOUCHERS: Record<string, PromoVoucher> = {
-  UMKMBERKAH: { code: "UMKMBERKAH", label: "Diskon 10%", type: "percent", value: 10 },
-  CATALOVE20: { code: "CATALOVE20", label: "Diskon 20%", type: "percent", value: 20 },
-  HEMAT15: { code: "HEMAT15", label: "Potongan Rp 15.000", type: "fixed", value: 15000 },
-  HEMAT10: { code: "HEMAT10", label: "Diskon 10%", type: "percent", value: 10 },
-  DISKON20: { code: "DISKON20", label: "Diskon 20%", type: "percent", value: 20 },
-};
-
-const QUICK_VOUCHER_PILLS = [
-  PROMO_VOUCHERS.UMKMBERKAH,
-  PROMO_VOUCHERS.CATALOVE20,
-  PROMO_VOUCHERS.HEMAT15,
-];
-
-const REWARD_THRESHOLD = 250000;
+import { getStoreSlugFromPath, isCataloveShowcaseStoreSlug } from "@/lib/store-routing";
+import { PUBLIC_SIGNUP_ENABLED } from "@/lib/auth/signup-policy";
 
 export function CartDrawer() {
+  const pathname = usePathname() || "/";
+  const isShowcasePreview = isCataloveShowcaseStoreSlug(getStoreSlugFromPath(pathname));
   const settings = useBusinessSettings();
+  const publicOrderIntake = usePublicOrderIntake();
+  const storeContactUrl = buildStoreContactWhatsAppUrl(settings.seller_whatsapp, settings.store_name);
   const {
     items,
     savedIds,
@@ -75,36 +59,7 @@ export function CartDrawer() {
   const [errorMsg, setErrorMsg] = useState("");
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [lastWaUrl, setLastWaUrl] = useState<string | null>(null);
-  const [voucherInput, setVoucherInput] = useState("");
-  const [appliedVoucher, setAppliedVoucher] = useState<PromoVoucher | null>(null);
-  const [voucherError, setVoucherError] = useState("");
-
   const currency = settings.currency_symbol || "Rp";
-
-  const discountAmount = appliedVoucher
-    ? appliedVoucher.type === "percent"
-      ? Math.round((totalAmount * appliedVoucher.value) / 100)
-      : Math.min(totalAmount, appliedVoucher.value)
-    : 0;
-  const finalTotal = Math.max(0, totalAmount - discountAmount);
-  const rewardProgress = Math.min(100, Math.round((totalAmount / REWARD_THRESHOLD) * 100));
-  const rewardRemaining = Math.max(0, REWARD_THRESHOLD - totalAmount);
-
-  const applyPromoCode = (rawCode: string) => {
-    const normalized = rawCode.trim().toUpperCase();
-    setVoucherError("");
-    if (!normalized) {
-      setAppliedVoucher(null);
-      return;
-    }
-    const found = PROMO_VOUCHERS[normalized];
-    if (!found) {
-      setVoucherError("Kode promo tidak ditemukan. Coba UMKMBERKAH, CATALOVE20, atau HEMAT15.");
-      return;
-    }
-    setVoucherInput(found.code);
-    setAppliedVoucher(found);
-  };
 
   useEffect(() => {
     if (!isDrawerOpen || drawerTab !== "wishlist") return;
@@ -121,6 +76,10 @@ export function CartDrawer() {
     e.preventDefault();
     setErrorMsg("");
 
+    if (publicOrderIntake !== "enabled") {
+      setErrorMsg("Pesanan online toko ini belum dibuka. Tidak ada data yang dikirim atau disimpan.");
+      return;
+    }
     if (items.length === 0) {
       setErrorMsg("Keranjang Anda masih kosong.");
       return;
@@ -138,11 +97,6 @@ export function CartDrawer() {
       return;
     }
 
-    const voucherNote = appliedVoucher
-      ? `[Voucher ${appliedVoucher.code}: -${formatPrice(discountAmount, currency)}]`
-      : "";
-    const combinedNotes = [notes.trim(), voucherNote].filter(Boolean).join(" • ") || undefined;
-
     setSubmitting(true);
     try {
       const orderRes = await orderService.createCartOrder({
@@ -150,8 +104,7 @@ export function CartDrawer() {
         customerWhatsapp: customerPhone.trim(),
         fulfillmentMethod: deliveryType,
         deliveryAddress: deliveryType === "pickup" ? undefined : deliveryAddress.trim(),
-        customerNotes: combinedNotes,
-        voucherCode: appliedVoucher?.code,
+        customerNotes: notes.trim() || undefined,
         items: items.map((it) => ({
           productId: it.product.id,
           variantId: it.variant?.id || null,
@@ -178,20 +131,18 @@ export function CartDrawer() {
         customerPhone: customerPhone.trim(),
         deliveryType,
         deliveryAddress: deliveryType === "pickup" ? undefined : deliveryAddress.trim(),
-        notes: combinedNotes,
+        notes: notes.trim() || undefined,
         items: items.map((it) => ({
           name: it.product.name,
           variantName: it.variant?.name,
           quantity: it.quantity,
           subtotal: it.unitPrice * it.quantity,
         })),
-        totalAmount: finalTotal,
+        totalAmount,
       });
 
       setSubmittedRef(refCode || "#CTL-NEW");
       setLastWaUrl(waUrl);
-      setAppliedVoucher(null);
-      setVoucherInput("");
       clearCart();
       if (waUrl) window.open(waUrl, "_blank", "noopener,noreferrer");
     } catch {
@@ -332,24 +283,6 @@ export function CartDrawer() {
               </div>
             ) : (
               <>
-                {/* Priority Reward Progress Bar */}
-                <div className="rounded-2xl border border-[var(--storefront-accent)]/25 bg-[var(--storefront-accent)]/10 p-3.5 space-y-2">
-                  <div className="flex items-start gap-2">
-                    <Gift className="w-4 h-4 text-[var(--storefront-accent)] shrink-0 mt-0.5" />
-                    <p className="text-xs font-semibold leading-snug text-stone-800 dark:text-stone-100">
-                      {rewardRemaining > 0
-                        ? `Tambah ${formatPrice(rewardRemaining, currency)} lagi untuk bonus kemasan.`
-                        : "Bonus aktif: Prioritas proses & kemasan gratis."}
-                    </p>
-                  </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-white/80 dark:bg-white/10">
-                    <div
-                      className="h-full rounded-full bg-[var(--storefront-accent)] transition-all duration-500"
-                      style={{ width: `${rewardProgress}%` }}
-                    />
-                  </div>
-                </div>
-
                 {/* Cart Items List */}
                 <div className="space-y-3">
                   {items.map((item) => {
@@ -428,83 +361,17 @@ export function CartDrawer() {
                   })}
                 </div>
 
-                {/* Voucher / Kode Promo Engine */}
-                <div className="space-y-2.5 pt-4 border-t border-stone-200 dark:border-white/10">
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-stone-300">
-                      <Tag className="w-3.5 h-3.5 text-[var(--storefront-accent)]" />
-                      <span>Kode Promo / Voucher</span>
-                    </span>
-                    {appliedVoucher && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setAppliedVoucher(null);
-                          setVoucherInput("");
-                          setVoucherError("");
-                        }}
-                        className="text-[11px] font-bold text-rose-500 hover:underline"
-                      >
-                        Hapus ({appliedVoucher.code})
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={voucherInput}
-                      onChange={(e) => {
-                        setVoucherInput(e.target.value.toUpperCase());
-                        if (voucherError) setVoucherError("");
-                      }}
-                      placeholder="Masukkan kode (cth: UMKMBERKAH)"
-                      className="flex-1 px-3 py-2 rounded-xl border border-stone-300 dark:border-white/15 bg-white dark:bg-white/5 text-xs font-mono uppercase outline-none focus:border-[var(--storefront-accent)]"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => applyPromoCode(voucherInput)}
-                      className="px-4 py-2 rounded-xl bg-stone-900 dark:bg-[var(--storefront-accent)] text-white text-xs font-bold hover:opacity-90"
-                    >
-                      Pakai
-                    </button>
-                  </div>
-
-                  <div className="flex flex-wrap gap-1.5">
-                    {QUICK_VOUCHER_PILLS.map((pill) => {
-                      const active = appliedVoucher?.code === pill.code;
-                      return (
-                        <button
-                          key={pill.code}
-                          type="button"
-                          onClick={() => applyPromoCode(pill.code)}
-                          className={`rounded-full border px-2.5 py-1 text-[10px] font-bold transition-all ${
-                            active
-                              ? "border-[var(--storefront-accent)] bg-[var(--storefront-accent)] text-white"
-                              : "border-dashed border-[var(--storefront-accent)]/50 bg-[var(--storefront-accent)]/5 text-[var(--storefront-accent)] hover:bg-[var(--storefront-accent)]/15"
-                          }`}
-                        >
-                          {pill.code} · {pill.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {voucherError && (
-                    <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
-                      {voucherError}
-                    </p>
-                  )}
-                  {appliedVoucher && !voucherError && (
-                    <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-                      ✓ Voucher {appliedVoucher.code} aktif — hemat{" "}
-                      {formatPrice(discountAmount, currency)}!
-                    </p>
-                  )}
-                </div>
-
                 {/* Inline Checkout Form */}
-                <form
+                {isShowcasePreview ? (
+                  <p className="rounded-xl border border-[var(--storefront-line)] bg-[var(--storefront-surface)] p-3 text-xs leading-relaxed text-stone-600 dark:text-stone-300">
+                    {PUBLIC_SIGNUP_ENABLED ? <>Ini keranjang contoh. Checkout dinonaktifkan supaya data pemesan tidak dikumpulkan. <Link href="/admin/register" className="font-semibold underline underline-offset-2">Buat katalog sendiri</Link> untuk menyiapkan alur order.</> : "Ini keranjang contoh. Checkout dinonaktifkan dan pendaftaran katalog belum dibuka, jadi data pemesan tidak dikumpulkan."}
+                  </p>
+                ) : publicOrderIntake !== "enabled" ? (
+                  <div className="rounded-xl border border-[var(--storefront-line)] bg-[var(--storefront-surface)] p-3 text-xs leading-relaxed text-stone-600 dark:text-stone-300">
+                    <p>{publicOrderIntake === "checking" ? "Memeriksa status pesanan…" : "Pesanan online belum dibuka. Nama, nomor WhatsApp, dan alamat tidak diminta atau dikirim."}</p>
+                    {publicOrderIntake === "disabled" && storeContactUrl && <a href={storeContactUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex font-semibold underline underline-offset-2">Tanya langsung ke toko via WhatsApp</a>}
+                  </div>
+                ) : <form
                   id="cart-checkout-form"
                   onSubmit={handleCheckout}
                   className="space-y-3 pt-4 border-t border-stone-200 dark:border-white/10"
@@ -579,7 +446,7 @@ export function CartDrawer() {
                   <p className="text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">
                     Checkout mencatat nama, nomor WhatsApp, dan detail pesanan di dashboard toko. WhatsApp membuka draft pesan; kamu yang menekan Kirim. Baca <Link href="/privacy" className="underline underline-offset-2">Kebijakan Privasi</Link>.
                   </p>
-                </form>
+                </form>}
               </>
             )
           ) : savedProducts.length === 0 ? (
@@ -674,22 +541,18 @@ export function CartDrawer() {
                   {formatPrice(totalAmount, currency)}
                 </span>
               </div>
-              {appliedVoucher && discountAmount > 0 && (
-                <div className="flex items-center justify-between text-emerald-600 dark:text-emerald-400 font-semibold">
-                  <span>Diskon Voucher ({appliedVoucher.code})</span>
-                  <span>-{formatPrice(discountAmount, currency)}</span>
-                </div>
-              )}
               <div className="flex items-center justify-between pt-1.5 border-t border-stone-200/70 dark:border-white/10">
                 <span className="text-xs font-bold text-stone-700 dark:text-stone-200">
                   Total Akhir
                 </span>
                 <span className="font-serif text-xl font-bold text-stone-900 dark:text-white">
-                  {formatPrice(finalTotal, currency)}
+                  {formatPrice(totalAmount, currency)}
                 </span>
               </div>
             </div>
-            <button
+            {isShowcasePreview || publicOrderIntake !== "enabled" ? (
+              <p className="text-center text-xs font-semibold text-stone-600 dark:text-stone-300">{isShowcasePreview ? "Checkout nonaktif di katalog contoh" : publicOrderIntake === "checking" ? "Memeriksa status pesanan…" : "Pesanan online belum dibuka"}</p>
+            ) : <button
               type="submit"
               form="cart-checkout-form"
               disabled={submitting}
@@ -699,7 +562,7 @@ export function CartDrawer() {
               <span>
                 {submitting ? "Memproses Pesanan..." : "Checkout Sekarang via WhatsApp"}
               </span>
-            </button>
+            </button>}
           </div>
         )}
       </aside>

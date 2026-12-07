@@ -17,6 +17,7 @@ async function runE2E() {
   // 2. Customer selects a date
   const today = getTodayJakarta();
   const validEventDate = addDays(today, 4); // H-4 (valid for H-2)
+  const testStoreSlug = "integration-test-store";
 
   // 3. Customer submits order request
   const orderRes = await orderService.createOrder({
@@ -29,7 +30,7 @@ async function runE2E() {
     fulfillmentMethod: "delivery",
     candleCount: 0,
     deliveryAddress: "Jl. Senayan No. 10, Jakarta Selatan",
-  });
+  }, testStoreSlug);
 
   assert.ok(orderRes.order, "Order request must be created and persisted");
   const createdOrder = orderRes.order!;
@@ -68,7 +69,7 @@ async function runE2E() {
     requestedDate: closedDate,
     fulfillmentMethod: "pickup",
     candleCount: 0,
-  });
+  }, testStoreSlug);
 
   assert.ok(blockedOrderRes.error, "Order on closed date must be blocked");
 

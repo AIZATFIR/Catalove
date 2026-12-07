@@ -7,7 +7,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import { shouldUseLocalCatalogOverride } from "@/lib/services/catalog-mode";
 import { createClient } from "@supabase/supabase-js";
-import { getCurrentStoreSlug, getStoreScopedStorageKey, withStoreSlug } from "@/lib/store-routing";
+import { getCurrentStoreSlug, getStoreScopedStorageKey, isCataloveShowcaseStoreSlug, withStoreSlug } from "@/lib/store-routing";
 import { DEFAULT_STORE_ID } from "@/lib/store-routing";
 
 const ordersStorageKey = () => getStoreScopedStorageKey("catalove-orders-v1");
@@ -71,18 +71,32 @@ export interface CartCheckoutInput {
   customerWhatsapp: string;
   requestedDate?: string;
   fulfillmentMethod: FulfillmentMethod;
-  deliveryAddress?: string;
-  customerNotes?: string;
-  voucherCode?: string;
+  deliveryAddress?: string | null;
+  customerNotes?: string | null;
   items: {
     productId: string;
     variantId?: string | null;
-    productName: string;
+    productName?: string;
     variantName?: string | null;
-    unitPrice: number;
+    unitPrice?: number;
     quantity: number;
-    imageUrl?: string;
+    imageUrl?: string | null;
   }[];
+}
+
+async function submitOrderToApi(payload: unknown, storeSlug: string): Promise<{ order?: OrderRequest; error?: string }> {
+  try {
+    const response = await fetch(`/api/orders?storeSlug=${encodeURIComponent(storeSlug)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const result = await response.json().catch(() => null);
+    if (!response.ok) return { error: result?.error || "Pesanan belum dapat diproses." };
+    return result?.order ? { order: result.order as OrderRequest } : { error: "Respons pesanan tidak valid." };
+  } catch {
+    return { error: "Koneksi ke server terputus. Silakan coba lagi." };
+  }
 }
 
 export class OrderService {
@@ -95,8 +109,15 @@ export class OrderService {
   }
 
   async createCartOrder(input: CartCheckoutInput, storeSlug = getCurrentStoreSlug()): Promise<{ order?: OrderRequest; error?: string }> {
+    if (isCataloveShowcaseStoreSlug(storeSlug)) {
+      return { error: "Katalog contoh tidak menerima pesanan. Buat katalog sendiri untuk mencoba alur order." };
+    }
     if (!input.items || input.items.length === 0) {
       return { error: "Keranjang belanja masih kosong." };
+    }
+
+    if (isSupabaseConfigured() && typeof window !== "undefined" && !isLocalOrdersMode()) {
+      return submitOrderToApi({ mode: "cart", ...input, items: input.items.map(({ productId, variantId, quantity, imageUrl }) => ({ productId, variantId, quantity, imageUrl })) }, storeSlug);
     }
 
     if (!isLocalOrdersMode()) {
@@ -116,7 +137,7 @@ export class OrderService {
             quantity: item.quantity,
             imageUrl: item.imageUrl || null,
           })),
-          p_voucher_code: input.voucherCode || null,
+          p_voucher_code: null,
         });
         if (error) return { error: error.message };
         if (!data) return { error: "Gagal menyimpan pesanan di database." };
@@ -135,12 +156,12 @@ export class OrderService {
       order_request_id: orderId,
       product_id: item.productId,
       product_variant_id: item.variantId || null,
-      product_name_snapshot: item.productName,
+      product_name_snapshot: item.productName || "Produk",
       variant_name_snapshot: item.variantName || null,
-      unit_price_snapshot: item.unitPrice,
+      unit_price_snapshot: item.unitPrice ?? 0,
       quantity: item.quantity,
-      subtotal_snapshot: item.unitPrice * item.quantity,
-      image_url: item.imageUrl,
+      subtotal_snapshot: (item.unitPrice ?? 0) * item.quantity,
+      image_url: item.imageUrl || undefined,
     }));
 
     const subtotal = orderItems.reduce((sum, it) => sum + it.subtotal_snapshot, 0);
@@ -170,6 +191,12 @@ export class OrderService {
   }
 
   async createOrder(input: OrderInput, storeSlug = getCurrentStoreSlug()): Promise<{ order?: OrderRequest; error?: string }> {
+    if (isCataloveShowcaseStoreSlug(storeSlug)) {
+      return { error: "Katalog contoh tidak menerima pesanan. Buat katalog sendiri untuk mencoba alur order." };
+    }
+    if (isSupabaseConfigured() && typeof window !== "undefined" && !isLocalOrdersMode()) {
+      return submitOrderToApi({ mode: "single", order: input }, storeSlug);
+    }
     if (!isSupabaseConfigured() || typeof window !== "undefined") {
       // Check browser/local mode first or when in browser
       const product = await cakeService.getProductById(input.productId);
@@ -188,41 +215,6 @@ export class OrderService {
       }
       const unitPrice = selectedVariant ? selectedVariant.price : product.base_price;
       const subtotal = unitPrice * input.quantity;
-
-      // If supabase IS configured in browser and it's a DB product (not local preset), try DB RPC first
-      if (isSupabaseConfigured() && typeof window !== "undefined") {
-        if (!isLocalOrdersMode()) {
-          try {
-            const supabase = getDirectSupabaseClient();
-            if (supabase) {
-              const customerPhone = (input.customerWhatsapp || (input as any).customerWhatsApp || "").trim();
-              const { data, error } = await supabase.rpc("submit_order_request_for_store", {
-                p_store_slug: storeSlug,
-                p_product_id: input.productId,
-                p_variant_id: input.variantId || null,
-                p_customer_name: input.customerName.trim(),
-                p_customer_whatsapp: customerPhone,
-                p_requested_date: input.requestedDate,
-                p_fulfillment_method: input.fulfillmentMethod,
-                p_quantity: input.quantity,
-                p_delivery_address: input.deliveryAddress?.trim() || null,
-                p_customer_notes: input.customerNotes?.trim() || null,
-                p_cake_inscription: input.cakeInscription?.trim() || null,
-                p_candle_count: input.candleCount ?? 0,
-                p_greeting_card_message: input.greetingCardMessage?.trim() || null,
-              });
-              if (!error && data) {
-                return { order: data as OrderRequest };
-              }
-              return { error: error?.message || "Gagal menyimpan pesanan di database." };
-            }
-            return { error: "Koneksi database tidak tersedia." };
-          } catch (err: unknown) {
-            const message = err instanceof Error ? err.message : "Terjadi kesalahan saat menyimpan pesanan.";
-            return { error: message };
-          }
-        }
-      }
 
       // Check availability on Node/local fallback cleanly
       if (!avail.isAvailable && product.minimum_lead_time_days > 0) {

@@ -3,6 +3,7 @@ import { getAdminSupabase, getServerSupabase } from "@/lib/supabase/server";
 import { getRequestedStoreSlug, getStoreSlugFromRequest, resolveStoreBySlug } from "@/lib/services/store-service";
 import { verifyServerSession } from "@/lib/services/server-auth";
 import { StoreOnboardingSchema } from "@/lib/validators/store";
+import { PUBLIC_SIGNUP_ENABLED } from "@/lib/auth/signup-policy";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  if (!PUBLIC_SIGNUP_ENABLED) {
+    return NextResponse.json({ error: "Pendaftaran katalog baru belum dibuka." }, { status: 403 });
+  }
   const parsed = StoreOnboardingSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message || "Data katalog tidak valid." }, { status: 400 });

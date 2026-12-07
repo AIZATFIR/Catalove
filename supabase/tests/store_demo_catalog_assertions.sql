@@ -11,6 +11,18 @@ begin
   if (select count(*) from public.product_variants v join public.products p on p.id = v.product_id and p.store_id = v.store_id where v.store_id = demo_store and p.is_active) < 6 then
     raise exception 'Every active showcase product must have at least one variant';
   end if;
+  if (select count(*) from public.products where store_id = demo_store and name in (
+    'Kemeja Linen', 'Cangkir Keramik', 'Parfum Botanical', 'Tote Kanvas', 'Sneaker Harian', 'Paket Hampers'
+  )) <> 6 then
+    raise exception 'The Catalove showcase must use realistic catalog examples instead of numbered sample labels';
+  end if;
+  if exists (
+    select 1 from public.products
+    where store_id = demo_store
+      and (name like 'Sample %' or badge is not null or compare_at_price is not null)
+  ) then
+    raise exception 'The Catalove showcase must not show numbered sample names, template badges, or invented sale prices';
+  end if;
 end;
 $$;
 

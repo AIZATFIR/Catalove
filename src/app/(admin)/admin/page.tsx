@@ -111,7 +111,7 @@ export default function AdminDashboardPage() {
           <div className="flex items-center gap-2">
             <Calendar className="w-4 h-4 text-caramel-600 dark:text-[#D1A686]" />
             <span className="text-xs font-semibold text-cocoa-900 dark:text-[#FAF4EE]">
-              Atur stok &amp; tanggal
+              Atur ketersediaan &amp; tanggal
             </span>
           </div>
           <span className="text-xs font-semibold text-caramel-700 dark:text-[#D1A686]">Kelola →</span>

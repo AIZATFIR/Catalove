@@ -6,7 +6,7 @@ async function runTests() {
 
   // 1. Generic product text search
   const fragrance = await recommendationEngine.matchProducts({
-    query: "fragrance",
+    query: "parfum",
   });
 
   assert.ok(fragrance.length > 0, "Should return recommendations");

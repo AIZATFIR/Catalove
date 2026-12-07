@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { getStoreScopedStorageKey, getStoreSlugFromPath, getStorefrontNavigationLinks, getStorefrontPath, isTenantStorefrontPath } from "../src/lib/store-routing";
+import { getStoreScopedStorageKey, getStoreSlugFromPath, getStorefrontNavigationLinks, getStorefrontPath, isCataloveShowcaseStoreSlug, isTenantStorefrontPath } from "../src/lib/store-routing";
 import { getAllowedStorefrontSections, getStorefrontSectionOrder } from "../src/lib/storefront-sections";
 
 assert.equal(getStoreSlugFromPath("/"), "catalove");
@@ -12,6 +12,8 @@ assert.equal(isTenantStorefrontPath("/s/toko-kue"), true);
 assert.equal(isTenantStorefrontPath("/s/catalove/catalog"), true);
 assert.equal(isTenantStorefrontPath("/catalog"), false);
 assert.equal(isTenantStorefrontPath("/"), false);
+assert.equal(isCataloveShowcaseStoreSlug("catalove"), true);
+assert.equal(isCataloveShowcaseStoreSlug("toko-kue"), false);
 assert.deepEqual(
   getStorefrontNavigationLinks("/s/toko-kue"),
   [

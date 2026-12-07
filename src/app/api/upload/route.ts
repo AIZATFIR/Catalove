@@ -71,11 +71,17 @@ export async function POST(req: NextRequest) {
       p_byte_size: bytes.byteLength,
     });
     if (reservationError || !reservationId) {
-      const quotaReached = /batas paket|maksimal 2 MB/i.test(reservationError?.message || "");
+      const reservationMessage = reservationError?.message || "";
+      const sharedQuotaReached = /kuota penyimpanan bersama catalove/i.test(reservationMessage);
+      const quotaReached = sharedQuotaReached || /batas paket|maksimal 2 MB/i.test(reservationMessage);
       console.error("Catalove image quota reservation failed", reservationError?.code || "no reservation");
       return NextResponse.json(
-        { error: quotaReached ? "Batas penyimpanan foto katalog tercapai. Hapus foto lama atau hubungi Catalove." : "Batas penyimpanan belum siap. Coba lagi nanti." },
-        { status: quotaReached ? 413 : 503 }
+        { error: sharedQuotaReached
+          ? "Kapasitas foto bersama Catalove sedang penuh. Upload baru dihentikan sementara agar batas layanan tidak terlampaui."
+          : quotaReached
+            ? "Batas penyimpanan foto katalog tercapai. Hapus foto lama atau hubungi Catalove."
+            : "Batas penyimpanan belum siap. Coba lagi nanti." },
+        { status: sharedQuotaReached ? 507 : quotaReached ? 413 : 503 }
       );
     }
 

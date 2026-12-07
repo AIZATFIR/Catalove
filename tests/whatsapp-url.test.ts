@@ -22,7 +22,7 @@ const mockOrder: OrderRequest = {
       id: "item-1",
       order_request_id: "ord-test-1",
       product_id: "prod-gen-1",
-      product_name_snapshot: "Sample 01 — Apparel",
+      product_name_snapshot: "Kemeja Linen",
       variant_name_snapshot: "M",
       unit_price_snapshot: 245000,
       quantity: 1,
@@ -36,7 +36,7 @@ const mockOrder: OrderRequest = {
 const message = buildWhatsAppMessage(mockOrder);
 assert.ok(message.includes(`ID Permintaan: ${mockOrder.reference_code}`), "Message must contain ID Permintaan");
 assert.ok(message.includes("Nama: Sarah Wijaya"), "Message must contain customer name");
-assert.ok(message.includes("Produk: Sample 01 — Apparel"), "Message must contain product name");
+assert.ok(message.includes("Produk: Kemeja Linen"), "Message must contain product name");
 assert.ok(message.includes("Varian: M"), "Message must contain variant");
 assert.ok(message.includes("Estimasi subtotal: Rp 245.000"), "Message must contain subtotal");
 assert.ok(message.includes("Mohon konfirmasi"), "Message must contain confirmation request");
@@ -50,7 +50,8 @@ assert.equal(generateCartWhatsAppUrl({ storeName: "Toko Klien", whatsappNumber: 
 const genericInquiry = buildCataloveInquiryWhatsAppUrl("+62 859-4668-9168");
 assert.ok(genericInquiry.startsWith("https://wa.me/6285946689168?text="), "Inquiry URL must use the configured phone digits");
 assert.ok(decodeURIComponent(genericInquiry.split("?text=")[1]).includes("paket"), "Generic inquiry must ask about Catalove packages");
-assert.ok(decodeURIComponent(genericInquiry.split("?text=")[1]).includes("server bersama yang dibayar ke Catalove"), "Inquiry must ask for the shared hosting fee paid to Catalove");
+assert.ok(decodeURIComponent(genericInquiry.split("?text=")[1]).includes("biaya layanan server bersama"), "Inquiry must ask about the managed shared-hosting service fee");
+assert.ok(decodeURIComponent(genericInquiry.split("?text=")[1]).includes("apakah layanan katalog produksi sudah tersedia"), "Inquiry must check whether production service is available");
 assert.ok(decodeURIComponent(genericInquiry.split("?text=")[1]).includes("domain khusus"), "Inquiry must ask for custom domain cost");
 assert.ok(decodeURIComponent(genericInquiry.split("?text=")[1]).includes("periode tagihan"), "Generic inquiry must ask for billing cadence");
 assert.ok(decodeURIComponent(genericInquiry.split("?text=")[1]).includes("belum menyetujui biaya"), "Inquiry must not imply the buyer has agreed to charges");

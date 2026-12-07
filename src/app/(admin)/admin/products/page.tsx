@@ -59,6 +59,7 @@ interface EditModalState {
     is_primary: boolean;
     display_order: number;
     status?: "saved" | "uploading" | "error";
+    errorMsg?: string;
   }[];
   variants: {
     id?: string;
@@ -288,20 +289,18 @@ export default function AdminProductsPage() {
           body: formData,
         });
         const data = await res.json();
-        if (data.url) {
-          setEditModal((prev) => ({
-            ...prev,
-            images: prev.images.map((img) =>
-              img.id === tempId ? { ...img, storage_path: data.url, status: "saved" } : img
-            ),
-          }));
-        }
-      } catch {
+        if (!res.ok || !data.url) throw new Error(data.error || "Gagal mengunggah foto.");
         setEditModal((prev) => ({
           ...prev,
           images: prev.images.map((img) =>
-            img.id === tempId ? { ...img, status: "error" } : img
+            img.id === tempId ? { ...img, storage_path: data.url, status: "saved", errorMsg: undefined } : img
           ),
+        }));
+      } catch (error) {
+        const errorMsg = error instanceof Error ? error.message : "Gagal mengunggah foto.";
+        setEditModal((prev) => ({
+          ...prev,
+          images: prev.images.map((img) => img.id === tempId ? { ...img, status: "error", errorMsg } : img),
         }));
       }
     }
@@ -1015,6 +1014,16 @@ export default function AdminProductsPage() {
                         <span className="absolute top-1 left-1 bg-[#B8794A] px-1 py-0.5 text-[8px] font-bold text-white rounded">
                           Utama
                         </span>
+                      )}
+                      {img.status === "uploading" && (
+                        <p role="status" className="absolute inset-x-1 bottom-1 rounded bg-black/75 px-1.5 py-1 text-center text-[9px] font-medium text-white">
+                          Mengunggah…
+                        </p>
+                      )}
+                      {img.status === "error" && (
+                        <p role="alert" className="absolute inset-x-1 bottom-1 rounded bg-rose-950/90 px-1.5 py-1 text-[9px] leading-tight text-white">
+                          {img.errorMsg || "Foto gagal diunggah. Coba lagi."}
+                        </p>
                       )}
                       <div className="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 flex flex-col justify-between p-1 transition-opacity">
                         <button

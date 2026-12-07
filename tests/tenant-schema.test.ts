@@ -11,10 +11,20 @@ assert.deepEqual(migrationFiles, [
   "202611260002_seed_catalove_demo_catalog.sql",
   "202611270001_unbranded_demo_fragrance.sql",
   "202611280001_external_checkout_links.sql",
+  "202611290001_disable_showcase_orders.sql",
+  "202611290002_disable_orders_until_production.sql",
+  "202611290003_shared_image_storage_cap.sql",
+  "202611290004_server_only_order_rpc.sql",
+  "202612060001_polish_catalove_demo_catalog.sql",
+  "202612060002_disable_unconfigured_vouchers.sql",
 ]);
 const migration = readFileSync(join(root, "supabase/migrations/202611260001_store_tenants.sql"), "utf8");
 const demoMigration = readFileSync(join(root, "supabase/migrations/202611260002_seed_catalove_demo_catalog.sql"), "utf8");
+const polishedDemoMigration = readFileSync(join(root, "supabase/migrations/202612060001_polish_catalove_demo_catalog.sql"), "utf8");
 const externalCheckoutMigration = readFileSync(join(root, "supabase/migrations/202611280001_external_checkout_links.sql"), "utf8");
+const showcaseGuardMigration = readFileSync(join(root, "supabase/migrations/202611290001_disable_showcase_orders.sql"), "utf8");
+const previewOrderGuard = readFileSync(join(root, "supabase/migrations/202611290002_disable_orders_until_production.sql"), "utf8");
+const sharedStorageCap = readFileSync(join(root, "supabase/migrations/202611290003_shared_image_storage_cap.sql"), "utf8");
 const uploadRoute = readFileSync(join(root, "src/app/api/upload/route.ts"), "utf8");
 const settingsRoute = readFileSync(join(root, "src/app/api/settings/route.ts"), "utf8");
 const productRoute = readFileSync(join(root, "src/app/api/products/route.ts"), "utf8");
@@ -35,6 +45,8 @@ assert.match(migration, /public reads active products in published stores[\s\S]*
 assert.match(migration, /o\.name like 'stores\/' \|\| p_store_id::text \|\| '\/products\/%'/i, "storage usage is counted in store namespaces");
 assert.match(migration, /create or replace function public\.reserve_store_image_upload/i, "image quota reservations are serialized per store");
 assert.match(migration, /pg_advisory_xact_lock\(hashtextextended\(p_store_id::text, 0\)\)/i, "parallel uploads cannot overbook the storage quota");
+assert.match(sharedStorageCap, /pg_advisory_xact_lock\(hashtextextended\('catalove:global-image-quota', 0\)\)/i, "parallel uploads across tenants cannot overbook shared storage");
+assert.match(sharedStorageCap, /shared_stored_bytes \+ shared_reserved_bytes \+ p_byte_size > shared_max_bytes/i);
 assert.match(migration, /pg_advisory_xact_lock\(hashtextextended\(new\.store_id::text \|\| ':' \|\| tg_table_name, 0\)\)/i, "parallel catalog inserts cannot exceed product or image count caps");
 assert.match(migration, /grant execute on function public\.reserve_store_image_upload\(uuid, uuid, bigint\) to service_role/i);
 assert.match(migration, /grant execute on function public\.release_store_image_upload\(uuid, uuid\) to service_role/i);
@@ -48,10 +60,15 @@ assert.match(productRoute, /ProductInputSchema\.safeParse/);
 assert.match(productRoute, /deleteUnreferencedStoreImage/);
 assert.match(externalCheckoutMigration, /add column external_checkout_url text/i);
 assert.match(externalCheckoutMigration, /external_checkout_url ~\* '\^https:\/\//i);
+assert.match(showcaseGuardMigration, /product_store_id\s*=\s*'00000000-0000-4000-8000-000000000001'::uuid[\s\S]*Katalog contoh tidak menerima pesanan/i);
 assert.doesNotMatch(migration, /for all to authenticated using \(public\.is_catalove_seller\(\)\)/i, "legacy global seller policy must not survive");
 assert.match(migration, /for select to authenticated using \(public\.is_store_admin\(store_id\)\)/i, "order data is limited to store admins");
 assert.match(demoMigration, /Sample 01 — Apparel/);
 assert.match(demoMigration, /on conflict \(id\) do nothing/i, "demo seeding preserves existing merchant records");
 assert.match(demoMigration, /images\.unsplash\.com/);
+assert.match(polishedDemoMigration, /'Sample 01 — Apparel', 'Kemeja Linen'/);
+assert.match(polishedDemoMigration, /'Sample 06 — Custom Brand', 'Paket Hampers'/);
+assert.match(polishedDemoMigration, /product\.name = showcase\.legacy_name/i, "showcase copy migration does not overwrite operator edits");
+assert.match(polishedDemoMigration, /compare_at_price = null[\s\S]*badge = null/i, "demo products do not imply fake discounts or template badges");
 
 console.log("✅ Catalove tenant schema checks passed");

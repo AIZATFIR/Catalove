@@ -74,9 +74,16 @@ SQL
   cat "$repo_root/supabase/migrations/202611260002_seed_catalove_demo_catalog.sql"
   cat "$repo_root/supabase/migrations/202611270001_unbranded_demo_fragrance.sql"
   cat "$repo_root/supabase/migrations/202611280001_external_checkout_links.sql"
+  cat "$repo_root/supabase/migrations/202611290001_disable_showcase_orders.sql"
+  cat "$repo_root/supabase/migrations/202611290002_disable_orders_until_production.sql"
+  cat "$repo_root/supabase/migrations/202611290003_shared_image_storage_cap.sql"
+  cat "$repo_root/supabase/migrations/202611290004_server_only_order_rpc.sql"
+  cat "$repo_root/supabase/migrations/202612060001_polish_catalove_demo_catalog.sql"
+  cat "$repo_root/supabase/migrations/202612060002_disable_unconfigured_vouchers.sql"
   cat "$repo_root/supabase/tests/store_migration_backfill_assertions.sql"
   cat "$repo_root/supabase/tests/store_demo_catalog_assertions.sql"
   cat "$repo_root/supabase/tests/store_isolation.sql"
+  cat "$repo_root/supabase/tests/shared_image_storage_cap.sql"
 } | docker exec -i "$container_name" psql -U postgres -v ON_ERROR_STOP=1
 
 concurrent_user_id="40000000-0000-4000-8000-000000000001"

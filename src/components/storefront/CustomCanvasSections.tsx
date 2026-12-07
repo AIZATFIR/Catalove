@@ -494,16 +494,24 @@ export function StatementBannerSection({
  * ========================================================================== */
 const DEFAULT_FAQ_ITEMS: { q: string; a: string }[] = [
   {
-    q: "Apakah warna, font, dan urutan section bisa diubah sendiri?",
-    a: "Bisa. Aktifkan Mode Kanvas untuk menggeser section, memilih font dan ukuran huruf, hingga mengganti foto serta harga langsung.",
+    q: "Apakah harga mulai sudah termasuk server dan domain?",
+    a: "Belum. Harga mulai Business dan Enterprise adalah harga paket pekerjaan, bukan total tagihan atau langganan server. Untuk layanan produksi, Catalove membayar provider dan mengelola server bersama; biaya layanan rutinnya ditulis terpisah setelah pemakaian diukur. Domain khusus opsional dan biaya perpanjangannya juga terpisah. Tidak ada tagihan sekarang; semua nominal, batas, serta periode harus kamu setujui tertulis sebelum layanan aktif.",
   },
   {
-    q: "Apa beda layanan Business dan Enterprise?",
-    a: "Business mulai Rp299rb untuk bantuan setup katalog. Enterprise mulai Rp799rb untuk scope branding dan kurasi yang lebih khusus. Harga, periode tagihan, hosting, dan pekerjaan yang termasuk dibahas lewat WhatsApp sebelum kamu menyetujui.",
+    q: "Gratisnya bagaimana? Ada iklan atau tagihan otomatis?",
+    a: "Tidak ada tagihan otomatis dan tidak ada iklan pihak ketiga di katalogmu. Jika Free dibuka, batas pemakaian dijaga dan biaya awal ditopang layanan berbayar, tidak bergantung pada iklan. Kalau kelak ada sponsor, penempatannya hanya di ruang discovery milik Catalove, bukan di tokomu. Versi sekarang masih preview: maksimal 25 produk, 50 foto unggahan, dan 100 MiB foto per katalog. Kapasitas foto bersama juga terbatas; bila penuh, upload dijeda tanpa menghapus foto lama. Gunakan data contoh dan jangan terima pesanan pelanggan sungguhan dulu.",
   },
   {
-    q: "Apakah order pelanggan langsung masuk ke WhatsApp saya?",
-    a: "Checkout tersimpan di dashboard toko dan WhatsApp terbuka dengan pesan yang sudah disiapkan ke nomor brandmu. Pelanggan tetap perlu menekan tombol Kirim di WhatsApp.",
+    q: "Kalau tertarik paket berbayar, apa langkah berikutnya?",
+    a: "Pilih Business atau Enterprise lalu minta penawaran lewat WhatsApp. Pesan hanya membuka percakapan, bukan pesanan atau persetujuan biaya. Layanan katalog produksi belum dibuka dan belum ada pembayaran sekarang; sebelum layanan siap, kami akan menulis biaya, periode, scope, dan kesiapan layanan untuk kamu setujui.",
+  },
+  {
+    q: "Bagaimana pemilik mengatur ketersediaan produk?",
+    a: "Pemilik dapat mengubah status ready stock atau pre-order serta waktu persiapannya dari panel admin. Catalove belum menghitung, mengurangi, atau mengunci jumlah unit otomatis; pemilik toko tetap mengonfirmasi jumlah yang tersedia sebelum menerima pesanan. Demo publik memakai data contoh; pendaftaran akun baru belum dibuka.",
+  },
+  {
+    q: "Apakah pembeli bisa langsung pesan ke WhatsApp?",
+    a: "Setelah layanan produksi dibuka, pembeli dapat meneruskan ringkasan pesanan ke WhatsApp toko dan harus menekan Kirim sendiri. Toko tetap mengonfirmasi stok, harga akhir, pembayaran, dan pengiriman. Di preview sekarang, pesanan pelanggan sungguhan belum dibuka.",
   },
 ];
 
@@ -664,20 +672,20 @@ export function FaqMinimalSection({
 }
 
 /* ============================================================================
- * 5. PROCESS STEPS (Alur Pesan 01-03)
+ * 5. PROCESS STEPS (Alur katalog dan WhatsApp 01-03)
  * ========================================================================== */
 const DEFAULT_PROCESS_STEPS = [
   {
-    title: "Pilih Produk & Varian",
-    desc: "Pelanggan menelusuri katalog visual dan memilih item atau ukuran yang diinginkan.",
+    title: "Jelajahi Katalog",
+    desc: "Pelanggan melihat foto, detail, harga, dan varian yang ditampilkan toko.",
   },
   {
-    title: "Atur Tampilan Sesuai Brand",
-    desc: "Ubah warna, tipografi, dan susunan section langsung dari Mode Kanvas tanpa coding.",
+    title: "Tanya Toko",
+    desc: "Pengunjung melanjutkan pertanyaan tentang stok atau pengiriman lewat WhatsApp toko.",
   },
   {
-    title: "Order Masuk ke WhatsApp",
-    desc: "Rekap pesanan otomatis terkirim rapi ke WhatsApp admin tanpa potongan komisi.",
+    title: "Konfirmasi Langsung",
+    desc: "Pemilik toko mengonfirmasi stok, harga akhir, pembayaran, dan pengiriman dengan pembeli.",
   },
 ];
 
@@ -687,11 +695,11 @@ export function ProcessStepsSection({
   isCanvasMode?: boolean;
 }) {
   const { config, updateConfig } = useSectionConfig("process_steps");
-  const eyebrowText = config.eyebrow ?? "Alur Kerja";
-  const titleText = config.title ?? "Dari Katalog ke WhatsApp dalam 3 Langkah";
+  const eyebrowText = config.eyebrow ?? "Saat layanan toko aktif";
+  const titleText = config.title ?? "Dari katalog ke percakapan yang jelas";
   const subtitleText =
     config.subtitle ??
-    "Dirancang agar calon pembeli paham produkmu dan langsung checkout tanpa ribet.";
+    "Pembeli menemukan produk lalu bertanya ke toko. Pemilik tetap mengonfirmasi pesanan langsung; demo Catalove belum menerima pesanan sungguhan.";
   const items =
     config.steps_items && config.steps_items.length > 0
       ? config.steps_items

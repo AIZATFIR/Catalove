@@ -1,13 +1,51 @@
 import { NextRequest, NextResponse } from "next/server";
-import { OrderInputSchema } from "@/lib/validators/order";
+import { CartOrderInputSchema, OrderInputSchema } from "@/lib/validators/order";
 import { orderService } from "@/lib/services/order-service";
 import { verifyServerSession } from "@/lib/services/server-auth";
 import { getRequestedStoreSlug, getStoreSlugFromRequest, resolveStoreBySlug } from "@/lib/services/store-service";
+import { isCataloveShowcaseStoreSlug } from "@/lib/store-routing";
+import { getAdminSupabase } from "@/lib/supabase/server";
+
+export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
   try {
+    const storeSlug = getStoreSlugFromRequest(req);
+    if (isCataloveShowcaseStoreSlug(storeSlug)) {
+      return NextResponse.json(
+        { error: "Katalog contoh tidak menerima pesanan. Buat katalog sendiri untuk mencoba alur order." },
+        { status: 422 }
+      );
+    }
+
+    const admin = await getAdminSupabase();
+    const { data: intakeEnabled, error: intakeError } = admin
+      ? await admin.rpc("public_order_intake_enabled")
+      : { data: false, error: new Error("Database server belum dikonfigurasi") };
+    if (intakeError || intakeEnabled !== true) {
+      return NextResponse.json(
+        { error: "Pesanan online toko ini belum dibuka. Tidak ada data yang dikirim atau disimpan." },
+        { status: 403 }
+      );
+    }
+
     const body = await req.json();
-    const parseResult = OrderInputSchema.safeParse(body);
+    if (body?.mode === "cart") {
+      if (typeof body.voucherCode === "string" && body.voucherCode.trim()) {
+        return NextResponse.json({ error: "Voucher belum tersedia di katalog ini." }, { status: 422 });
+      }
+      const cartParse = CartOrderInputSchema.safeParse(body);
+      if (!cartParse.success) {
+        return NextResponse.json({ error: "Data keranjang tidak valid.", details: cartParse.error.flatten().fieldErrors }, { status: 400 });
+      }
+      const result = await orderService.createCartOrder(cartParse.data, storeSlug);
+      if (result.error || !result.order) {
+        return NextResponse.json({ error: result.error || "Gagal mencatat pesanan" }, { status: 422 });
+      }
+      return NextResponse.json({ success: true, order: result.order }, { status: 201 });
+    }
+
+    const parseResult = OrderInputSchema.safeParse(body?.order ?? body);
 
     if (!parseResult.success) {
       return NextResponse.json(
@@ -19,7 +57,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const result = await orderService.createOrder(parseResult.data, getStoreSlugFromRequest(req));
+    const result = await orderService.createOrder(parseResult.data, storeSlug);
 
     if (result.error || !result.order) {
       return NextResponse.json(

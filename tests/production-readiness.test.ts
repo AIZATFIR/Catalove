@@ -55,7 +55,7 @@ async function runProductionReadinessTests() {
     deliveryAddress: "Jl. Tebet Raya No. 45, Jakarta Selatan",
     cakeInscription: "Dirgahayu",
     candleCount: 5,
-  });
+  }, "production-readiness-test-store");
 
   assert.ok(orderRes.order, "Order should be created successfully");
   const ord = orderRes.order!;

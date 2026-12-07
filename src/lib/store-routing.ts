@@ -1,6 +1,10 @@
 export const DEFAULT_STORE_SLUG = "catalove";
 export const DEFAULT_STORE_ID = "00000000-0000-4000-8000-000000000001";
 
+export function isCataloveShowcaseStoreSlug(storeSlug: string): boolean {
+  return storeSlug === DEFAULT_STORE_SLUG;
+}
+
 export function isTenantStorefrontPath(pathname: string): boolean {
   return /^\/s\/[a-z0-9](?:[a-z0-9-]{0,48}[a-z0-9])?(?:\/|$)/.test(pathname);
 }

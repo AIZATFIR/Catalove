@@ -8,6 +8,8 @@ import { authService } from "@/lib/services/auth-service";
 import { useBusinessSettings } from "@/hooks/useBusinessSettings";
 import { Button } from "@/components/ui/Button";
 import { getSafeAdminRedirectPath } from "@/lib/utils/safe-admin-redirect";
+import { TURNSTILE_CAPTCHA_ENABLED, TurnstileField } from "@/components/auth/TurnstileField";
+import { PUBLIC_SIGNUP_ENABLED } from "@/lib/auth/signup-policy";
 
 function LoginForm() {
   const router = useRouter();
@@ -20,16 +22,24 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaRevision, setCaptchaRevision] = useState(0);
 
   const storeName = settings.store_name || "Catalove Studio";
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
     setError("");
+    if (TURNSTILE_CAPTCHA_ENABLED && !captchaToken) {
+      setError("Selesaikan verifikasi keamanan sebelum masuk.");
+      return;
+    }
+    setIsLoading(true);
 
-    const res = await authService.login(password, email);
+    const res = await authService.login(password, email, captchaToken || undefined);
     setIsLoading(false);
+    setCaptchaToken("");
+    setCaptchaRevision((revision) => revision + 1);
 
     if (res.success) {
       router.push(nextUrl);
@@ -92,9 +102,14 @@ function LoginForm() {
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="admin-password" className="block text-xs font-bold uppercase tracking-wider text-cocoa-800 dark:text-stone-200">
-            Kata Sandi
-          </label>
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor="admin-password" className="block text-xs font-bold uppercase tracking-wider text-cocoa-800 dark:text-stone-200">
+              Kata Sandi
+            </label>
+            <Link href="/admin/forgot-password" className="text-xs font-semibold text-caramel-800 underline underline-offset-2 dark:text-amber-200">
+              Lupa kata sandi?
+            </Link>
+          </div>
           <div className="relative">
             <Lock className="w-4 h-4 text-cocoa-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
@@ -108,6 +123,10 @@ function LoginForm() {
             />
           </div>
         </div>
+
+        {TURNSTILE_CAPTCHA_ENABLED && (
+          <TurnstileField key={captchaRevision} onTokenChange={setCaptchaToken} />
+        )}
 
         <Button
           type="submit"
@@ -133,8 +152,8 @@ export default function AdminLoginPage() {
       <React.Suspense fallback={<div className="text-sm text-cocoa-600">Memuat formulir...</div>}>
         <LoginForm />
       </React.Suspense>
-      <Link href="/admin/register" className="text-xs font-semibold text-caramel-800 underline underline-offset-4 dark:text-amber-200">
-        Buat katalog dan akun toko
+      <Link href={PUBLIC_SIGNUP_ENABLED ? "/admin/register" : "/catalog"} className="text-xs font-semibold text-caramel-800 underline underline-offset-4 dark:text-amber-200">
+        {PUBLIC_SIGNUP_ENABLED ? "Buat katalog dan akun toko" : "Jelajahi demo katalog"}
       </Link>
       <Link href="/" className="text-xs font-semibold text-caramel-800 underline underline-offset-4 dark:text-amber-200">
         Kembali ke halaman utama Catalove

@@ -47,8 +47,15 @@ export async function middleware(request: NextRequest) {
     return response;
   }
 
-  // Only protect /admin routes (except /admin/login)
-  if (!isAdmin || pathname === "/admin/login" || pathname === "/admin/register") {
+  // Auth flows are public; the reset form can only change a password when the
+  // one-time recovery code has established a valid Supabase session.
+  const isPublicAdminAuthPage = [
+    "/admin/login",
+    "/admin/register",
+    "/admin/forgot-password",
+    "/admin/reset-password",
+  ].includes(pathname);
+  if (!isAdmin || isPublicAdminAuthPage) {
     return NextResponse.next({ request: { headers } });
   }
 

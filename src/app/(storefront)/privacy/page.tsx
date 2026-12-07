@@ -23,7 +23,7 @@ export default function PrivacyPage() {
       <div className="mt-10 space-y-8 text-sm leading-7 text-stone-700 dark:text-stone-300">
         <section>
           <h2 className="font-bold text-stone-900 dark:text-white">Data yang digunakan</h2>
-          <p>Pendaftaran pengelola menggunakan alamat email, kata sandi yang diproses oleh Supabase Auth, nama brand, dan alamat katalog. Pengelola juga dapat menyimpan nama produk, harga, variasi, stok, foto, nomor WhatsApp toko, dan pengaturan tampilan. Foto produk di katalog bersifat publik. Formulir permintaan order dapat meminta nama, nomor WhatsApp, produk dan jumlah, tanggal, metode pemenuhan, alamat, serta catatan. Jangan gunakan form order demo untuk pembeli sungguhan.</p>
+          <p>Pendaftaran pengelola menggunakan alamat email, kata sandi yang diproses oleh Supabase Auth, nama brand, dan alamat katalog. Pengelola juga dapat menyimpan nama produk, harga, varian, status kesiapan dan waktu persiapan, foto, nomor WhatsApp toko, dan pengaturan tampilan. Foto produk di katalog bersifat publik. Formulir permintaan order dapat meminta nama, nomor WhatsApp, produk dan jumlah, tanggal, metode pemenuhan, alamat, serta catatan. Catalove belum menghitung atau mengurangi jumlah stok unit secara otomatis; penjual mengonfirmasi stok aktual. Jangan gunakan form order demo untuk pembeli sungguhan.</p>
         </section>
         <section>
           <h2 className="font-bold text-stone-900 dark:text-white">Pengelolaan data pesanan</h2>
@@ -31,7 +31,7 @@ export default function PrivacyPage() {
         </section>
         <section>
           <h2 className="font-bold text-stone-900 dark:text-white">Penyedia layanan</h2>
-          <p>Situs publik dan preview saat ini di-host di Vercel; Supabase digunakan untuk autentikasi, database, dan foto katalog. Layanan produksi katalog klien di Cloud Run belum dikonfigurasi dan belum dibuka. Supabase Free tidak menyediakan backup otomatis dan dapat dipause setelah periode tidak aktif. Saat membuka tautan WhatsApp, kamu berpindah ke layanan WhatsApp dan tunduk pada kebijakan layanan tersebut. Penyedia aktif dan lokasi pemrosesan harus diperbarui sebelum layanan klien diluncurkan.</p>
+          <p>Situs publik dan preview saat ini di-host di Vercel; Supabase digunakan untuk autentikasi, database, dan foto katalog. Project Supabase Catalove untuk preview berada di Singapura (ap-southeast-1). Jika verifikasi CAPTCHA diaktifkan pada formulir akun, Cloudflare Turnstile memproses verifikasi browser dan Supabase Auth menerima tokennya. Layanan produksi katalog klien di Cloud Run Jakarta belum dikonfigurasi dan belum dibuka. Supabase Free tidak menyediakan backup otomatis dan dapat dipause setelah periode tidak aktif. Saat membuka tautan WhatsApp, kamu berpindah ke layanan WhatsApp dan tunduk pada kebijakan layanan tersebut. Sebelum produksi, pemrosesan lintas negara, perlindungan, dan kontrak penyedia akan ditinjau; detail provider dan lokasi akan diperbarui. Jangan kirim data pembeli sungguhan melalui preview.</p>
         </section>
         <section>
           <h2 className="font-bold text-stone-900 dark:text-white">Saran AI dari foto</h2>

@@ -13,6 +13,7 @@ import { saveBusinessSettings } from "@/lib/business-settings";
 import { openStorefrontWhatsApp } from "@/components/storefront/PricingSection";
 import { useCart } from "@/context/CartContext";
 import { getStorefrontNavigationLinks, isTenantStorefrontPath } from "@/lib/store-routing";
+import { PUBLIC_SIGNUP_ENABLED } from "@/lib/auth/signup-policy";
 
 interface NavbarProps {
   onOpenQuiz?: () => void;
@@ -179,10 +180,10 @@ export function Navbar({ onOpenQuiz }: NavbarProps) {
                 Masuk
               </Link>
               <Link
-                href="/admin/register"
+                href={PUBLIC_SIGNUP_ENABLED ? "/admin/register" : "/catalog"}
                 className="touch-target inline-flex items-center justify-center rounded-full bg-[var(--storefront-accent)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:brightness-95 whitespace-nowrap"
               >
-                Buat katalog
+                {PUBLIC_SIGNUP_ENABLED ? "Buat katalog" : "Lihat demo"}
               </Link>
             </>
           ) : (
@@ -314,11 +315,11 @@ export function Navbar({ onOpenQuiz }: NavbarProps) {
             ) : null}
             {isCataloveLandingPage ? (
               <Link
-                href="/admin/register"
+                href={PUBLIC_SIGNUP_ENABLED ? "/admin/register" : "/catalog"}
                 onClick={() => setMobileMenuOpen(false)}
                 className="touch-target flex items-center text-sm font-semibold text-[var(--storefront-accent)] py-2.5"
               >
-                Buat katalog gratis
+                {PUBLIC_SIGNUP_ENABLED ? "Buat katalog gratis" : "Lihat demo"}
               </Link>
             ) : (
               <button

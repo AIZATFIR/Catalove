@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
 import { MessageCircle, RotateCcw } from "lucide-react";
 import { Navbar } from "@/components/storefront/Navbar";
 import { Footer } from "@/components/storefront/Footer";
@@ -11,14 +12,18 @@ import { RecommendationDrawer } from "@/components/ai/RecommendationDrawer";
 import { cakeService } from "@/lib/services/cake-service";
 import type { Category, Product } from "@/types/bakery";
 import { useBusinessSettings } from "@/hooks/useBusinessSettings";
+import { isTenantStorefrontPath } from "@/lib/store-routing";
 
 const PAGE_SIZE = 24;
 
 export default function CatalogPage() {
+  const pathname = usePathname() || "/";
+  const isTenantStorefront = isTenantStorefrontPath(pathname);
   const settings = useBusinessSettings();
   const [categories, setCategories] = useState<Category[]>([]);
   const [productsList, setProductsList] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [availabilityFilter, setAvailabilityFilter] = useState("all");
@@ -31,13 +36,22 @@ export default function CatalogPage() {
 
     const loadCatalog = async () => {
       try {
-        const [cats, prods] = await Promise.all([
-          cakeService.getCategories(),
-          cakeService.getProducts({ includeInactive: false }),
-        ]);
+        const catalog = isTenantStorefront
+          ? await Promise.all([
+              cakeService.getCategories(),
+              cakeService.getProducts({ includeInactive: false }),
+            ]).then(([cats, prods]) => ({ categories: cats, products: prods }))
+          : await cakeService.ensureMarketingDemoCatalog();
         if (!active) return;
-        setCategories(cats || []);
-        setProductsList(prods || []);
+        setCategories(catalog.categories || []);
+        setProductsList(catalog.products || []);
+        setLoadError("");
+      } catch (error) {
+        if (active) {
+          setCategories([]);
+          setProductsList([]);
+          setLoadError(error instanceof Error ? error.message : "Katalog belum bisa dimuat.");
+        }
       } finally {
         if (active) setIsLoading(false);
       }
@@ -59,7 +73,7 @@ export default function CatalogPage() {
       window.removeEventListener("catalove-settings-change", handleUpdate);
       window.removeEventListener("storage", handleUpdate);
     };
-  }, []);
+  }, [isTenantStorefront]);
 
   const filteredProducts = useMemo(() => {
     const products = productsList
@@ -103,8 +117,9 @@ export default function CatalogPage() {
     <div className="min-h-screen bg-[#FCFAF6] text-[#33262A] dark:bg-[#1A1412] dark:text-[#F2E7DC] transition-colors">
       <Navbar onOpenQuiz={() => setIsQuizOpen(true)} />
 
-      {/* Featured circular carousel */}
-      <section className="border-b border-[#DBD0C5]/40 dark:border-white/10 overflow-hidden">
+      {/* Keep the visual carousel as a desktop feature. On phones, put the
+          catalog title and controls first so visitors can find products right away. */}
+      <section className="hidden border-b border-[#DBD0C5]/40 dark:border-white/10 overflow-hidden md:block">
         <CakeCircularCarousel products={productsList} />
       </section>
 
@@ -115,7 +130,9 @@ export default function CatalogPage() {
             {catalogTitle}
           </h1>
           <p className="mt-3 max-w-3xl text-sm leading-6 text-[#67575B] dark:text-[#D8CBC0]">
-            Jelajahi contoh produk dari berbagai koleksi, cari berdasarkan nama atau kategori, lalu gunakan filter untuk melihat produk siap dipesan atau pra-pesan. Buka kartu untuk membaca detail dan memilih varian; masukkan beberapa pilihan ke Tas sebelum meneruskan ringkasan pesanan ke WhatsApp brand.
+            {isTenantStorefront
+              ? "Cari produk berdasarkan nama atau kategori, saring menurut ketersediaan, lalu buka kartu untuk melihat detail dan memilih varian. Kamu bisa memasukkan beberapa pilihan ke Tas sebelum meneruskan ringkasan ke WhatsApp toko."
+              : "Demo katalog Catalove. Cari produk berdasarkan nama atau kategori, gunakan filter ketersediaan, dan buka kartu untuk melihat varian. Pesanan pelanggan sungguhan belum diterima."}
           </p>
         </div>
 
@@ -142,7 +159,26 @@ export default function CatalogPage() {
         </div>
 
         {/* Products Discovery Feed */}
-        {isLoading && productsList.length === 0 ? (
+        {loadError ? (
+          <div role="alert" className="border-y border-[#DBD0C5]/40 py-12 text-center dark:border-white/10">
+            <h2 className="font-serif text-2xl font-medium text-[#4D3040] dark:text-[#FAF4EE]">
+              Katalog belum bisa dimuat.
+            </h2>
+            <p className="mx-auto mt-2 max-w-xl text-sm text-[#67575B] dark:text-[#D8CBC0]">
+              {loadError} Coba lagi sebentar lagi; data katalog tidak diubah.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setIsLoading(true);
+                window.dispatchEvent(new Event("catalove-catalog-updated"));
+              }}
+              className="touch-target mt-5 border-b border-[#4D3040] text-sm font-semibold text-[#4D3040] dark:border-[#D6A77E] dark:text-[#FAF4EE]"
+            >
+              Coba lagi
+            </button>
+          </div>
+        ) : isLoading && productsList.length === 0 ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 py-6">
             {Array.from({ length: 6 }).map((_, idx) => (
               <div
@@ -203,6 +239,13 @@ export default function CatalogPage() {
             </div>
           </div>
         )}
+
+        <section
+          aria-label="Jelajahi foto produk"
+          className="mt-10 overflow-hidden border-y border-[#DBD0C5]/40 dark:border-white/10 md:hidden"
+        >
+          <CakeCircularCarousel products={productsList} />
+        </section>
       </main>
       <Footer />
       <RecommendationDrawer

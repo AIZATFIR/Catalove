@@ -1,0 +1,19 @@
+[
+  {
+    "name": "keep-five-catalove-images",
+    "action": { "type": "Keep" },
+    "mostRecentVersions": {
+      "packageNamePrefixes": ["catalove"],
+      "keepCount": 5
+    }
+  },
+  {
+    "name": "delete-catalove-images-older-than-30-days",
+    "action": { "type": "Delete" },
+    "condition": {
+      "tagState": "any",
+      "packageNamePrefixes": ["catalove"],
+      "olderThan": "30d"
+    }
+  }
+]

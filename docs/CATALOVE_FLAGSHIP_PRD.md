@@ -5,6 +5,8 @@
 **Target Repository:** `/home/aizatfir/Project/Catalove`  
 **Positioning:** *Simple as Linktree. Eye-Catching like Awwwards. Scroll-Addictive like TikTok & Pinterest. Built 100% for UMKM.*
 
+> **Status note (6 December 2026):** This is a target-state design, not a feature or service availability statement. Verify claims against the running code and launch gates before publishing them. The current catalog supports ready/pre-order status and lead time, not automatic unit-inventory deduction. Fabricated views, likes, sales, stock counts, discounts, or urgency must never be shown as real activity.
+
 ---
 
 ## 1. Executive Summary & Product Positioning
@@ -55,14 +57,10 @@ Most UMKM (SMEs & independent brands) face an impossible choice online:
 
 ### Pillar 4: Conversion Psychology Cart (`CartDrawer`) & Live Social Proof (`LiveSocialProofToast`)
 - **CartDrawer Upgrades (`src/components/storefront/CartDrawer.tsx`)**:
-  - **Priority Reward Progress Bar**: Visual threshold tracker toward `Rp 250.000` motivating slightly higher basket size (*"Tambah Rp X lagi untuk Prioritas Proses & Kemasan Eksklusif Gratis!"*).
-  - **Interactive Voucher Engine**: Instant code validation & 1-click selectable promo pills:
-    - `UMKMBERKAH` → Diskon 10%
-    - `CATALOVE20` → Diskon 20%
-    - `HEMAT15` → Potongan Rp 15.000
-  - Displays itemized Subtotal, Discount line, Final Total, and forwards the discounted total & applied voucher details into the structured WhatsApp order message (`generateCartWhatsAppUrl`).
-- **Live Social Proof Micro-Toast (`src/components/storefront/LiveSocialProofToast.tsx`)**:
-  - Floating bottom-right notification cycling subtly every 24 seconds (first appearance after 5s) across active catalog items to create organic social proof (*"🔥 16 orang sedang melihat ..."*, *"💖 ... baru saja disukai pengunjung"*, *"⚡ Stok ... siap dipesan via WhatsApp"*), clickable directly to `/product/[slug]` and dismissible for the session.
+  - The current cart displays subtotal and total from product prices; it does not apply promotions or rewards.
+  - Voucher and reward ideas are not available until each merchant can configure terms and the server validates the discount against the same order total. Never ship global codes or arbitrary bonus promises.
+- **Verified Activity Micro-Toast (`src/components/storefront/LiveSocialProofToast.tsx`) — disabled placeholder**:
+  - The component currently renders nothing. Only implement this after a real, consent-aware event source exists; show measured activity with a clear time window and never rotate invented views, likes, purchases, or stock counts.
 
 ### Pillar 5: Supabase Auth & Dual-Driver Persistence (`localStorage` + Supabase)
 - **Protected Admin Access (`src/middleware.ts`, `src/lib/services/auth-service.ts`, `src/app/(admin)/admin/login/page.tsx`)**:
@@ -75,8 +73,8 @@ Most UMKM (SMEs & independent brands) face an impossible choice online:
 
 1. **UMKM Onboarding (< 60 Seconds)**:
    Open `/` → Click **"✨ Kustomisasi Live"** pill → Choose Industry Preset (e.g., *Fashion*, *Florist*, *Gadgets*) → Pick Color Palette & Heading Font → Click **"Studio Penuh →"** to customize WA number, logo text, story photo, and products.
-2. **Social Media Buyer Discovery (TikTok/Instagram Bio → Order)**:
-   Tap `/bio` from IG/TikTok bio → Browse Spotlight items or jump to `/#discovery-feed` → Switch between Pinterest Waterfall & TikTok Snap Feed → Double-tap to save, Quick-View variant, **+ Keranjang** → Apply `UMKMBERKAH` voucher → Hit **Checkout Sekarang via WhatsApp**.
+2. **Social Media Buyer Discovery (target flow, production only)**:
+   Tap `/bio` from IG/TikTok bio → browse searchable categories and products → select a variant → review the cart total → continue to the seller's WhatsApp. The preview showcase does not accept orders; order intake stays off until production checks pass.
 3. **Offline Event / Booth Visitor**:
    Scan QR from `/bio` QR Modal printed on UMKM booth standee → Opens live mobile storefront/bio instantly without app installs.
 

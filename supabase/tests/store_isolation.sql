@@ -38,6 +38,99 @@ values ('10000000-0000-4000-8000-000000000002', 'tenant-a-product', current_date
 
 do $$
 begin
+  if public.public_order_intake_enabled() then
+    raise exception 'public order intake must default to disabled';
+  end if;
+  if has_table_privilege('anon', 'public.catalove_platform_controls', 'SELECT')
+    or has_table_privilege('authenticated', 'public.catalove_platform_controls', 'UPDATE') then
+    raise exception 'public users must not read or change platform controls directly';
+  end if;
+  if not has_function_privilege('anon', 'public.public_order_intake_enabled()', 'EXECUTE') then
+    raise exception 'anonymous storefront cannot read the public order status';
+  end if;
+
+  begin
+    perform public.submit_cart_order_for_store(
+      'tenant-b-test', 'Preview Customer', '628222222222', 'pickup', null, null,
+      '[{"productId":"tenant-b-product","quantity":1}]'::jsonb, null
+    );
+    raise exception 'tenant cart RPC accepted order data while preview-only';
+  exception when others then
+    if sqlerrm = 'tenant cart RPC accepted order data while preview-only' then raise; end if;
+    if sqlerrm <> 'Katalog ini belum menerima pesanan online' then raise; end if;
+  end;
+
+  if exists (select 1 from public.order_requests where customer_name = 'Preview Customer') then
+    raise exception 'preview cart data was persisted';
+  end if;
+
+  begin
+    perform public.submit_order_request_for_store(
+      'tenant-b-test', 'tenant-b-product', null, 'Preview Single Customer', '628222222222',
+      current_date, 'pickup', 1, null, null, null, 0, null
+    );
+    raise exception 'tenant single-item RPC accepted order data while preview-only';
+  exception when others then
+    if sqlerrm = 'tenant single-item RPC accepted order data while preview-only' then raise; end if;
+    if sqlerrm <> 'Katalog ini belum menerima pesanan online' then raise; end if;
+  end;
+
+  if exists (select 1 from public.order_requests where customer_name = 'Preview Single Customer') then
+    raise exception 'preview single-item data was persisted';
+  end if;
+
+  begin
+    perform public.submit_order_request_for_store(
+      'catalove', 'prod-gen-1', null, 'Demo Customer', '628111111111',
+      current_date, 'pickup', 1, null, null, null, 0, null
+    );
+  exception when others then
+    if sqlerrm <> 'Katalog contoh tidak menerima pesanan' then raise; end if;
+  end;
+
+  begin
+    perform public.submit_cart_order_for_store(
+      'catalove', 'Demo Customer', '628111111111', 'pickup', null, null,
+      '[{"productId":"prod-gen-1","quantity":1}]'::jsonb, null
+    );
+    raise exception 'showcase cart RPC accepted order data';
+  exception when others then
+    if sqlerrm = 'showcase cart RPC accepted order data' then raise; end if;
+    if sqlerrm <> 'Katalog contoh tidak menerima pesanan' then raise; end if;
+  end;
+
+  begin
+    insert into public.order_requests (id, reference_code, customer_name, customer_whatsapp, requested_date, subtotal)
+    values ('order-preview-trigger-test', '#TEST-PREVIEW', 'Preview Trigger Customer', '628222222222', current_date, 2000);
+    insert into public.order_request_items (id, order_request_id, product_id, product_name_snapshot, unit_price_snapshot, quantity, subtotal_snapshot)
+    values ('item-preview-trigger-test', 'order-preview-trigger-test', 'tenant-b-product', 'Tenant B Product', 2000, 1, 2000);
+    raise exception 'direct tenant order item insert bypassed preview gate';
+  exception when others then
+    if sqlerrm = 'direct tenant order item insert bypassed preview gate' then raise; end if;
+    if sqlerrm <> 'Katalog ini belum menerima pesanan online' then raise; end if;
+  end;
+
+  if exists (select 1 from public.order_requests where id = 'order-preview-trigger-test') then
+    raise exception 'direct preview order request was persisted';
+  end if;
+
+  update public.catalove_platform_controls set enabled = true where control_key = 'public_order_intake';
+  if not public.public_order_intake_enabled() then
+    raise exception 'service operator could not enable public order intake';
+  end if;
+
+  begin
+    perform public.submit_cart_order_for_store(
+      'tenant-a-test', 'A Customer', '628111111111', 'pickup', null, null,
+      '[{"productId":"tenant-a-product","quantity":1}]'::jsonb,
+      'UMKMBERKAH'
+    );
+    raise exception 'unconfigured voucher was accepted';
+  exception when others then
+    if sqlerrm = 'unconfigured voucher was accepted' then raise; end if;
+    if sqlerrm <> 'Voucher belum tersedia di katalog ini' then raise; end if;
+  end;
+
   begin
     perform public.submit_order_request_for_store(
       'tenant-a-test', 'tenant-b-product', null, 'A Customer', '628111111111',
@@ -47,6 +140,17 @@ begin
   exception when others then
     if sqlerrm = 'single-item order crossed storefront boundary' then raise; end if;
     if sqlerrm <> 'Produk tidak tersedia di katalog ini' then raise; end if;
+  end;
+
+  begin
+    insert into public.order_requests (id, reference_code, customer_name, customer_whatsapp, requested_date, subtotal)
+    values ('order-showcase-test', '#TEST-SHOWCASE', 'Demo Customer', '628111111111', current_date, 1000);
+    insert into public.order_request_items (id, order_request_id, product_id, product_name_snapshot, unit_price_snapshot, quantity, subtotal_snapshot)
+    values ('item-showcase-test', 'order-showcase-test', 'prod-gen-1', 'Sample Product', 1000, 1, 1000);
+    raise exception 'showcase catalog accepted order data';
+  exception when others then
+    if sqlerrm = 'showcase catalog accepted order data' then raise; end if;
+    if sqlerrm <> 'Katalog contoh tidak menerima pesanan' then raise; end if;
   end;
 
   begin
@@ -66,6 +170,22 @@ begin
   end if;
   if has_function_privilege('anon', 'public.submit_cart_order(text,text,text,text,text,jsonb,text)', 'EXECUTE') then
     raise exception 'legacy cart order RPC remains public';
+  end if;
+  if has_function_privilege('anon', 'public.submit_order_request_for_store(text,text,text,text,text,date,text,integer,text,text,text,integer,text)', 'EXECUTE')
+    or has_function_privilege('authenticated', 'public.submit_order_request_for_store(text,text,text,text,text,date,text,integer,text,text,text,integer,text)', 'EXECUTE') then
+    raise exception 'single-item order wrapper must only be callable by the trusted server';
+  end if;
+  if has_function_privilege('anon', 'public.submit_cart_order_for_store(text,text,text,text,text,text,jsonb,text)', 'EXECUTE')
+    or has_function_privilege('authenticated', 'public.submit_cart_order_for_store(text,text,text,text,text,text,jsonb,text)', 'EXECUTE') then
+    raise exception 'cart order wrapper must only be callable by the trusted server';
+  end if;
+  if not has_function_privilege('service_role', 'public.submit_order_request_for_store(text,text,text,text,text,date,text,integer,text,text,text,integer,text)', 'EXECUTE')
+    or not has_function_privilege('service_role', 'public.submit_cart_order_for_store(text,text,text,text,text,text,jsonb,text)', 'EXECUTE') then
+    raise exception 'trusted server must retain order wrapper access';
+  end if;
+  if has_function_privilege('anon', 'public.bind_order_item_to_store()', 'EXECUTE')
+    or has_function_privilege('authenticated', 'public.enforce_store_catalog_quota()', 'EXECUTE') then
+    raise exception 'trigger-only functions must not be directly executable by public roles';
   end if;
 end;
 $$;

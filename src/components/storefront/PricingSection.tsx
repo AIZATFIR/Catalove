@@ -12,6 +12,7 @@ import type { CanvasSectionId } from "@/types/catalove";
 import { buildCataloveInquiryWhatsAppUrl, type CatalovePlan } from "@/lib/utils/catalove-whatsapp";
 import { buildStoreContactWhatsAppUrl } from "@/lib/utils/store-whatsapp";
 import { isTenantStorefrontPath } from "@/lib/store-routing";
+import { PUBLIC_SIGNUP_ENABLED } from "@/lib/auth/signup-policy";
 
 export type CatalovePlanId = CatalovePlan;
 
@@ -64,27 +65,27 @@ const PLAN_DETAILS: Record<
   business: {
     name: "Business",
     price: "Rp 299rb",
-    priceLabel: "Harga mulai. Periode tagihan dan scope final ditulis di penawaran.",
+    priceLabel: "Harga mulai untuk setup satu kali; bukan total akhir atau biaya bulanan server.",
     tagline: "Dibantu menyiapkan katalog agar siap dipakai.",
     features: [
       "Bantuan setup awal dan input katalog sesuai scope yang disepakati",
       "Warna, susunan halaman, dan identitas brand disiapkan bersama",
-      "Akses admin untuk mengubah produk, foto, harga, dan stok sendiri",
-      "Katalog siap dibagikan dengan alur order ke WhatsApp",
-      "Server bersama dikelola Catalove; biaya layanan bulanan di luar harga mulai. Domain khusus (opsional) dihitung terpisah",
+      "Akses admin untuk mengubah produk, foto, harga, varian, status siap/PO, dan waktu persiapan sendiri",
+      "Katalog siap dibagikan dengan alur WhatsApp setelah layanan produksi siap",
+      "Jika layanan produksi dibuka, server bersama dikelola Catalove; biaya rutinnya disepakati terpisah. Domain khusus opsional",
     ],
   },
   enterprise: {
     name: "Enterprise",
     price: "Rp 799rb",
-    priceLabel: "Harga mulai. Periode tagihan dan scope final ditulis di penawaran.",
+    priceLabel: "Harga mulai untuk setup satu kali; bukan total akhir atau biaya bulanan server.",
     tagline: "Pendampingan dan branding khusus sesuai kebutuhan brand.",
     features: [
       "Semua bantuan setup Business sesuai scope yang disepakati",
       "Kurasi katalog awal berdasarkan materi yang kamu sediakan",
       "Penyesuaian branding dan konten dirinci sebelum pengerjaan",
       "Timeline, jumlah revisi, dan serah-terima disepakati tertulis",
-      "Server bersama dikelola Catalove; biaya layanan bulanan di luar harga mulai. Domain khusus (opsional) dihitung terpisah",
+      "Jika layanan produksi dibuka, server bersama dikelola Catalove; biaya rutinnya disepakati terpisah. Domain khusus opsional",
     ],
   },
 };
@@ -123,7 +124,7 @@ export function PricingSection({
   const pricingCfg = settings.theme_config?.section_configs?.pricing;
   const headingText = pricingCfg?.title ?? "Pilih cara bangun katalog brandmu.";
   const subtitleText = pricingCfg?.subtitle ??
-    "Mulai sendiri secara gratis dengan batas katalog yang jelas. Butuh bantuan setup atau branding? Bahas scope dan biaya rutin lewat WhatsApp.";
+    "Coba demo tanpa biaya. Untuk setup atau branding, tanyakan paket lewat WhatsApp. Hosting produksi belum dibuka; semua biaya dan periodenya akan tertulis sebelum kamu setuju.";
 
   const updatePricingConfig = (field: "title" | "subtitle", value: string) => {
     const activeTheme = settings.theme_config || DEFAULT_THEME_CONFIG;
@@ -191,24 +192,71 @@ export function PricingSection({
           )}
         </div>
 
+        <aside className="grid gap-4 rounded-2xl border border-[var(--storefront-line)] bg-[var(--storefront-surface)] p-5 text-sm sm:grid-cols-[auto_1fr] sm:items-start sm:p-6" aria-label="Status layanan dan penjelasan biaya">
+          <span className="inline-flex w-fit items-center rounded-full border border-[var(--storefront-line)] bg-[var(--storefront-background)] px-3 py-1 text-xs font-bold text-[var(--storefront-accent)]">Preview · belum menerima order produksi</span>
+          <div className="space-y-2 text-[var(--storefront-ink)]">
+            <p className="font-semibold">Belum ada pembayaran atau tagihan sekarang.</p>
+            <p className="opacity-75">Demo bisa dijelajahi, tetapi katalog klien dan pesanan sungguhan belum dibuka. Tombol WhatsApp hanya untuk bertanya; kami belum menerima pembayaran untuk layanan produksi.</p>
+          </div>
+        </aside>
+
+        <section
+          aria-labelledby="fee-summary-heading"
+          className="space-y-5 border-y border-[var(--storefront-line)] py-6 sm:py-8"
+        >
+          <div className="max-w-2xl space-y-2">
+            <h3 id="fee-summary-heading" className="font-serif text-2xl font-medium text-[var(--storefront-ink)] sm:text-3xl">
+              Rincian biayanya sebelum kamu setuju.
+            </h3>
+            <p className="text-sm leading-relaxed text-[var(--storefront-ink)] opacity-75">
+              Belum ada tagihan sekarang. Kalau layanan produksi nanti dibuka, semua nominal dan tanggalnya disepakati tertulis lebih dulu.
+            </p>
+          </div>
+          <dl className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="space-y-1">
+              <dt className="text-xs font-semibold uppercase tracking-wide text-[var(--storefront-accent)]">Sekarang</dt>
+              <dd className="text-lg font-semibold text-[var(--storefront-ink)]">Rp0</dd>
+              <dd className="text-sm leading-relaxed text-[var(--storefront-ink)] opacity-75">Demo untuk dijelajahi. Belum ada pembayaran, akun Free baru, atau order produksi.</dd>
+            </div>
+            <div className="space-y-1">
+              <dt className="text-xs font-semibold uppercase tracking-wide text-[var(--storefront-accent)]">Setup katalog</dt>
+              <dd className="text-lg font-semibold text-[var(--storefront-ink)]">Mulai Rp299rb / Rp799rb</dd>
+              <dd className="text-sm leading-relaxed text-[var(--storefront-ink)] opacity-75">Biaya pekerjaan satu kali. Harga akhir mengikuti produk, branding, dan revisi yang ditulis di penawaran.</dd>
+            </div>
+            <div className="space-y-1">
+              <dt className="text-xs font-semibold uppercase tracking-wide text-[var(--storefront-accent)]">Layanan bulanan</dt>
+              <dd className="text-lg font-semibold text-[var(--storefront-ink)]">Belum ditetapkan</dd>
+              <dd className="text-sm leading-relaxed text-[var(--storefront-ink)] opacity-75">Belum ditagih. Jika aktif, kamu membayar tarif Catalove yang disetujui; provider tidak menagihmu langsung.</dd>
+            </div>
+            <div className="space-y-1">
+              <dt className="text-xs font-semibold uppercase tracking-wide text-[var(--storefront-accent)]">Domain khusus</dt>
+              <dd className="text-lg font-semibold text-[var(--storefront-ink)]">Opsional</dd>
+              <dd className="text-sm leading-relaxed text-[var(--storefront-ink)] opacity-75">Biaya registrasi, perpanjangan, dan pihak yang membayar dicantumkan terpisah jika dipilih.</dd>
+            </div>
+          </dl>
+          <p className="border-l-2 border-[var(--storefront-accent)] pl-4 text-sm leading-relaxed text-[var(--storefront-ink)]">
+            <strong>Total sebelum aktif:</strong> setup satu kali + layanan bulanan yang disepakati + domain atau pekerjaan tambahan bila dipilih. Tagihan rutin baru mulai pada tanggal layanan aktif yang kamu setujui.
+          </p>
+        </section>
+
         <div className="grid gap-5 md:grid-cols-3 items-stretch">
           <article className="flex flex-col justify-between rounded-xl bg-[var(--storefront-surface)] p-6 sm:p-8">
             <div className="space-y-4">
               <p className="text-xs font-semibold text-[var(--storefront-accent)]">Mulai tanpa biaya</p>
               <h3 className="font-serif text-2xl font-medium text-[var(--storefront-ink)]">Gratis</h3>
-              <p className="text-sm text-[var(--storefront-ink)] opacity-75">Coba editor dan siapkan katalog dengan batas produk dan foto yang jelas. Gratis, tanpa iklan pihak ketiga di tokomu. Selagi preview, gunakan data contoh dan jangan andalkan untuk order bisnis penting.</p>
+              <p className="text-sm text-[var(--storefront-ink)] opacity-75">{PUBLIC_SIGNUP_ENABLED ? "Coba editor dan siapkan katalog dengan batas produk dan foto yang jelas. Gratis, tanpa iklan pihak ketiga di tokomu. Selagi preview, gunakan data contoh dan jangan andalkan untuk order bisnis penting." : "Jelajahi editor demo tanpa akun. Pendaftaran Free dibuka setelah perlindungan akun dan layanan penyimpanan siap."}</p>
               <ul className="space-y-3 text-sm text-[var(--storefront-ink)] opacity-90">
-                {["Maksimal 25 produk dan 50 foto (2 MiB per foto, total 100 MiB)", "Kelola produk, harga, dan stok sendiri", "Terima order lewat WhatsApp", "Powered by Catalove"].map((feature) => (
+                {["Maksimal 25 produk dan 50 foto yang diunggah (2 MiB per foto, total 100 MiB per katalog)", "Foto yang di-host Catalove memakai kapasitas preview bersama; jika penuh, upload dijeda tanpa menghapus foto lama", "Kelola produk, harga, varian, status siap/PO, dan waktu persiapan", "Lihat alur WhatsApp dalam demo; order pelanggan sungguhan belum dibuka", "Powered by Catalove"].map((feature) => (
                   <li key={feature} className="flex items-start gap-2.5"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--storefront-accent)]" /><span>{feature}</span></li>
                 ))}
               </ul>
             </div>
             <div className="flex flex-col gap-3 pt-8">
               <Link
-                href="/admin/register"
+                href={PUBLIC_SIGNUP_ENABLED ? "/admin/register" : "/catalog"}
                 className="touch-target inline-flex items-center justify-center rounded-full bg-[var(--storefront-accent)] px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:brightness-95"
               >
-                Coba gratis
+                {PUBLIC_SIGNUP_ENABLED ? "Coba gratis" : "Jelajahi demo katalog"}
               </Link>
               <button type="button" onClick={handleStartCanvas} className="touch-target rounded-full border border-[var(--storefront-line)] px-5 py-3.5 text-sm font-semibold text-[var(--storefront-ink)] transition-colors hover:border-[var(--storefront-accent)]">Coba editor demo</button>
             </div>
@@ -236,14 +284,32 @@ export function PricingSection({
           })}
         </div>
         <div className="grid gap-8 rounded-2xl border border-[var(--storefront-line)] bg-[var(--storefront-surface)] p-5 sm:p-8 lg:grid-cols-[1fr_0.9fr] lg:items-center">
-          <div className="space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-[.16em] text-[var(--storefront-accent)]">Untuk paket berbayar</p>
-            <h3 className="font-serif text-2xl font-medium text-[var(--storefront-ink)]">Mulai dari obrolan, tanpa biaya mendadak.</h3>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-[.16em] text-[var(--storefront-accent)]">Kalau nanti membeli</p>
+              <h3 className="font-serif text-2xl font-medium text-[var(--storefront-ink)]">Server dibayar Catalove, bukan olehmu ke provider.</h3>
+              <p className="text-sm leading-relaxed text-[var(--storefront-ink)] opacity-75">Kamu membayar satu biaya bulanan langsung ke Catalove sesuai penawaran tertulis. Tidak ada tagihan langsung dari Supabase atau Google Cloud ke klien. Nominal bulanannya belum ditetapkan karena server produksi dan pemakaian nyata belum diukur.</p>
+              <p className="text-sm leading-relaxed text-[var(--storefront-ink)] opacity-75">Tarif bulanan Catalove dihitung dari porsi biaya server bersama, pemakaian katalog, dan operasi/dukungan. Sebelum kamu setuju, penawaran mencantumkan tarif, batas produk/foto/traffic, dukungan, dan tanggal mulai.</p>
+              <details className="rounded-xl border border-[var(--storefront-line)] bg-[var(--storefront-background)] px-4 py-3 text-sm text-[var(--storefront-ink)]">
+                <summary className="touch-target cursor-pointer font-semibold">Dasar biaya server Catalove</summary>
+                <p className="mt-3 leading-relaxed opacity-75">Acuan biaya internal saat ini: Supabase Pro mulai US$25 per bulan untuk satu project bersama Catalove, bukan US$25 untuk setiap katalog. Cloud Run dan transfer data mengikuti pemakaian. Catalove mengelola dan membayar tagihan provider bersama; harga provider ini bukan tarif Catalove untuk klien.</p>
+                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                  <a href="https://supabase.com/pricing" target="_blank" rel="noreferrer" className="inline-flex text-xs font-semibold text-[var(--storefront-accent)] underline underline-offset-4">Lihat harga Supabase</a>
+                  <a href="https://cloud.google.com/run/pricing" target="_blank" rel="noreferrer" className="inline-flex text-xs font-semibold text-[var(--storefront-accent)] underline underline-offset-4">Lihat harga Cloud Run</a>
+                </div>
+              </details>
+            </div>
+            <dl className="grid gap-3 text-sm sm:grid-cols-3">
+              <div className="rounded-xl bg-[var(--storefront-background)] p-4"><dt className="font-semibold text-[var(--storefront-ink)]">Setup satu kali</dt><dd className="mt-1 text-[var(--storefront-ink)] opacity-75">Mulai Rp299rb / Rp799rb. Scope final dan jadwal pembayaran tercantum di penawaran.</dd></div>
+              <div className="rounded-xl bg-[var(--storefront-background)] p-4"><dt className="font-semibold text-[var(--storefront-ink)]">Server & operasi</dt><dd className="mt-1 text-[var(--storefront-ink)] opacity-75">Biaya rutin terpisah; nominal, batas layanan, dan periode disepakati tertulis sebelum aktif.</dd></div>
+              <div className="rounded-xl bg-[var(--storefront-background)] p-4"><dt className="font-semibold text-[var(--storefront-ink)]">Domain khusus</dt><dd className="mt-1 text-[var(--storefront-ink)] opacity-75">Opsional. Harga registrasi dan perpanjangan dijelaskan terpisah.</dd></div>
+            </dl>
+            <p className="text-xs leading-relaxed text-[var(--storefront-ink)] opacity-65">Total biaya produksi belum bisa dipastikan sebelum server dan pemakaian nyata diukur. Sebelum layanan aktif, Catalove akan mencantumkan biaya bulanan, batas layanan, dan tanggal mulai di penawaran. Kamu membayar Catalove sesuai penawaran; tagihan baru mulai pada tanggal yang disetujui. Biaya selama periode yang disepakati tidak berubah tanpa persetujuanmu; perubahan harga dibahas sebelum perpanjangan. Jika biaya layanan yang berkelanjutan belum bisa dihitung, Catalove tetap preview dan tidak meminta pembayaran produksi.</p>
             <ol className="grid gap-3 text-sm text-[var(--storefront-ink)] sm:grid-cols-2">
-              <li><span className="mr-2 font-semibold text-[var(--storefront-accent)]">01</span>Pilih Business atau Enterprise, lalu kirim pertanyaan lewat WhatsApp.</li>
-              <li><span className="mr-2 font-semibold text-[var(--storefront-accent)]">02</span>Kami kirim penawaran tertulis: pekerjaan, harga, periode tagihan, dan waktu pengerjaan.</li>
-              <li><span className="mr-2 font-semibold text-[var(--storefront-accent)]">03</span>Catalove mengelola dan membayar server. Biaya layanan bulanan kami tulis terpisah; domain khusus (opsional) juga dirinci sebelum kamu setuju.</li>
-              <li><span className="mr-2 font-semibold text-[var(--storefront-accent)]">04</span>Setuju dulu, baru pengerjaan dimulai. Katalog dipublikasikan setelah biaya server dan kebutuhanmu jelas.</li>
+              <li><span className="mr-2 font-semibold text-[var(--storefront-accent)]">01</span>Tanya kebutuhan dan pilih paket melalui WhatsApp. Pesanmu hanya permintaan informasi.</li>
+              <li><span className="mr-2 font-semibold text-[var(--storefront-accent)]">02</span>Jika layanan siap, Catalove kirim penawaran tertulis: setup satu kali, biaya server bulanan, domain opsional, batas, dukungan, dan tanggal tagih.</li>
+              <li><span className="mr-2 font-semibold text-[var(--storefront-accent)]">03</span>Kamu meninjau semua biaya dan menyetujui secara tertulis. Pembayaran hanya mengikuti cara dan jadwal pada penawaran.</li>
+              <li><span className="mr-2 font-semibold text-[var(--storefront-accent)]">04</span>Katalog dibuat sebagai draft. Kamu cek harga, status siap/PO, waktu persiapan, tampilan HP, dan kontak; publikasi setelah persetujuanmu.</li>
             </ol>
           </div>
           <div className="flex flex-col gap-3 lg:items-end">
@@ -253,9 +319,10 @@ export function PricingSection({
               <option value="enterprise">Enterprise — mulai Rp799rb</option>
             </select>
             <button type="button" onClick={() => openCataloveWhatsApp(selectedPlan)} className="touch-target min-h-12 w-full rounded-full bg-[var(--storefront-accent)] px-7 py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 lg:max-w-sm">
-              Minta penawaran lewat WhatsApp
+              Tanya harga dan ketersediaan via WhatsApp
             </button>
-            <p className="max-w-sm text-xs leading-relaxed text-[var(--storefront-ink)] opacity-65 lg:text-right">Tombol ini hanya membuka chat dengan pesan draf. Belum ada pembayaran atau tagihan otomatis di website.</p>
+              <p className="max-w-sm text-xs leading-relaxed text-[var(--storefront-ink)] opacity-65 lg:text-right">WhatsApp membuka draf pertanyaan yang bisa kamu edit. Belum ada pembayaran atau tagihan otomatis di website.</p>
+            <Link href="/terms" className="text-xs font-semibold text-[var(--storefront-accent)] underline underline-offset-4 lg:max-w-sm lg:text-right">Baca Ketentuan Preview</Link>
           </div>
         </div>
       </div>

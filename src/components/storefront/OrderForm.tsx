@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Product, ProductVariant, OrderRequest, FulfillmentMethod } from "@/types/bakery";
 import { formatPrice, getTodayJakarta } from "@/lib/utils/formatters";
 import { FulfillmentDatePicker } from "./FulfillmentDatePicker";
@@ -11,13 +12,20 @@ import { Minus, Plus, MessageCircle, AlertCircle, ShoppingBag } from "lucide-rea
 import { orderService } from "@/lib/services/order-service";
 import { useBusinessSettings } from "@/hooks/useBusinessSettings";
 import { useCart } from "@/context/CartContext";
+import { getStoreSlugFromPath, isCataloveShowcaseStoreSlug } from "@/lib/store-routing";
+import { usePublicOrderIntake } from "@/hooks/usePublicOrderIntake";
+import { buildStoreContactWhatsAppUrl } from "@/lib/utils/store-whatsapp";
+import { PUBLIC_SIGNUP_ENABLED } from "@/lib/auth/signup-policy";
 
 interface OrderFormProps {
   product: Product;
 }
 
 export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
+  const pathname = usePathname() || "/";
+  const isShowcasePreview = isCataloveShowcaseStoreSlug(getStoreSlugFromPath(pathname));
   const settings = useBusinessSettings();
+  const publicOrderIntake = usePublicOrderIntake();
   const { addItem, openCart } = useCart();
 
   const isBakery = settings.industry_preset === "bakery";
@@ -57,6 +65,27 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
 
   const unitPrice = selectedVariant ? selectedVariant.price : product.base_price;
   const subtotal = unitPrice * quantity;
+
+  if (isShowcasePreview) {
+    return (
+      <aside className="rounded-2xl border border-[var(--storefront-line)] bg-[var(--storefront-surface)] p-5 text-sm text-[var(--storefront-ink)]">
+        <h2 className="font-semibold">Ini katalog contoh</h2>
+        <p className="mt-2 leading-6 opacity-75">Form order dinonaktifkan di showcase ini. Nama, nomor WhatsApp, alamat, dan pesanan tidak akan diminta atau disimpan.</p>
+        <Link href={PUBLIC_SIGNUP_ENABLED ? "/admin/register" : "/catalog"} className="mt-4 inline-flex font-semibold text-[var(--storefront-accent)] underline underline-offset-4">{PUBLIC_SIGNUP_ENABLED ? "Buat katalog gratis" : "Lihat demo katalog"}</Link>
+      </aside>
+    );
+  }
+
+  if (publicOrderIntake !== "enabled") {
+    const contactUrl = buildStoreContactWhatsAppUrl(settings.seller_whatsapp, settings.store_name);
+    return (
+      <aside className="rounded-2xl border border-[var(--storefront-line)] bg-[var(--storefront-surface)] p-5 text-sm text-[var(--storefront-ink)]">
+        <h2 className="font-semibold">{publicOrderIntake === "checking" ? "Memeriksa status pesanan" : "Pesanan online belum dibuka"}</h2>
+        <p className="mt-2 leading-6 opacity-75">Form pesanan tidak ditampilkan dan data pemesan tidak dikirim atau disimpan. Silakan hubungi toko langsung untuk bertanya.</p>
+        {contactUrl && <a href={contactUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex font-semibold text-[var(--storefront-accent)] underline underline-offset-4">Tanya langsung via WhatsApp</a>}
+      </aside>
+    );
+  }
 
   const handleAddToCart = () => {
     addItem(

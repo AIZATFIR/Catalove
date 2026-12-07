@@ -2,10 +2,35 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import type { StoreOnboardingInput } from "@/lib/validators/store";
 import { StoreOnboardingSchema } from "@/lib/validators/store";
+import { PUBLIC_SIGNUP_ENABLED } from "@/lib/auth/signup-policy";
 
 const DEFAULT_ADMIN_EMAIL = "owner@catalove.id";
 export class AuthService {
-  async login(password: string, email?: string): Promise<{ success: boolean; error?: string }> {
+  async requestPasswordReset(email: string, captchaToken?: string): Promise<{ success: boolean; error?: string }> {
+    if (!isSupabaseConfigured()) return { success: false, error: "Pemulihan kata sandi belum tersedia." };
+    if (typeof window === "undefined") return { success: false, error: "Permintaan pemulihan hanya dapat dibuat dari browser." };
+    const browser = getBrowserSupabase();
+    if (!browser) return { success: false, error: "Koneksi autentikasi belum tersedia." };
+
+    const redirectTo = new URL("/auth/recovery?next=/admin/reset-password", window.location.origin).toString();
+    const { error } = await browser.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo,
+      captchaToken,
+    });
+    return error ? { success: false, error: error.message } : { success: true };
+  }
+
+  async updatePassword(password: string): Promise<{ success: boolean; error?: string }> {
+    if (password.length < 10) return { success: false, error: "Kata sandi minimal 10 karakter." };
+    if (!isSupabaseConfigured()) return { success: false, error: "Pemulihan kata sandi belum tersedia." };
+    const browser = getBrowserSupabase();
+    if (!browser) return { success: false, error: "Koneksi autentikasi belum tersedia." };
+
+    const { error } = await browser.auth.updateUser({ password });
+    return error ? { success: false, error: error.message } : { success: true };
+  }
+
+  async login(password: string, email?: string, captchaToken?: string): Promise<{ success: boolean; error?: string }> {
     const targetEmail = (email || DEFAULT_ADMIN_EMAIL).trim();
 
     if (!isSupabaseConfigured()) {
@@ -24,6 +49,7 @@ export class AuthService {
       const { data: signInData, error } = await browser.auth.signInWithPassword({
         email: targetEmail,
         password,
+        options: captchaToken ? { captchaToken } : undefined,
       });
 
       if (error) {
@@ -90,7 +116,7 @@ export class AuthService {
     }
   }
 
-  async register(input: StoreOnboardingInput & { email: string; password: string }): Promise<{
+  async register(input: StoreOnboardingInput & { email: string; password: string; captchaToken?: string }): Promise<{
     success: boolean;
     confirmationRequired?: boolean;
     storeSlug?: string;
@@ -98,6 +124,7 @@ export class AuthService {
   }> {
     const parsed = StoreOnboardingSchema.safeParse(input);
     if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message || "Data katalog tidak valid." };
+    if (!PUBLIC_SIGNUP_ENABLED) return { success: false, error: "Pendaftaran katalog baru belum dibuka." };
     if (!isSupabaseConfigured()) return { success: false, error: "Pendaftaran katalog belum tersedia. Koneksi Catalove belum siap." };
     const browser = getBrowserSupabase();
     if (!browser) return { success: false, error: "Koneksi autentikasi belum tersedia." };
@@ -108,6 +135,7 @@ export class AuthService {
       options: {
         emailRedirectTo: typeof window !== "undefined" ? `${window.location.origin}/admin/login` : undefined,
         data: { store_onboarding: parsed.data },
+        captchaToken: input.captchaToken,
       },
     });
     if (error) return { success: false, error: error.message };

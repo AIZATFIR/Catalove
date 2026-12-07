@@ -20,4 +20,19 @@ export const OrderInputSchema = z.object({
   customerNotes: z.string().max(300, "Catatan maksimal 300 karakter").optional().nullable(),
 });
 
+export const CartOrderInputSchema = z.object({
+  customerName: z.string().trim().min(2).max(60),
+  customerWhatsapp: z.string().trim().regex(/^(\+62|62|08)[0-9]{8,13}$/),
+  fulfillmentMethod: z.enum(["pickup", "delivery", "shipping"]),
+  deliveryAddress: z.string().trim().max(250).optional().nullable(),
+  customerNotes: z.string().trim().max(300).optional().nullable(),
+  items: z.array(z.object({
+    productId: z.string().min(1).max(100),
+    variantId: z.string().max(100).optional().nullable(),
+    quantity: z.number().int().min(1).max(50),
+    imageUrl: z.string().max(2048).optional().nullable(),
+  })).min(1).max(30),
+});
+
 export type OrderInput = z.infer<typeof OrderInputSchema>;
+export type CartOrderInput = z.infer<typeof CartOrderInputSchema>;

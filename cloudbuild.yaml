@@ -6,6 +6,8 @@ steps:
       - --build-arg=NEXT_PUBLIC_SUPABASE_URL=${_SUPABASE_URL}
       - --build-arg=NEXT_PUBLIC_SUPABASE_ANON_KEY=${_SUPABASE_ANON_KEY}
       - --build-arg=NEXT_PUBLIC_CATALOVE_SUPABASE_PROJECT_REF=${_SUPABASE_PROJECT_REF}
+      - --build-arg=NEXT_PUBLIC_TURNSTILE_SITE_KEY=${_TURNSTILE_SITE_KEY}
+      - --build-arg=NEXT_PUBLIC_CATALOVE_SIGNUP_ENABLED=${_CATALOVE_SIGNUP_ENABLED}
       - --tag=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPOSITORY}/${_SERVICE_NAME}:$BUILD_ID
       - .
 
@@ -30,7 +32,7 @@ steps:
       - --cpu=1
       - --memory=1Gi
       - --concurrency=40
-      - --max=5
+      - --max=3
       - --min=0
       - --port=8080
       - --service-account=catalove-runtime@$PROJECT_ID.iam.gserviceaccount.com
@@ -53,3 +55,5 @@ substitutions:
   _SUPABASE_URL: ''
   _SUPABASE_ANON_KEY: ''
   _SUPABASE_PROJECT_REF: ''
+  _TURNSTILE_SITE_KEY: ''
+  _CATALOVE_SIGNUP_ENABLED: 'false'

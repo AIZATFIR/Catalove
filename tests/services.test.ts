@@ -12,7 +12,7 @@ async function runTests() {
   assert.ok(products.length >= 5, "Should have seeded products");
   const sample = await cakeService.getProductBySlug("sample-01-apparel");
   assert.ok(sample !== null, "Catalove demo product should be found by slug");
-  assert.strictEqual(sample?.name, "Sample 01 — Apparel");
+  assert.strictEqual(sample?.name, "Kemeja Linen");
 
   // 2. Test formatIDR
   assert.strictEqual(formatIDR(245000), "Rp 245.000");
@@ -37,7 +37,7 @@ async function runTests() {
   await availabilityService.setAvailability(sample!.id, validFutureDate, "available");
 
   // 4. Test Order Creation
-  const newOrderRes = await orderService.createOrder({
+  const orderInput = {
     productId: sample!.id,
     quantity: 1,
     customerName: "Ahmad Dani",
@@ -45,7 +45,11 @@ async function runTests() {
     requestedDate: validFutureDate,
     fulfillmentMethod: "pickup",
     candleCount: 0,
-  });
+  } as const;
+  const blockedShowcaseOrder = await orderService.createOrder(orderInput, "catalove");
+  assert.match(blockedShowcaseOrder.error || "", /Katalog contoh tidak menerima pesanan/);
+
+  const newOrderRes = await orderService.createOrder(orderInput, "test-merchant");
 
   assert.ok(newOrderRes.order, "Order should be created successfully");
   assert.match(newOrderRes.order!.reference_code, /^#CA-\d{4}-[A-F0-9]{32}$/i, "Reference codes must be unguessable tokens");

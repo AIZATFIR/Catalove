@@ -24,11 +24,11 @@ export function BrandStory({ isCanvasMode = false }: BrandStoryProps) {
   const titleText =
     ctaConfig?.title ??
     settings.story_title ??
-    isTenantStore ? `Cerita ${settings.store_name || "toko kami"}` : "Pesan Catalove mu untuk brand mu sendiri.";
+    (isTenantStore ? `Cerita ${settings.store_name || "toko kami"}` : "Pesan Catalove mu untuk brand mu sendiri.");
   const bodyText =
     ctaConfig?.subtitle ??
     settings.story_p1 ??
-    isTenantStore ? `Kami memilih produk dengan perhatian pada detail.` : "Simple yet interesting catalog for your brand.";
+    (isTenantStore ? "Kami memilih produk dengan perhatian pada detail." : "Katalog produk yang rapi dan mudah dicari.");
   const buttonText = ctaConfig?.cta_text ?? "Hubungi Toko";
   const imageUrl =
     ctaConfig?.image_url ||
