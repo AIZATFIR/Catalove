@@ -1,6 +1,6 @@
 # Catalove pilot: lembar hitung biaya
 
-Diperbarui: 6 Desember 2026
+Diperbarui: 8 Desember 2026
 
 Gunakan lembar ini sebelum menetapkan biaya layanan bulanan Business/Enterprise. Jangan mengisi angka dari perkiraan provider saja: catat tagihan aktual, pemakaian, dan waktu kerja selama pilot internal. Belum ada harga hosting final yang boleh dijanjikan.
 
@@ -39,9 +39,9 @@ Jadi angka perencanaan awal yang masuk akal adalah **sekitar US$25/bulan tetap u
 ### Keputusan harga untuk calon pembeli
 
 - **Rp299rb / Rp799rb hanya setup satu kali.** Jangan memakai uang setup untuk menjanjikan server berjalan seterusnya.
-- Pada kurs referensi saat ini, satu setup Business Rp299rb bahkan belum menutup satu bulan biaya database dasar sekitar Rp461rb. Dua setup Business menghasilkan Rp598rb bruto, hanya Rp137.225 di atas biaya database itu sebelum biaya kerja setup, Cloud Run, transfer data, pajak, dukungan, atau subsidi Free. Satu setup Enterprise Rp799rb menutup lebih dari satu bulan database dasar secara aritmetis, tetapi tetap pemasukan satu kali dan perlu membayar waktu pengerjaan.
-- Jika baru ada satu klien berbayar, biaya dasar Supabase saja setara kira-kira **Rp461 ribu/bulan** dengan kurs tengah BI terbaru yang tersedia; biaya Cloud Run, egress, domain, support, pajak, dan Free yang disubsidi masih di luar itu. Kurs kartu/bank dapat berbeda. Jadi tarif bulanan rendah hanya mungkin jika Catalove sengaja menanggung selisihnya dengan anggaran yang dibatasi.
-- Pembagian aritmetis biaya dasar Supabase per katalog turun ke sekitar Rp92.155/bulan pada 5 klien, Rp46.078 pada 10, dan Rp18.431 pada 25 klien. Angka itu tetap **belum** harga paket; tambahkan semua biaya variabel dan kerja operasi, lalu sisihkan cadangan.
+- Kurs referensi BI pada 7 Desember 2026 membuat satu setup Business Rp299rb belum menutup satu bulan biaya database dasar sekitar Rp460rb. Dua setup Business menghasilkan Rp598rb bruto, sekitar Rp137.900 di atas biaya database itu sebelum biaya kerja setup, Cloud Run, transfer data, pajak, dukungan, atau subsidi Free. Satu setup Enterprise Rp799rb menutup lebih dari satu bulan database dasar secara aritmetis, tetapi tetap pemasukan satu kali dan perlu membayar waktu pengerjaan.
+- Jika baru ada satu klien berbayar, biaya dasar Supabase saja setara kira-kira **Rp460 ribu/bulan** dengan kurs JISDOR BI terbaru yang tersedia; biaya Cloud Run, egress, domain, support, pajak, dan Free yang disubsidi masih di luar itu. Kurs kartu/bank dapat berbeda. Jadi tarif bulanan rendah hanya mungkin jika Catalove sengaja menanggung selisihnya dengan anggaran yang dibatasi.
+- Pembagian aritmetis biaya dasar Supabase per katalog turun ke sekitar Rp92.020/bulan pada 5 klien, Rp46.010 pada 10, dan Rp18.404 pada 25 klien. Angka itu tetap **belum** harga paket; tambahkan semua biaya variabel dan kerja operasi, lalu sisihkan cadangan.
 - Sampai jumlah klien dan tagihan nyata diketahui, pertahankan demo gratis dengan batas yang jelas, tampung minat lewat WhatsApp, dan jangan minta pembayaran produksi. Iklan belum ada dan tidak dihitung sebagai sumber penutup biaya.
 
 ### Cek kapasitas foto bersama
@@ -76,7 +76,7 @@ where limit_key = 'total_image_bytes';
 
 Contoh 90 GiB hanya cocok bila kapasitas file project berbayar setidaknya sebesar itu dan pemantauan egress/biaya aktif. Mengubah batas tidak mengubah paket, menghentikan egress, atau menjadi hard cap seluruh tagihan.
 
-Jadi angka minimum yang bisa dipakai untuk **merencanakan satu project produksi bersama** saat ini adalah sekitar **US$25/bulan** untuk Supabase Pro + satu Micro compute yang tertutup kredit. BI terakhir memperbarui kurs pada 4 Desember 2026: USD jual Rp18.523,15 dan beli Rp18.338,85; nilai tengahnya Rp18.431/USD. Dengan patokan itu, US$25 kira-kira **Rp460.775/bulan** sebelum pajak/biaya pembayaran. Kurs kartu/bank dapat berbeda. Angka ini bukan total stack: Cloud Run, data keluar, Artifact Registry, domain/email, overage, dan waktu operasi belum dihitung. Katalog kedua di database yang sama tidak menggandakan biaya tetap Supabase; project database kedua bisa menambah compute. Ini biaya Catalove, bukan tarif per klien. Jangan tetapkan harga layanan IDR sebelum provider bill dan biaya kerja terlihat.
+Jadi angka minimum yang bisa dipakai untuk **merencanakan satu project produksi bersama** saat ini adalah sekitar **US$25/bulan** untuk Supabase Pro + satu Micro compute yang tertutup kredit. Kurs referensi JISDOR Bank Indonesia pada 7 Desember 2026 adalah Rp18.404/USD. Dengan patokan itu, US$25 kira-kira **Rp460.100/bulan** sebelum pajak/biaya pembayaran. Kurs kartu/bank dapat berbeda. Angka ini bukan total stack: Cloud Run, data keluar, Artifact Registry, domain/email, overage, dan waktu operasi belum dihitung. Katalog kedua di database yang sama tidak menggandakan biaya tetap Supabase; project database kedua bisa menambah compute. Ini biaya Catalove, bukan tarif per klien. Jangan tetapkan harga layanan IDR sebelum provider bill dan biaya kerja terlihat.
 
 Gambaran pembagian *biaya Supabase saja* sebelum pemakaian tambahan:
 
@@ -87,11 +87,11 @@ Gambaran pembagian *biaya Supabase saja* sebelum pemakaian tambahan:
 | 10 | US$2.50 |
 | 25 | US$1.00 |
 
-Dengan patokan Rp460.775, pembagian biaya dasar database yang sama adalah sekitar Rp460.775 per katalog jika hanya ada 1 pelanggan berbayar, Rp92.155 pada 5 pelanggan, Rp46.078 pada 10 pelanggan, atau Rp18.431 pada 25 pelanggan. **Ini bukan tarif hosting klien**: belum termasuk Cloud Run, transfer gambar, domain, support, pajak, atau subsidi Free. Ini menunjukkan kenapa biaya berulang baru bisa dihitung setelah jumlah katalog berbayar dan konsumsi Free diketahui.
+Dengan patokan Rp460.100, pembagian biaya dasar database yang sama adalah sekitar Rp460.100 per katalog jika hanya ada 1 pelanggan berbayar, Rp92.020 pada 5 pelanggan, Rp46.010 pada 10 pelanggan, atau Rp18.404 pada 25 pelanggan. **Ini bukan tarif hosting klien**: belum termasuk Cloud Run, transfer gambar, domain, support, pajak, atau subsidi Free. Ini menunjukkan kenapa biaya berulang baru bisa dihitung setelah jumlah katalog berbayar dan konsumsi Free diketahui.
 
 Ini hanya pembagian aritmetis untuk melihat skala, **bukan biaya layanan yang sebaiknya dijual**. Tagihan Cloud Run, penyimpanan/transfer foto, kapasitas yang dipakai pengguna gratis, pajak, cadangan dan waktu support masih harus dibagi atau ditanggung Catalove. Kalau belum ada pelanggan berbayar, Catalove yang menanggung seluruh biaya tetap; batasi jumlah akun dan media preview agar subsidinya terukur.
 
-Sumber resmi, dicek 6 Desember 2026 (kurs BI terakhir tersedia 4 Desember): [Supabase pricing dan compute credits](https://supabase.com/pricing), [Supabase egress](https://supabase.com/docs/guides/platform/manage-your-usage/egress), [Supabase biaya compute](https://supabase.com/docs/guides/platform/manage-your-usage/compute), [Supabase Spend Cap dan kontrol biaya](https://supabase.com/docs/guides/platform/cost-control), [Cloud Run pricing dan free tier](https://cloud.google.com/run/pricing), [Cloud Run optimasi biaya, region tier, dan autoscale](https://docs.cloud.google.com/run/docs/tips/services-cost-optimization), [Google Cloud internet egress](https://cloud.google.com/vpc/network-pricing), [Google Cloud spend caps](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps), [Artifact Registry pricing](https://cloud.google.com/artifact-registry/pricing), [Kurs Transaksi Bank Indonesia](https://www.bi.go.id/en/statistik/informasi-kurs/transaksi-bi/transaksi-bi/Default.aspx).
+Sumber resmi, dicek 8 Desember 2026 (kurs BI terakhir tersedia 7 Desember): [Supabase pricing dan compute credits](https://supabase.com/pricing), [Supabase egress](https://supabase.com/docs/guides/platform/manage-your-usage/egress), [Supabase biaya compute](https://supabase.com/docs/guides/platform/manage-your-usage/compute), [Supabase Spend Cap dan kontrol biaya](https://supabase.com/docs/guides/platform/cost-control), [Cloud Run pricing dan free tier](https://cloud.google.com/run/pricing), [Cloud Run optimasi biaya, region tier, dan autoscale](https://docs.cloud.google.com/run/docs/tips/services-cost-optimization), [Google Cloud internet egress](https://cloud.google.com/vpc/network-pricing), [Google Cloud spend caps](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps), [Artifact Registry pricing](https://cloud.google.com/artifact-registry/pricing), [JISDOR Bank Indonesia](https://www.bi.go.id/en/statistik/informasi-kurs/jisdor/default.aspx).
 
 ## 1. Catat biaya per bulan
 
