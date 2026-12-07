@@ -1,0 +1,249 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "document_type": "product_requirements",
+  "product": "Catalove",
+  "initiative": "catalog_creator",
+  "version": "0.1.0",
+  "status": "draft_for_product_owner_review",
+  "updated_at": "2026-12-08",
+  "source_of_truth": "docs/superpowers/specs/2026-12-08-catalove-catalog-creator-prd.md",
+  "constraints": {
+    "default_buyer_handoff": "whatsapp",
+    "seller_can_enable_multiple_store_flows": true,
+    "each_product_has_one_primary_flow": true,
+    "traffic_generation_is_not_promised": true,
+    "no_automatic_stock_decrement_in_mvp": true,
+    "no_payment_processing_in_mvp": true,
+    "no_audio_file_storage": true,
+    "external_audio_requires_explicit_play_and_seller_rights_confirmation": true,
+    "production_orders_are_gated_by_live_database_and_operations_verification": true
+  },
+  "requirements": [
+    {
+      "id": "CAT-SETUP-001",
+      "priority": "P0",
+      "area": "seller_setup",
+      "requirement": "Seller can enable more than one buyer order path for a store.",
+      "acceptance": [
+        "Setup and settings expose multi-select paths for WhatsApp product inquiry, preorder/date request, custom quote, external checkout, and ask-first inquiry.",
+        "Legacy single workflow values are mapped to a safe equivalent without changing their public behavior before seller review.",
+        "The interface explains that channels bring visitors; Catalove provides the shareable catalog and handoff."
+      ]
+    },
+    {
+      "id": "CAT-SETUP-002",
+      "priority": "P0",
+      "area": "seller_setup",
+      "requirement": "Seller can assign one unambiguous primary buyer path to each product from the store-enabled paths.",
+      "acceptance": [
+        "A product cannot select a path disabled at store level without a clear prompt to enable it.",
+        "The storefront renders one primary action per product.",
+        "Existing products receive a stable default compatible with current behavior."
+      ]
+    },
+    {
+      "id": "CAT-PRODUCT-001",
+      "priority": "P0",
+      "area": "product_editor",
+      "requirement": "Create and edit product forms share the same field schema, validation, and save semantics.",
+      "acceptance": [
+        "Both forms edit name, slug, category, tagline, description, badge, base/comparison price, price wording, specs, tags, active/featured state, lead time, images, variants, fulfillment and buyer path.",
+        "Validation failures preserve entered values and associate errors with their fields.",
+        "Delete requires confirmation and preserves a usable recovery path where supported."
+      ]
+    },
+    {
+      "id": "CAT-PRODUCT-002",
+      "priority": "P0",
+      "area": "product_editor",
+      "requirement": "Product availability can be represented as ready, made-to-order, preorder/date-based, or unavailable.",
+      "acceptance": [
+        "Lead time and manual availability wording are visible to buyers.",
+        "Manual status or quota is never described as an automatic reservation or stock decrement.",
+        "Unavailable products can remain in the catalog with a clear disabled or inquiry action."
+      ]
+    },
+    {
+      "id": "CAT-PRODUCT-003",
+      "priority": "P0",
+      "area": "product_editor",
+      "requirement": "Seller can configure product variants and per-variant price, and buyer selections appear in the handoff.",
+      "acceptance": [
+        "Variant values and prices are validated and remain stable after edit/reload.",
+        "The public page distinguishes a fixed price from starts-at or by-request wording.",
+        "Selected variant and quantity are encoded in the WhatsApp message."
+      ]
+    },
+    {
+      "id": "CAT-PRODUCT-004",
+      "priority": "P1",
+      "area": "product_editor",
+      "requirement": "Seller can add a small set of typed custom request fields for a product.",
+      "acceptance": [
+        "Supported field kinds are text, choice, date, and optional note, with a label and required flag.",
+        "Required values block handoff until valid; optional values are omitted when blank.",
+        "The WhatsApp message includes field labels and answers without truncating silently."
+      ]
+    },
+    {
+      "id": "CAT-PRODUCT-005",
+      "priority": "P1",
+      "area": "product_editor",
+      "requirement": "Product image management includes order, primary selection, descriptive alt text, and safe removal.",
+      "acceptance": [
+        "The primary image is visible in product listing and preview.",
+        "Image upload respects current per-file, tenant, and shared storage limits.",
+        "Removing an image does not remove unrelated media or another tenant's media."
+      ]
+    },
+    {
+      "id": "CAT-EDITOR-001",
+      "priority": "P0",
+      "area": "catalog_editor",
+      "requirement": "Catalog content is represented as a versioned, validated document with stable IDs for sections and custom blocks.",
+      "acceptance": [
+        "No section identity, React key, selection, or persistence operation depends on array position.",
+        "Unknown, invalid, duplicate, or stale section IDs recover to a visible safe state and report the problem.",
+        "Old persisted settings are normalized through explicit backward-compatible defaults."
+      ]
+    },
+    {
+      "id": "CAT-EDITOR-002",
+      "priority": "P0",
+      "area": "catalog_editor",
+      "requirement": "Section and custom-block operations include add, select, edit, reorder, hide/show, remove, and undo.",
+      "acceptance": [
+        "Removing a section cannot leave it in a hidden list or saved order in a way that prevents re-adding it.",
+        "Undo restores removed content and its configuration.",
+        "Available sections are derived from one section registry and current document state."
+      ]
+    },
+    {
+      "id": "CAT-EDITOR-003",
+      "priority": "P0",
+      "area": "catalog_editor",
+      "requirement": "Reorder works by pointer/touch and keyboard without interfering with text inputs or links.",
+      "acceptance": [
+        "A visible drag handle starts pointer/touch drag only from the handle.",
+        "Drag order is preview-only until drag end, then committed atomically by stable ID.",
+        "Keyboard users can move a selected section and receive an announced order result."
+      ]
+    },
+    {
+      "id": "CAT-EDITOR-004",
+      "priority": "P0",
+      "area": "catalog_editor",
+      "requirement": "Editor provides responsive preview, draft/public state clarity, autosave status, and retry after persistence failure.",
+      "acceptance": [
+        "Save states distinguish unsaved, saving, saved and failed.",
+        "Network failure preserves edits and exposes retry; failure is never shown as saved or published.",
+        "A slower previous save cannot overwrite a newer edit."
+      ]
+    },
+    {
+      "id": "CAT-EDITOR-005",
+      "priority": "P1",
+      "area": "catalog_editor",
+      "requirement": "Desktop editor exposes section list, live preview, and contextual inspector; phone layout uses reachable compact panels.",
+      "acceptance": [
+        "Editing works at 360px viewport width without page-level horizontal scrolling.",
+        "Phone preview remains legible and can be opened from the editor at any time.",
+        "Section list, inspector, add controls and save state remain reachable on touch devices."
+      ]
+    },
+    {
+      "id": "CAT-EDITOR-006",
+      "priority": "P1",
+      "area": "catalog_editor",
+      "requirement": "Supported sections and custom blocks expose their editable text, imagery, links, tone, spacing, layout and product references.",
+      "acceptance": [
+        "Every visible edit control changes the live preview and persisted public page.",
+        "Only supported responsive layouts are offered; no arbitrary x/y positioning is required.",
+        "Text, image, divider and button/link blocks can be added inside eligible content sections."
+      ]
+    },
+    {
+      "id": "CAT-BUYER-001",
+      "priority": "P0",
+      "area": "buyer_handoff",
+      "requirement": "WhatsApp handoff is initiated by buyer tap and includes the selected product details without claiming the order is confirmed.",
+      "acceptance": [
+        "Message includes store, product, selected options, quantity, date, fulfillment, and configured custom answers when present.",
+        "URL encoding preserves Indonesian text and punctuation safely.",
+        "Missing or invalid seller WhatsApp disables the action with actionable guidance."
+      ]
+    },
+    {
+      "id": "CAT-BUYER-002",
+      "priority": "P1",
+      "area": "buyer_handoff",
+      "requirement": "External checkout opens a validated HTTPS URL and is identified as leaving Catalove.",
+      "acceptance": [
+        "Non-HTTPS, javascript, data, and malformed URLs are rejected.",
+        "The handoff is not represented as a completed Catalove order or payment."
+      ]
+    },
+    {
+      "id": "CAT-AUDIO-001",
+      "priority": "P1",
+      "area": "external_audio",
+      "requirement": "Bundled commercial tracks are removed and seller may configure a direct HTTPS audio file URL without uploading the file to Catalove.",
+      "acceptance": [
+        "Catalog has no bundled copyrighted playlist.",
+        "Playback starts only after an explicit buyer action and never autoplays.",
+        "URL field rejects unsafe schemes and embed/script content.",
+        "Seller confirms rights to use the media and sees a concise external-host privacy note.",
+        "Audio failure never blocks catalog browsing."
+      ]
+    },
+    {
+      "id": "CAT-DATA-001",
+      "priority": "P0",
+      "area": "persistence_security",
+      "requirement": "Catalog and product edits use authenticated, tenant-scoped persistence and safe, additive schema changes.",
+      "acceptance": [
+        "Browser local state is not authoritative storage.",
+        "Schema and service changes preserve existing catalogs and default old records safely.",
+        "A tenant cannot read or mutate another tenant's catalog or media.",
+        "No migration is applied to the remote database without confirming project target, dry run and authorization."
+      ]
+    },
+    {
+      "id": "CAT-ACCESS-001",
+      "priority": "P0",
+      "area": "accessibility",
+      "requirement": "Core editor tasks have accessible names, field errors, focus behavior and non-drag alternatives.",
+      "acceptance": [
+        "All controls are keyboard reachable and have labels.",
+        "Dialog/sheet focus remains predictable and returns to its trigger when closed.",
+        "Reorder, select, add, edit and remove have non-drag paths."
+      ]
+    },
+    {
+      "id": "CAT-OPS-001",
+      "priority": "P0",
+      "area": "release_readiness",
+      "requirement": "Preview, public catalog, and production order capability are labeled according to verified infrastructure state.",
+      "acceptance": [
+        "Preview warnings remain visible until auth, recovery, current migrations, backup/recovery, production host, and real order round-trip are verified.",
+        "No real client order is recommended for the preview-only database.",
+        "Limits on hosted images and external media are documented clearly."
+      ]
+    }
+  ],
+  "non_goals": [
+    "Generate social traffic or promise sales/conversion uplift.",
+    "Process buyer payments or guarantee external checkout state.",
+    "Automatically reserve/decrement inventory or enforce capacity.",
+    "Unlimited media storage or Catalove-hosted music uploads.",
+    "Arbitrary HTML, scripts, CSS, or unconstrained pixel positioning.",
+    "Ads as a required monetization or cost subsidy in this MVP."
+  ],
+  "release_gates": [
+    "Legacy catalog normalization and section operations preserve data.",
+    "Create/edit product parity and buyer handoff work end-to-end.",
+    "Touch, pointer and keyboard reorder paths work.",
+    "Save failure/retry and tenant isolation are verified.",
+    "Preview limitations are accurate and no production order promise is made."
+  ]
+}

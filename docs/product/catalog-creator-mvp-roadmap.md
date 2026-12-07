@@ -1,0 +1,219 @@
+# Catalove Catalog Creator — MVP Roadmap
+
+**Status:** Draft for review  
+**Companion PRD:** [Catalog Creator PRD](../superpowers/specs/2026-12-08-catalove-catalog-creator-prd.md)  
+**Requirement IDs:** [Structured requirements](catalog-creator-requirements.json)
+
+This roadmap orders work so the editor becomes dependable before it gains more controls. It is intentionally staged: a polished editor that loses changes is not useful, and a beautiful storefront that sends an incomplete WhatsApp message does not solve the seller's job.
+
+## Release model
+
+- **Preview MVP:** can be used with sample/pilot content after its current host, auth and data boundaries are understood. The existing Free database is not a promise of continuous production service or backups.
+- **Production pilot:** requires separate operational gates: reliable owner authentication/recovery, currently applied migrations, verified tenant isolation, backup/restore process, deployed host, media limits, a complete production order journey, privacy/terms/retention, monitoring, support contact and transparent client terms.
+- A code change or local test does not prove the live deployment. Do not label a production pilot ready until the actual project and public URL are checked.
+
+## Milestone 0 — Map and protect current behavior
+
+**Goal:** know how current stores, editor state and current order paths work before replacing anything.
+
+### Work
+
+1. Inventory each catalog section ID, renderer, default configuration, current add/remove rules, settings serialization and public route.
+2. Trace save and hydration from editor to API/service to tenant-scoped database and back to preview/public storefront.
+3. Trace editor mode entry/exit on desktop and mobile; capture failure behavior for stale IDs, invalid order, unknown section and network error.
+4. Trace products from create/edit form through validation, API, Supabase, public card/detail and WhatsApp action.
+5. Record current legacy settings fixtures and expected render so migration has a before/after reference.
+6. Inventory all bundled audio references/assets and remove them only in the audio milestone, after no feature still depends on them.
+
+### Exit evidence
+
+- A file/route map and data flow are recorded in the implementation plan.
+- Current supported sections and product fields are enumerated.
+- No unsupported assumption about remote DB state is used.
+- Existing sample storefront remains renderable from current data.
+
+## Milestone 1 — Catalog document and section registry
+
+**Goal:** make section state deterministic and recoverable.
+
+### Work
+
+1. Define a versioned `CatalogDocument` shape containing theme, ordered section records and custom blocks. Preserve existing public settings as a compatibility input.
+2. Use a discriminated union for supported section/block types and Zod validation at persistence boundaries.
+3. Add a pure normalizer that maps old `section_order`, `canvas_draft_order`, `hidden_sections`, and `section_configs` into the document; preserve existing order and visible content.
+4. Introduce stable IDs for each section instance. Distinguish singleton sections from repeatable content sections.
+5. Implement pure operations: add, move-before/after, hide, show, remove, duplicate-where-safe, update-config, undo/redo patch application.
+6. Reject or recover duplicate IDs, unknown types, orphan config and invalid content without clearing the whole catalog.
+7. Create a section registry that binds type, default config, schema, renderer, inspector fields, allowed multiplicity, and prerequisites.
+8. Derive available-to-add and remove behavior from the registry plus current document. Avoid arrays/allowlists that diverge from the renderer.
+
+### Exit evidence
+
+- Normalizing saved legacy fixtures yields the same visible order and content.
+- Add/move/hide/delete/restore/undo maintain unique IDs and never lose unrelated config.
+- Invalid input returns a recoverable document plus error details.
+- All renderable sections have a registry entry; every addable section has a renderer and editor schema.
+
+## Milestone 2 — Persistence, dirty state and recovery
+
+**Goal:** keep edits honest across slow networks and page reloads.
+
+### Work
+
+1. Connect the document adapter to existing authenticated, tenant-scoped settings persistence.
+2. Define whether edits autosave to the live public catalog or a separate draft. Trace current behavior first; the UI must label the chosen model.
+3. Debounce settings saves, skip serialization while dragging, and commit one new document after drag end.
+4. Add dirty/saving/saved/failed status and an explicit retry action. Preserve local in-memory edits on save failure.
+5. Serialize writes or use revision/updated-at checks so late requests cannot overwrite newer document state.
+6. Warn before navigation if changes could not be saved.
+7. Add undo/redo history for user operations in the current editing session. Keep history out of the persisted public schema.
+8. Add a compatibility migration only if existing settings JSON cannot carry the versioned document safely; use additive data migration and keep fallback readers until verified.
+
+### Exit evidence
+
+- Save then reload restores the same document and order.
+- Deliberately failed save stays visibly unsaved, keeps the editor usable and can retry.
+- Two out-of-order save responses do not revert newer content.
+- Existing tenants are not forced into an empty catalog by a parser or migration failure.
+
+## Milestone 3 — Product editor parity and buyer-path model
+
+**Goal:** make each product accurately describe how a buyer can proceed.
+
+### Work
+
+1. Extract shared product field definitions, validation and field groups used by create and edit.
+2. Surface all existing persisted fields in edit, including tagline, badge, comparison price and specs.
+3. Add clear price wording: exact price, starts-at, or request a quote; do not fake a numeric value when price is undecided.
+4. Define store-level enabled paths and product-level primary path while mapping legacy `workflow_mode` safely.
+5. Configure variants/prices, lead time, availability label, fulfillment options and custom buyer questions according to selected path.
+6. Keep numeric availability and quota manual; no implied reservation or decrement.
+7. Validate WhatsApp number and external HTTPS checkout link. Explain external links leave Catalove.
+8. Keep image controls within existing tenant path, upload quotas and orphan cleanup.
+
+### Exit evidence
+
+- Add/edit/reload/public detail preserve all fields.
+- A legacy product with no new path displays the same CTA it had before.
+- Enabling more than one store path does not create ambiguous CTAs; each product has one primary path.
+- A malformed seller contact or checkout URL cannot create a broken buyer action.
+
+## Milestone 4 — Responsive structured editor surface
+
+**Goal:** create the comfortable creator flow without reverting to a fragile free-position canvas.
+
+### Desktop workspace
+
+- Left: section list/layers, current visibility, selection and add-section control.
+- Center: live storefront preview with desktop/phone switch and a stable selected-item outline.
+- Right: inspector for the selected section/block, with focused controls and field help.
+- Top/action row: catalog identity, public preview, undo/redo, save state, publish/open link according to actual save model.
+
+### Phone workspace
+
+- Preview remains the central task; the section list and inspector open as full-height drawers/sheets.
+- A persistent bottom/top action row provides add, layers, edit selected item, preview and save status without covering the storefront.
+- Drag target areas are large enough for touch; move-up/down actions provide a precise alternative.
+- At 360px, no page-level horizontal scroll is required to edit content.
+
+### Work
+
+1. Install/adopt official shadcn source primitives needed for accessible forms, tabs, menus, sheets, alerts and controls; keep Catalove component styling and current Tailwind version.
+2. Implement selected section state by stable ID and inspector rendering from the section registry.
+3. Add insert menu grouped by content purpose with preview/description; disabled options explain prerequisites.
+4. Implement responsive reorder using the currently supported dnd-kit React APIs after compatibility review, with pointer/touch and keyboard sensors. Use a drag handle and activate only when the handle is used.
+5. Keep editing controls out of the persisted storefront render; public preview must look like the buyer page.
+6. Add text/image/divider/button-link custom blocks inside eligible sections, with constrained layout presets.
+7. Add color/background/surface/text/accent, typography, card style, spacing and layout controls. Use clear defaults and show a phone preview after visual changes.
+8. Provide reduced-motion behavior and never use motion as the only signal of selection, save, or error.
+
+### Exit evidence
+
+- Add, select, configure, reorder, hide, show, remove, undo and reload all work on desktop and phone.
+- Typing in a text field never starts drag; dragging never loses selection or editor focus unexpectedly.
+- Keyboard reorder and touch reorder produce the same canonical order as pointer reorder.
+- Section selected in the inspector remains the same stable section after reordering.
+- Preview has no editor affordances and reflects only persisted/publishable data according to the chosen save model.
+
+## Milestone 5 — Buyer handoff and seller presets
+
+**Goal:** the catalog answers “what do I send the seller?” without promising that a sale is confirmed.
+
+### Work
+
+1. Create seller setup checklist with multiple order paths and plain-language examples.
+2. Provide editable starter catalog presets: custom bakery, florist/gifts, preorder batch, general products, external checkout. Keep content replaceable and avoid invented testimonials or unsupported market claims.
+3. Build product detail actions for choose options/quantity, requested date, custom questions, fulfillment and WhatsApp summary.
+4. For a selected item, generate a concise, URL-encoded message with store/product/variant/quantity/date/fulfillment/custom fields.
+5. For external checkout, display an “opens another checkout” cue and never report payment/order status.
+6. Add availability and lead time as descriptive seller controls, not system-confirmed facts.
+7. Add operational preview notice that real orders are not enabled until production gates are verified.
+
+### Exit evidence
+
+- One sample journey for each enabled path sends the correct details or opens the correct HTTPS checkout.
+- An actual user tap is required before opening WhatsApp or audio.
+- The order CTA copy does not say booked, paid, accepted or confirmed unless a separate verified system state exists.
+
+## Milestone 6 — Remove bundled music; optional external audio
+
+**Goal:** remove unlicensed bundled tracks from Catalove and avoid converting music into a storage bill.
+
+### Work
+
+1. Remove bundled playlist data and MP3 assets from the app and repository.
+2. Add optional direct HTTPS audio-file URL field only if it does not impair editing or browsing.
+3. Use a native browser audio element, explicit play button, no autoplay, no server-side URL fetch, clear external-host privacy copy and seller-rights confirmation.
+4. Handle unsupported codecs/404/blocked playback without breaking the catalog; allow remove/disable audio.
+5. Reject script/HTML/embed/data/javascript URLs. Do not load a third-party player bundle or scrape streaming sites.
+
+### Exit evidence
+
+- No bundled track or playlist URL remains in runtime assets/references.
+- No network request is sent to the audio host until buyer chooses to play.
+- Audio error leaves product browse and WhatsApp actions usable.
+
+## Milestone 7 — Verification and release decision
+
+### Required verification
+
+- Unit/domain coverage: schema validation, legacy normalization, stable IDs, duplicate/unknown IDs, operations and undo/redo.
+- Service/API coverage: save/retry, concurrent write, tenant authorization, product path compatibility, URL validation and handoff formatting.
+- Browser journeys at desktop and phone sizes: add/edit/reorder/delete/undo/reload/preview/publish/WhatsApp and external checkout.
+- Keyboard-only and touch checks, 360px layout, reduced-motion check, visible error states and network failure simulation.
+- Confirm audio assets/references removal and media use is opt-in.
+- Verify current Supabase target, applied migration list, public order gate, backup/restore, auth, deploy URL and real end-to-end order path before accepting a real client order.
+
+### Release decision labels
+
+- **Preview-ready:** creator flow works with sample/pilot data and limitations are visible.
+- **Pilot-ready:** named pilot seller can edit independently; production data controls and support limits are known; the seller has consented to the pilot terms.
+- **Production-ready:** current live infrastructure, schema, data isolation, recovery, privacy/legal process, operational monitoring, commercial terms and end-to-end buyer journey are verified.
+
+Never substitute a passing local build for one of these live-state checks.
+
+## Risks and mitigations
+
+| Risk | Mitigation |
+|---|---|
+| Sections disappear after insert/delete/reorder | Stable IDs, a single registry, pure document operations, legacy fixtures, undo and save/reload checks. |
+| Dragging feels broken on phones or steals form input | Handle-only drag, explicit touch/keyboard sensors, large targets, move buttons, touch review. |
+| Rich customization overwhelms a first-time seller | Progressive disclosure, useful editable presets, path-dependent fields, sensible visible defaults. |
+| Save appears complete while server rejected it | Observable save state, serialized/revisioned saves, retained draft, retry, navigation warning. |
+| Arbitrary custom forms become unsafe or unmaintainable | Limited typed field kinds and validation; no arbitrary HTML or script. |
+| Catalog claims stock or date is confirmed when it is not | Label manual availability and state that seller confirms by WhatsApp. |
+| Audio URL leaks visitor metadata or is not licensed | External URL notice, no autoplay/fetch, rights confirmation, playback only after tap, optional feature. |
+| Free preview database pauses or lacks recovery | Use sample data; keep production order intake gated until plan, backup and recovery are verified. |
+| User mistakes Catalove for a traffic source | Explain that social channels bring visitors; Catalove provides the current catalog and cleaner handoff. |
+
+## Decisions required before implementation
+
+This draft assumes the following product decisions based on the conversation:
+
+1. WhatsApp is the default buyer handoff; multiple paths can be enabled and assigned per product.
+2. Editor is structured and responsive, with drag-and-drop plus non-drag alternatives; it is not a freeform pixel canvas.
+3. No payments or automatic inventory decrement in this MVP.
+4. Music files are never uploaded to Catalove; optional direct external audio URL has no autoplay.
+5. Do not accept real production orders until live infrastructure gates are verified.
+
+Please review the linked PRD and requirements before these assumptions are treated as final.
