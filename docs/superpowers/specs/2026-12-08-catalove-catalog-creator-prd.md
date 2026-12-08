@@ -59,15 +59,18 @@ The business hypothesis to test is: sellers who already share catalogs, PDFs, or
 
 ### 5.1 Seller setup: choose the buyer's order path
 
-Onboarding asks **how buyers should continue after browsing**. It is a multi-select checklist, because one store may combine paths and different products may use different ones:
+Onboarding asks **how buyers should continue after browsing**. It is a multi-select checklist, because one store may combine paths and different products may use different ones. Keep the buying process distinct from the destination channel: “preorder” describes the information/date needed; “WhatsApp” describes where the conversation continues. A path can combine both.
 
-1. **Pilih produk → WhatsApp** — select product, variant/options and quantity; generate a concise WhatsApp message.
-2. **Preorder / tanggal tertentu → WhatsApp** — choose or mention desired date and seller-configured lead time/cutoff; seller confirms availability in chat.
-3. **Custom request / minta penawaran → WhatsApp** — collect enabled prompts such as colour, budget, text on card, reference, or notes; then send the summary to the seller.
-4. **Beli di checkout lain** — open a seller-provided external checkout URL. Never imply Catalove has checked stock, payment or order status there.
-5. **Tanya dulu** — simple product-specific inquiry without a price/checkout commitment.
+1. **Tanya produk → WhatsApp** — select product and, when useful, variant/options and quantity; open an editable message draft.
+2. **Preorder / pilih tanggal → WhatsApp** — collect a requested date and lead-time context; the seller confirms availability in chat.
+3. **Pesanan custom / minta penawaran → WhatsApp** — collect enabled prompts such as colour, budget, text on card, reference, or notes; send a concise summary.
+4. **Keranjang lalu WhatsApp** — combine several catalog items into one summary; there is no Catalove payment or confirmed reservation in this MVP.
+5. **Checkout di layanan lain** — open a seller-provided external checkout URL. Never imply Catalove has checked stock, payment or order status there.
+6. **Tanya dulu / konsultasi** — a product-specific inquiry before purchase or price commitment.
 
-The seller can enable multiple paths globally and choose which enabled path applies to each product. A product must have one clear primary action; optional secondary contact links can be configured separately. The system stores an explicit default for existing catalogs so changing this feature does not silently switch old stores to a new path.
+The seller can enable multiple paths globally and choose one primary path per product. Optional secondary contact destinations (for example WhatsApp, Instagram DM, phone, or an external checkout page) are configured separately and shown only when valid. A product must have one clear primary action; it must not present multiple equally prominent buttons that confuse buyers. A path is a reusable preset of fields and handoff behavior, not a hard-coded industry template. The system stores an explicit default for existing catalogs so changing this feature does not silently switch old stores to a new path.
+
+Paths are extensible: new destinations or field types can be added through validated typed configuration and registry entries. Sellers do not paste arbitrary HTML, JavaScript, or payment credentials. The initial release supports only destinations and fields that Catalove can safely validate and explain.
 
 ### 5.2 Product management
 
@@ -209,7 +212,7 @@ For drag-and-drop, the current official dnd-kit React docs describe sensors and 
 ### Product and handoff correctness
 
 - Add and edit expose equivalent fields.
-- Store can enable multiple buyer paths, while each product has one unambiguous primary path.
+- Store can enable multiple buyer paths and contact destinations; each product has one unambiguous primary path and separately configured optional secondary contacts.
 - WhatsApp handoff includes exact selected options and quantity and opens only after buyer action.
 - Requested date and custom fields are optional/required according to seller configuration and appear accurately in the message.
 - External checkout opens a validated HTTPS destination and is labeled as external.

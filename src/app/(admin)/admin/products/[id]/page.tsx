@@ -6,27 +6,31 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowLeft,
-  Check,
   ChevronLeft,
   ChevronRight,
   Eye,
-  EyeOff,
-  FolderPlus,
   Loader2,
   Plus,
   Save,
   Star,
   Trash2,
   UploadCloud,
-  X,
 } from "lucide-react";
 import { cakeService } from "@/lib/services/cake-service";
-import type { Category, Product, ProductImage, ProductVariant } from "@/types/bakery";
+import type { Category, ProductSpec } from "@/types/bakery";
 import { formatIDR } from "@/lib/utils/formatters";
 import { prepareCatalogImage } from "@/lib/prepare-catalog-image";
 import { withStoreSlug } from "@/lib/store-routing";
 import { discardUnattachedStoreImage } from "@/lib/services/store-media-client";
 import { ExternalCheckoutUrlField } from "@/components/admin/ExternalCheckoutUrlField";
+import {
+  buildProductEditPayload,
+  PRODUCT_ORDER_PATH_OPTIONS,
+  validateProductFormInput,
+} from "@/lib/admin/product-edit";
+import { fetchBusinessSettings, flushBusinessSettings, readBusinessSettings, saveBusinessSettings } from "@/lib/business-settings";
+import { assignProductOrderPath, getEnabledOrderPaths, getProductOrderPath, toggleEnabledOrderPath } from "@/lib/order-paths";
+import type { WorkflowMode } from "@/types/catalove";
 
 interface EditImageItem {
   id: string;
@@ -60,7 +64,13 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
   const [slug, setSlug] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [description, setDescription] = useState("");
+  const [tagline, setTagline] = useState("");
+  const [badge, setBadge] = useState("");
   const [basePrice, setBasePrice] = useState<number>(0);
+  const [compareAtPrice, setCompareAtPrice] = useState<number | "">("");
+  const [specs, setSpecs] = useState<ProductSpec[]>([]);
+  const [enabledOrderPaths, setEnabledOrderPaths] = useState<WorkflowMode[]>(["whatsapp_direct"]);
+  const [orderPath, setOrderPath] = useState<WorkflowMode>("whatsapp_direct");
   const [externalCheckoutUrl, setExternalCheckoutUrl] = useState("");
   const [leadTime, setLeadTime] = useState<number>(2);
   const [flavorNotesStr, setFlavorNotesStr] = useState("");
@@ -72,9 +82,10 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
   useEffect(() => {
     async function loadData() {
       try {
-        const [prod, cats] = await Promise.all([
+        const [prod, cats, businessSettings] = await Promise.all([
           cakeService.getProductById(productId),
           cakeService.getCategories(),
+          fetchBusinessSettings(),
         ]);
 
         setCategories(cats);
@@ -89,7 +100,13 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
         setSlug(prod.slug);
         setCategoryId(prod.category_id || (cats[0]?.id ?? ""));
         setDescription(prod.description);
+        setTagline(prod.tagline || "");
+        setBadge(prod.badge || "");
         setBasePrice(prod.base_price);
+        setCompareAtPrice(prod.compare_at_price ?? "");
+        setSpecs((prod.specs || []).map((spec) => ({ ...spec })));
+        setEnabledOrderPaths(getEnabledOrderPaths(businessSettings));
+        setOrderPath(getProductOrderPath(businessSettings, prod.id));
         setExternalCheckoutUrl(prod.external_checkout_url || "");
         setLeadTime(prod.minimum_lead_time_days);
         setFlavorNotesStr((prod.flavor_notes || []).join(", "));
@@ -115,7 +132,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
             is_default: v.is_default ?? idx === 0,
           }))
         );
-      } catch (err) {
+      } catch {
         setFeedback({ text: "Gagal memuat data produk.", type: "error" });
       } finally {
         setLoading(false);
@@ -253,18 +270,33 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
     ]);
   };
 
-  const updateVariant = (index: number, field: "name" | "price" | "is_default", value: any) => {
+  const updateVariant = (
+    index: number,
+    field: "name" | "price" | "is_default",
+    value: string | number | boolean
+  ) => {
     setVariants((prev) =>
       prev.map((v, idx) => {
         if (field === "is_default") {
           return { ...v, is_default: idx === index };
         }
         if (idx === index) {
-          return { ...v, [field]: field === "price" ? Math.max(0, Number(value)) : value };
+          return { ...v, [field]: field === "price" ? Math.max(0, Number(value)) : String(value) };
         }
         return v;
       })
     );
+  };
+
+  const handleEnablePathForStore = async (pathToEnable: WorkflowMode) => {
+    const latest = readBusinessSettings();
+    const updated = getEnabledOrderPaths(latest).includes(pathToEnable)
+      ? latest
+      : toggleEnabledOrderPath(latest, pathToEnable);
+    saveBusinessSettings(updated);
+    await flushBusinessSettings();
+    setEnabledOrderPaths(getEnabledOrderPaths(updated));
+    setFeedback({ text: "Alur pembelian diaktifkan untuk toko.", type: "success" });
   };
 
   const removeVariant = (index: number) => {
@@ -279,16 +311,13 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) {
-      setFeedback({ text: "Nama kue wajib diisi.", type: "error" });
-      return;
-    }
-    if (!Number.isFinite(basePrice) || basePrice < 1000) {
-      setFeedback({ text: "Harga dasar minimal Rp1.000.", type: "error" });
-      return;
-    }
-    if (images.length === 0) {
-      setFeedback({ text: "Minimal harus ada 1 foto produk.", type: "error" });
+    const validation = validateProductFormInput({
+      name,
+      basePrice,
+      imageCount: images.length,
+    });
+    if (!validation.valid) {
+      setFeedback({ text: validation.error, type: "error" });
       return;
     }
 
@@ -302,7 +331,15 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
         .filter(Boolean);
 
       const payload = {
-        name: name.trim(),
+        ...buildProductEditPayload({
+          name,
+          tagline,
+          badge,
+          description,
+          basePrice,
+          compareAtPrice,
+          specs,
+        }),
         category_id: categoryId || null,
         description: description.trim() || `${name.trim()} dari katalog kami.`,
         flavor_notes: flavorNotes.length > 0 ? flavorNotes : ["Freshly Baked"],
@@ -327,7 +364,10 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
 
       const updated = await cakeService.updateProduct(productId, payload);
       if (updated) {
-        setFeedback({ text: `Perubahan "${name}" berhasil disimpan!`, type: "success" });
+        const latestSettings = readBusinessSettings();
+        saveBusinessSettings(assignProductOrderPath(latestSettings, productId, orderPath));
+        await flushBusinessSettings();
+        setFeedback({ text: `Perubahan "${name}" dan alur pembeliannya berhasil disimpan.`, type: "success" });
         setTimeout(() => {
           router.push("/admin/products");
         }, 1000);
@@ -390,7 +430,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
               Edit Produk
             </p>
             <h1 className="mt-1 font-serif text-3xl font-medium text-[#4D3040] dark:text-white">
-              {name || "Edit Kue"}
+              {name || "Edit Produk"}
             </h1>
           </div>
         </div>
@@ -432,13 +472,13 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
         {/* Section 1: Informasi Utama */}
         <section className="space-y-6">
           <h2 className="font-serif text-2xl font-medium text-[#4D3040] dark:text-white border-b border-[#DBD0C5] pb-2 dark:border-white/10">
-            1. Informasi Kue
+            1. Informasi Produk
           </h2>
 
           <div className="grid gap-6 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <label className="block text-xs font-semibold uppercase tracking-wider text-[#8D624C] dark:text-[#D1A686] mb-1">
-                Nama Kue *
+                Nama Produk *
               </label>
               <input
                 type="text"
@@ -498,6 +538,71 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
               )}
             </div>
 
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#8D624C] dark:text-[#D1A686] mb-1">
+                Kalimat singkat
+              </label>
+              <input
+                type="text"
+                maxLength={160}
+                value={tagline}
+                onChange={(e) => setTagline(e.target.value)}
+                placeholder="Contoh: Dibuat segar setiap pagi"
+                className="w-full border-b border-[#BFAE9F] bg-transparent py-2 text-sm text-[#33262A] outline-none focus:border-[#4D3040] dark:border-white/20 dark:text-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#8D624C] dark:text-[#D1A686] mb-1">
+                Label produk
+              </label>
+              <input
+                type="text"
+                maxLength={40}
+                value={badge}
+                onChange={(e) => setBadge(e.target.value)}
+                placeholder="Contoh: Siap hari ini"
+                className="w-full border-b border-[#BFAE9F] bg-transparent py-2 text-sm text-[#33262A] outline-none focus:border-[#4D3040] dark:border-white/20 dark:text-white"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="product-order-path" className="mb-1 block text-xs font-semibold uppercase tracking-wider text-[#8D624C] dark:text-[#D1A686]">
+                Alur utama produk
+              </label>
+              <select
+                id="product-order-path"
+                value={orderPath}
+                onChange={(event) => setOrderPath(event.target.value as WorkflowMode)}
+                className="w-full rounded-lg border border-[#BFAE9F] bg-transparent px-3 py-2.5 text-sm text-[#33262A] outline-none focus:border-[#4D3040] dark:border-white/20 dark:bg-[#1A1412] dark:text-white"
+              >
+                {PRODUCT_ORDER_PATH_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                    {!enabledOrderPaths.includes(option.value) ? " (belum aktif di toko)" : ""}
+                  </option>
+                ))}
+              </select>
+              {!enabledOrderPaths.includes(orderPath) ? (
+                <div className="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-900 dark:text-amber-200 space-y-1.5">
+                  <p>
+                    Alur ini belum aktif di pengaturan toko. Saat menyimpan produk, alur ini akan ikut diaktifkan untuk toko.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void handleEnablePathForStore(orderPath)}
+                    className="font-semibold underline underline-offset-4 hover:opacity-80"
+                  >
+                    Aktifkan di toko sekarang
+                  </button>
+                </div>
+              ) : (
+                <p className="mt-1 text-xs leading-relaxed text-[#806C71] dark:text-stone-400">
+                  Produk ini punya satu alur utama. Tujuan checkout eksternal tetap diatur terpisah.
+                </p>
+              )}
+            </div>
+
             <ExternalCheckoutUrlField value={externalCheckoutUrl} onChange={setExternalCheckoutUrl} />
 
             <div>
@@ -516,6 +621,18 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
               <span className="text-[11px] text-[#806C71] dark:text-stone-400 mt-1 block">
                 Tampil sebagai {formatIDR(basePrice || 0)}
               </span>
+              <label className="mt-4 block text-xs font-semibold uppercase tracking-wider text-[#8D624C] dark:text-[#D1A686]">
+                Harga pembanding (opsional)
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="1000"
+                value={compareAtPrice}
+                onChange={(e) => setCompareAtPrice(e.target.value === "" ? "" : Math.max(0, Number(e.target.value)))}
+                placeholder="Kosongkan jika tidak ada"
+                className="w-full border-b border-[#BFAE9F] bg-transparent py-2 text-sm tabular-nums text-[#33262A] outline-none focus:border-[#4D3040] dark:border-white/20 dark:text-white"
+              />
             </div>
 
             <div>
@@ -552,7 +669,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
 
             <div className="sm:col-span-2">
               <label className="block text-xs font-semibold uppercase tracking-wider text-[#8D624C] dark:text-[#D1A686] mb-1">
-                Deskripsi Kue *
+                Deskripsi Produk *
               </label>
               <textarea
                 rows={3}
@@ -562,6 +679,37 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                 placeholder="Jelaskan cita rasa kue, bahan-bahan pilihan, dan keistimewaannya..."
                 className="w-full border-b border-[#BFAE9F] bg-transparent py-2 text-sm leading-relaxed text-[#33262A] outline-none focus:border-[#4D3040] dark:border-white/20 dark:text-white"
               />
+            </div>
+
+            <div className="sm:col-span-2 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8D624C] dark:text-[#D1A686]">Detail tambahan</h3>
+                  <p className="mt-1 text-xs text-[#806C71] dark:text-stone-400">Tambahkan pasangan label dan nilai, misalnya ukuran atau isi produk.</p>
+                </div>
+                <button type="button" onClick={() => setSpecs((current) => [...current, { label: "", value: "" }])} className="text-xs font-semibold text-[#8D624C] underline underline-offset-4 dark:text-[#D1A686]">Tambah detail</button>
+              </div>
+              {specs.map((spec, index) => (
+                <div key={`spec-${index}`} className="grid gap-2 sm:grid-cols-[1fr_1.4fr_auto]">
+                  <input
+                    value={spec.label}
+                    maxLength={80}
+                    onChange={(e) => setSpecs((current) => current.map((item, i) => i === index ? { ...item, label: e.target.value } : item))}
+                    aria-label={`Label detail ${index + 1}`}
+                    placeholder="Label, mis. Ukuran"
+                    className="w-full border-b border-[#BFAE9F] bg-transparent py-2 text-sm text-[#33262A] outline-none focus:border-[#4D3040] dark:border-white/20 dark:text-white"
+                  />
+                  <input
+                    value={spec.value}
+                    maxLength={500}
+                    onChange={(e) => setSpecs((current) => current.map((item, i) => i === index ? { ...item, value: e.target.value } : item))}
+                    aria-label={`Nilai detail ${index + 1}`}
+                    placeholder="Nilai"
+                    className="w-full border-b border-[#BFAE9F] bg-transparent py-2 text-sm text-[#33262A] outline-none focus:border-[#4D3040] dark:border-white/20 dark:text-white"
+                  />
+                  <button type="button" onClick={() => setSpecs((current) => current.filter((_, i) => i !== index))} className="justify-self-start text-xs text-rose-700 underline underline-offset-4 dark:text-rose-300">Hapus</button>
+                </div>
+              ))}
             </div>
 
             <div className="sm:col-span-2 flex flex-wrap gap-8 pt-2">
@@ -597,7 +745,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
           <div className="flex items-center justify-between border-b border-[#DBD0C5] pb-2 dark:border-white/10">
             <div>
               <h2 className="font-serif text-2xl font-medium text-[#4D3040] dark:text-white">
-                2. Foto Kue ({images.length})
+                2. Foto Produk ({images.length})
               </h2>
               <p className="text-xs text-[#67575B] dark:text-stone-300">
                 Pilih foto utama yang akan tampil di katalog. Kamu juga bisa menambah foto dari perangkat.

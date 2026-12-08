@@ -5,7 +5,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Heart, Menu, Palette, ShoppingBag, Sliders, X } from "lucide-react";
 import { Skiper24 } from "@/components/ui/skiper-ui/skiper24";
-import { Skiper25 } from "@/components/ui/skiper-ui/skiper25";
+import { ExternalAudioPlayer } from "@/components/storefront/ExternalAudioPlayer";
+import { sanitizeExternalAudioConfig } from "@/lib/utils/external-audio";
 import { Skiper26 } from "@/components/ui/skiper-ui/skiper26";
 import { useBusinessSettings } from "@/hooks/useBusinessSettings";
 import { useStorefrontEditorAccess } from "@/hooks/useStorefrontEditorAccess";
@@ -140,7 +141,7 @@ export function Navbar({ onOpenQuiz }: NavbarProps) {
         {/* Controls */}
         <div className="hidden items-center gap-2 lg:flex">
           {!isCataloveLandingPage && <Skiper24 />}
-          {!isCataloveLandingPage && <Skiper25 />}
+          {!isCataloveLandingPage && <ExternalAudioPlayer />}
           <Skiper26 />
 
           <button
@@ -260,12 +261,12 @@ export function Navbar({ onOpenQuiz }: NavbarProps) {
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
         <div className="border-t border-[#DBD0C5] bg-[#FCFAF6] px-4 pb-5 md:hidden dark:border-white/10 dark:bg-[#1A1412]">
-          {!isCataloveLandingPage && (
+          {!isCataloveLandingPage && sanitizeExternalAudioConfig(settings.external_audio) && (
             <div className="flex items-center justify-between border-b border-[#DBD0C5] py-2.5 dark:border-white/10">
               <span className="text-xs font-semibold text-[#8D624C] dark:text-[#D1A686]">
                 Audio
               </span>
-              <Skiper25 />
+              <ExternalAudioPlayer />
             </div>
           )}
           <nav

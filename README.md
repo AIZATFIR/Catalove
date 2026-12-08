@@ -4,6 +4,15 @@ Catalove is a multi-tenant product catalog and storefront for small businesses. 
 
 The repo contains the tenant-aware application, database migrations, image quotas, store export, and Cloud Run build/deploy pipeline. The dedicated Catalove Supabase project (`vrugrxcajlkhsvmnayfc`) has ten migrations applied and matching remote history as of 28 November 2026. Migration eight blocks every tenant order by default until production is ready; migration nine caps Catalove-hosted images at 750 MiB across the shared preview project; migration ten restricts order-writing RPCs to the trusted server. Remote checks confirm the order gate is off, browser RPC access is revoked, the cap is private to operators, and the bucket currently has no uploaded objects. The project has one published Free showcase store, six active sample products, and no memberships or order requests. It is still a preview setup: the project is on Free, no Catalove owner membership exists yet, no Cloud Run deployment or backup/restore drill is verified, and the current Vercel production URL is not serving this branch. Do not use it for real client orders.
 
+## Project documentation
+
+- [Orchestrator handoff](docs/HANDOFF-CATALOVE-ORCHESTRATOR.md): current worktree state, remaining build scope, server-cost model, and verified acceptance criteria.
+- [Product vision](docs/product/PRODUCT_VISION.md): the owner’s goal, product promise, decision order, and release truth.
+- [Project guide](PROJECT_GUIDE.md): architecture, current limitations, local workflow, and continuation rules.
+- [Catalog Creator PRD](docs/superpowers/specs/2026-12-08-catalove-catalog-creator-prd.md): product scope and reliability contract.
+- [Structured requirements](docs/product/catalog-creator-requirements.json): machine-readable acceptance criteria.
+- [MVP roadmap](docs/product/catalog-creator-mvp-roadmap.md) and [implementation plan](docs/superpowers/plans/2026-12-08-catalove-editor-and-buyer-flow.md): build sequence and release gates.
+
 ## Local development
 
 ```bash

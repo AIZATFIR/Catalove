@@ -1,0 +1,74 @@
+import type { ProductSpec, WorkflowMode } from "@/types/catalove";
+
+export const PRODUCT_ORDER_PATH_OPTIONS: ReadonlyArray<{
+  value: WorkflowMode;
+  label: string;
+  hint: string;
+}> = [
+  {
+    value: "whatsapp_direct",
+    label: "Tanya / pesan lewat WhatsApp",
+    hint: "Pembeli memilih varian dan jumlah, lalu membuka draft pesan WhatsApp.",
+  },
+  {
+    value: "preorder_calendar",
+    label: "Pilih tanggal / preorder",
+    hint: "Pembeli memilih tanggal pengiriman/pengambilan sebelum menghubungi toko.",
+  },
+  {
+    value: "cart_checkout",
+    label: "Gabungkan ke keranjang",
+    hint: "Pembeli bisa mengumpulkan beberapa produk lalu meneruskan daftar ke WhatsApp.",
+  },
+  {
+    value: "inquiry_only",
+    label: "Tanya atau minta penawaran",
+    hint: "Cocok untuk item custom atau jasa yang butuh konsultasi sebelum harga pasti.",
+  },
+];
+
+export function validateProductFormInput(input: {
+  name: string;
+  basePrice: number;
+  imageCount: number;
+}): { valid: true } | { valid: false; error: string } {
+  const trimmedName = input.name.trim();
+  if (!trimmedName) {
+    return { valid: false, error: "Nama produk wajib diisi." };
+  }
+  if (trimmedName.length < 3) {
+    return { valid: false, error: "Nama produk minimal 3 karakter." };
+  }
+  if (!Number.isFinite(input.basePrice) || input.basePrice < 1000) {
+    return { valid: false, error: "Harga dasar minimal Rp1.000." };
+  }
+  if (input.imageCount < 1) {
+    return { valid: false, error: "Minimal harus ada 1 foto produk." };
+  }
+  return { valid: true };
+}
+
+export interface ProductEditOptionalFields {
+  name: string;
+  tagline: string;
+  badge: string;
+  description: string;
+  basePrice: number;
+  compareAtPrice: number | string;
+  specs: ProductSpec[];
+}
+
+export function buildProductEditPayload(fields: ProductEditOptionalFields) {
+  return {
+    name: fields.name.trim(),
+    tagline: fields.tagline.trim() || null,
+    badge: fields.badge.trim() || null,
+    description: fields.description.trim(),
+    base_price: Number(fields.basePrice),
+    compare_at_price:
+      fields.compareAtPrice === "" ? null : Number(fields.compareAtPrice),
+    specs: fields.specs
+      .map(({ label, value }) => ({ label: label.trim(), value: value.trim() }))
+      .filter(({ label, value }) => label && value),
+  };
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Product, ProductVariant, OrderRequest, FulfillmentMethod } from "@/types/bakery";
@@ -14,8 +14,11 @@ import { useBusinessSettings } from "@/hooks/useBusinessSettings";
 import { useCart } from "@/context/CartContext";
 import { getStoreSlugFromPath, isCataloveShowcaseStoreSlug } from "@/lib/store-routing";
 import { usePublicOrderIntake } from "@/hooks/usePublicOrderIntake";
-import { buildStoreContactWhatsAppUrl } from "@/lib/utils/store-whatsapp";
+import {
+  buildProductInquiryWhatsAppUrl,
+} from "@/lib/utils/store-whatsapp";
 import { PUBLIC_SIGNUP_ENABLED } from "@/lib/auth/signup-policy";
+import { getProductOrderPath } from "@/lib/order-paths";
 
 interface OrderFormProps {
   product: Product;
@@ -29,9 +32,10 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
   const { addItem, openCart } = useCart();
 
   const isBakery = settings.industry_preset === "bakery";
-  const isPreorderMode = settings.workflow_mode === "preorder_calendar";
-  const isCartMode = settings.workflow_mode === "cart_checkout";
-  const isInquiryMode = settings.workflow_mode === "inquiry_only";
+  const productOrderPath = getProductOrderPath(settings, product.id);
+  const isPreorderMode = productOrderPath === "preorder_calendar";
+  const isCartMode = productOrderPath === "cart_checkout";
+  const isInquiryMode = productOrderPath === "inquiry_only";
   const currency = settings.currency_symbol || "Rp";
 
   const defaultVariant =
@@ -47,6 +51,11 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
     return "";
   });
   const [isDateValid, setIsDateValid] = useState<boolean>(true);
+
+  useEffect(() => {
+    setRequestedDate(isPreorderMode ? "" : getTodayJakarta());
+    setIsDateValid(true);
+  }, [isPreorderMode, product.id]);
 
   // Form Fields
   const [customerName, setCustomerName] = useState<string>("");
@@ -66,6 +75,16 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
   const unitPrice = selectedVariant ? selectedVariant.price : product.base_price;
   const subtotal = unitPrice * quantity;
 
+  const handleAddToCart = () => {
+    addItem(
+      product,
+      selectedVariant,
+      quantity,
+      customerNotes.trim() || cakeInscription.trim() || undefined
+    );
+    openCart();
+  };
+
   if (isShowcasePreview) {
     return (
       <aside className="rounded-2xl border border-[var(--storefront-line)] bg-[var(--storefront-surface)] p-5 text-sm text-[var(--storefront-ink)]">
@@ -77,25 +96,206 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
   }
 
   if (publicOrderIntake !== "enabled") {
-    const contactUrl = buildStoreContactWhatsAppUrl(settings.seller_whatsapp, settings.store_name);
+    const handoffUrl = buildProductInquiryWhatsAppUrl({
+      phoneNumber: settings.seller_whatsapp,
+      storeName: settings.store_name || "toko ini",
+      productName: product.name,
+      orderPath: productOrderPath,
+      variantName: selectedVariant?.name,
+      quantity: isInquiryMode ? undefined : quantity,
+      requestedDate: isPreorderMode ? requestedDate || undefined : undefined,
+      fulfillmentMethod: isInquiryMode ? undefined : fulfillmentMethod,
+      priceLabel: formatPrice(subtotal, currency),
+      notes: customerNotes.trim() || cakeInscription.trim() || undefined,
+    });
+
+    const primaryCtaLabel = isInquiryMode
+      ? "Tanya / minta penawaran via WhatsApp"
+      : isPreorderMode
+        ? "Tanya jadwal preorder via WhatsApp"
+        : "Kirim detail via WhatsApp";
+
     return (
-      <aside className="rounded-2xl border border-[var(--storefront-line)] bg-[var(--storefront-surface)] p-5 text-sm text-[var(--storefront-ink)]">
-        <h2 className="font-semibold">{publicOrderIntake === "checking" ? "Memeriksa status pesanan" : "Pesanan online belum dibuka"}</h2>
-        <p className="mt-2 leading-6 opacity-75">Form pesanan tidak ditampilkan dan data pemesan tidak dikirim atau disimpan. Silakan hubungi toko langsung untuk bertanya.</p>
-        {contactUrl && <a href={contactUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex font-semibold text-[var(--storefront-accent)] underline underline-offset-4">Tanya langsung via WhatsApp</a>}
-      </aside>
+      <section className="space-y-5 rounded-2xl border border-[var(--storefront-line)] bg-[var(--storefront-surface)] p-5 text-sm text-[var(--storefront-ink)]" aria-label="Pilih detail produk">
+        <div className="space-y-1">
+          <h2 className="font-semibold">
+            {publicOrderIntake === "checking" ? "Memeriksa status pesanan" : "Lanjutkan lewat WhatsApp"}
+          </h2>
+          <p className="text-xs leading-5 opacity-75">
+            Pesanan online belum dibuka — data pemesan tidak dikirim atau disimpan. Pilih detail produk di bawah untuk menyiapkan draft pesan ke penjual.
+          </p>
+        </div>
+
+        {product.variants && product.variants.length > 0 && (
+          <div className="space-y-2">
+            <label className="block text-xs font-bold uppercase tracking-wider opacity-80">
+              Pilih Opsi Varian
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {product.variants.map((variant) => {
+                const isSelected = selectedVariant?.id === variant.id;
+                return (
+                  <button
+                    key={variant.id}
+                    type="button"
+                    onClick={() => setSelectedVariant(variant)}
+                    className={`touch-target p-3 rounded-xl text-left border transition-all ${
+                      isSelected
+                        ? "border-[var(--storefront-accent)] bg-[var(--storefront-accent)]/10 font-semibold"
+                        : "border-[var(--storefront-line)] bg-[var(--storefront-background)] hover:opacity-90"
+                    }`}
+                  >
+                    <span className="block text-xs font-bold">{variant.name}</span>
+                    <span className="block text-xs text-[var(--storefront-accent)] mt-0.5 font-semibold">
+                      {formatPrice(variant.price, currency)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {!isInquiryMode && (
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <span className="block text-xs font-bold uppercase tracking-wider opacity-80">Jumlah</span>
+              <span className="text-xs opacity-70 tabular-nums">
+                Estimasi {formatPrice(subtotal, currency)}
+              </span>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                disabled={quantity <= 1}
+                aria-label="Kurangi jumlah"
+                className="touch-target h-9 w-9 rounded-lg border border-[var(--storefront-line)] flex items-center justify-center disabled:opacity-40"
+              >
+                <Minus className="w-4 h-4" />
+              </button>
+              <span className="font-semibold text-sm min-w-[1.5rem] text-center tabular-nums">
+                {quantity}
+              </span>
+              <button
+                type="button"
+                onClick={() => setQuantity((q) => q + 1)}
+                aria-label="Tambah jumlah"
+                className="touch-target h-9 w-9 rounded-lg border border-[var(--storefront-line)] flex items-center justify-center"
+              >
+                <Plus className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {isPreorderMode && (
+          <div className="space-y-1.5">
+            <label htmlFor="buyer-preorder-date" className="block text-xs font-bold uppercase tracking-wider opacity-80">
+              Tanggal yang Diinginkan
+            </label>
+            <input
+              id="buyer-preorder-date"
+              type="date"
+              min={getTodayJakarta()}
+              value={requestedDate}
+              onChange={(e) => setRequestedDate(e.target.value)}
+              className="w-full rounded-xl border border-[var(--storefront-line)] bg-[var(--storefront-background)] px-3 py-2 text-xs"
+            />
+          </div>
+        )}
+
+        {!isInquiryMode && (
+          <div className="space-y-2">
+            <span className="block text-xs font-bold uppercase tracking-wider opacity-80">
+              Cara Pengambilan / Kirim
+            </span>
+            <div className="grid grid-cols-3 gap-2">
+              {(
+                [
+                  { id: "pickup", label: "Ambil di Toko" },
+                  { id: "delivery", label: "Kurir Instan" },
+                  { id: "shipping", label: "Ekspedisi" },
+                ] as { id: FulfillmentMethod; label: string }[]
+              ).map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setFulfillmentMethod(m.id)}
+                  className={`touch-target p-2 rounded-xl text-xs font-semibold border transition-all ${
+                    fulfillmentMethod === m.id
+                      ? "border-[var(--storefront-accent)] bg-[var(--storefront-accent)]/10"
+                      : "border-[var(--storefront-line)] bg-[var(--storefront-background)]"
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="space-y-1.5">
+          <label htmlFor="buyer-draft-note" className="block text-xs font-medium opacity-80">
+            Catatan untuk Penjual (opsional)
+          </label>
+          <textarea
+            id="buyer-draft-note"
+            rows={2}
+            value={customerNotes}
+            onChange={(e) => setCustomerNotes(e.target.value)}
+            placeholder={
+              isInquiryMode
+                ? "Tuliskan kebutuhan custom, warna, atau jadwal yang diinginkan..."
+                : "Contoh: tulisan kartu, request warna, atau pertanyaan..."
+            }
+            className="w-full rounded-xl border border-[var(--storefront-line)] bg-[var(--storefront-background)] p-3 text-xs focus:outline-none focus:border-[var(--storefront-accent)]"
+          />
+        </div>
+
+        {handoffUrl ? (
+          <a
+            href={handoffUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="touch-target flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-95"
+          >
+            <MessageCircle className="w-4 h-4 shrink-0" />
+            <span>{primaryCtaLabel}</span>
+          </a>
+        ) : (
+          <div className="space-y-2">
+            <button
+              type="button"
+              disabled
+              className="touch-target flex w-full items-center justify-center gap-2 rounded-full bg-stone-300 dark:bg-white/15 px-5 py-3.5 text-sm font-semibold text-stone-600 dark:text-stone-400 cursor-not-allowed"
+            >
+              <MessageCircle className="w-4 h-4 shrink-0" />
+              <span>{primaryCtaLabel}</span>
+            </button>
+            <p className="text-xs text-amber-800 dark:text-amber-200">
+              Nomor WhatsApp toko belum diatur atau tidak valid. Pengelola dapat mengaturnya di Pengaturan Toko.
+            </p>
+          </div>
+        )}
+
+        <p className="text-[11px] leading-relaxed opacity-75">
+          Membuka draft pesan di WhatsApp. Catalove tidak menyimpan data atau mengonfirmasi ketersediaan; penjual akan membalas langsung.
+        </p>
+
+        {isCartMode && (
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            className="touch-target inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--storefront-accent)] underline underline-offset-4"
+          >
+            <ShoppingBag className="w-3.5 h-3.5" />
+            <span>Atau simpan ke keranjang dulu</span>
+          </button>
+        )}
+      </section>
     );
   }
-
-  const handleAddToCart = () => {
-    addItem(
-      product,
-      selectedVariant,
-      quantity,
-      customerNotes.trim() || cakeInscription.trim() || undefined
-    );
-    openCart();
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -458,7 +658,7 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
           )}
 
           <p className="text-[11px] text-center text-cocoa-500 dark:text-stone-400 leading-normal">
-            Sistem akan mencatat pesanan dan menyiapkan pesan WhatsApp terformat rapi ke admin toko.
+            Permintaan diteruskan sebagai draft WhatsApp ke penjual. Ketersediaan dan detail akhir dikonfirmasi penjual di luar Catalove.
           </p>
         </div>
       </form>

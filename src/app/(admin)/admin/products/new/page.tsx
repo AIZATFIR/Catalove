@@ -17,7 +17,6 @@ import {
   AlertCircle,
   Sparkles,
   Loader2,
-  RefreshCw,
 } from "lucide-react";
 import { cakeService } from "@/lib/services/cake-service";
 import { useBusinessSettings } from "@/hooks/useBusinessSettings";
@@ -27,6 +26,14 @@ import { prepareCatalogImage } from "@/lib/prepare-catalog-image";
 import { withStoreSlug } from "@/lib/store-routing";
 import { discardUnattachedStoreImage } from "@/lib/services/store-media-client";
 import { ExternalCheckoutUrlField } from "@/components/admin/ExternalCheckoutUrlField";
+import {
+  buildProductEditPayload,
+  PRODUCT_ORDER_PATH_OPTIONS,
+  validateProductFormInput,
+} from "@/lib/admin/product-edit";
+import { flushBusinessSettings, readBusinessSettings, saveBusinessSettings } from "@/lib/business-settings";
+import { assignProductOrderPath, getEnabledOrderPaths, toggleEnabledOrderPath } from "@/lib/order-paths";
+import type { WorkflowMode } from "@/types/catalove";
 
 interface UploadedImageItem {
   id: string;
@@ -59,6 +66,9 @@ export default function NewProductDraftPage() {
   const [description, setDescription] = useState("");
   const [basePrice, setBasePrice] = useState<number>(0);
   const [compareAtPrice, setCompareAtPrice] = useState<string>("");
+  const [orderPath, setOrderPath] = useState<WorkflowMode>(() => settings.workflow_mode || "whatsapp_direct");
+  const [hasChosenOrderPath, setHasChosenOrderPath] = useState(false);
+  const [enabledOrderPaths, setEnabledOrderPaths] = useState<WorkflowMode[]>(() => getEnabledOrderPaths(settings));
   const [externalCheckoutUrl, setExternalCheckoutUrl] = useState("");
   const [leadTime, setLeadTime] = useState<number>(0);
   const [flavorNotesStr, setFlavorNotesStr] = useState("");
@@ -70,6 +80,13 @@ export default function NewProductDraftPage() {
   const [aiLoading, setAiLoading] = useState(false);
 
   useEffect(() => {
+    setEnabledOrderPaths(getEnabledOrderPaths(settings));
+    if (!hasChosenOrderPath) {
+      setOrderPath(settings.workflow_mode || "whatsapp_direct");
+    }
+  }, [settings, hasChosenOrderPath]);
+
+  useEffect(() => {
     cakeService.getCategories().then((cats) => {
       setCategories(cats);
       if (cats.length > 0) {
@@ -77,6 +94,17 @@ export default function NewProductDraftPage() {
       }
     });
   }, []);
+
+  const handleEnablePathForStore = async (pathToEnable: WorkflowMode) => {
+    const latest = readBusinessSettings();
+    const updated = getEnabledOrderPaths(latest).includes(pathToEnable)
+      ? latest
+      : toggleEnabledOrderPath(latest, pathToEnable);
+    saveBusinessSettings(updated);
+    await flushBusinessSettings();
+    setEnabledOrderPaths(getEnabledOrderPaths(updated));
+    setFeedbackMessage("Alur pembelian diaktifkan untuk toko.");
+  };
 
   const handleQuickAddCategory = async () => {
     if (!newCategoryName.trim()) return;
@@ -265,16 +293,13 @@ export default function NewProductDraftPage() {
   };
 
   const handleSave = async (isPublish: boolean) => {
-    if (!name.trim()) {
-      setFeedbackMessage("Nama produk wajib diisi.");
-      return;
-    }
-    if (!Number.isFinite(basePrice) || basePrice < 1000) {
-      setFeedbackMessage("Harga dasar minimal Rp1.000.");
-      return;
-    }
-    if (images.length === 0) {
-      setFeedbackMessage("Minimal pilih 1 foto produk.");
+    const validation = validateProductFormInput({
+      name,
+      basePrice,
+      imageCount: images.length,
+    });
+    if (!validation.valid) {
+      setFeedbackMessage(validation.error);
       return;
     }
 
@@ -297,27 +322,28 @@ export default function NewProductDraftPage() {
         .map((s) => s.trim())
         .filter(Boolean);
 
-      const cleanSpecs = specs
-        .map((s) => ({ label: s.label.trim(), value: s.value.trim() }))
-        .filter((s) => s.label && s.value);
+      const editBase = buildProductEditPayload({
+        name,
+        tagline,
+        badge,
+        description,
+        basePrice,
+        compareAtPrice,
+        specs,
+      });
 
-      const parsedCompare = Number(compareAtPrice);
-
-      await cakeService.createProduct({
-        name: name.trim(),
-        tagline: tagline.trim() || undefined,
-        badge: badge.trim() || undefined,
+      const created = await cakeService.createProduct({
+        name: editBase.name,
+        tagline: editBase.tagline || undefined,
+        badge: editBase.badge || undefined,
         category_id: categoryId || null,
         description:
-          description.trim() ||
-          `${name.trim()} koleksi pilihan dari ${settings.store_name || "Catalove"}.`,
+          editBase.description ||
+          `${editBase.name} koleksi pilihan dari ${settings.store_name || "Catalove"}.`,
         flavor_notes: flavorNotes.length > 0 ? flavorNotes : ["Best Seller", "Pilihan Utama"],
-        specs: cleanSpecs,
-        base_price: Number(basePrice),
-        compare_at_price:
-          compareAtPrice.trim() !== "" && Number.isFinite(parsedCompare) && parsedCompare > 0
-            ? parsedCompare
-            : null,
+        specs: editBase.specs,
+        base_price: editBase.base_price,
+        compare_at_price: editBase.compare_at_price,
         external_checkout_url: externalCheckoutUrl.trim() || null,
         minimum_lead_time_days: Number(leadTime),
         is_active: isPublish,
@@ -330,11 +356,17 @@ export default function NewProductDraftPage() {
         })),
         images: images.map((img, idx) => ({
           storage_path: img.uploadedUrl || img.storagePath || img.previewUrl,
-          alt_text: `${name} foto ${idx + 1}`,
+          alt_text: `${editBase.name} foto ${idx + 1}`,
           is_primary: img.isPrimary,
           display_order: idx + 1,
         })),
       });
+
+      if (created?.id) {
+        const latestSettings = readBusinessSettings();
+        saveBusinessSettings(assignProductOrderPath(latestSettings, created.id, orderPath));
+        await flushBusinessSettings();
+      }
 
       setIsSubmitting(false);
       router.push("/admin/products");
@@ -581,6 +613,49 @@ export default function NewProductDraftPage() {
               className="w-full px-4 py-2.5 rounded-2xl bg-vanilla-50 dark:bg-[#2C2421] border border-caramel-300 dark:border-white/15 text-xs tabular-nums text-cocoa-900 dark:text-stone-100 focus:outline-none focus:border-caramel-600"
             />
           </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <label
+            htmlFor="new-product-order-path"
+            className="block text-xs font-bold text-cocoa-800 dark:text-stone-200"
+          >
+            Alur utama produk
+          </label>
+          <select
+            id="new-product-order-path"
+            value={orderPath}
+            onChange={(e) => {
+              setHasChosenOrderPath(true);
+              setOrderPath(e.target.value as WorkflowMode);
+            }}
+            className="w-full px-3 py-2.5 rounded-2xl bg-vanilla-50 dark:bg-[#2C2421] border border-caramel-300 dark:border-white/20 text-xs font-semibold text-cocoa-900 dark:text-stone-100 focus:outline-none focus:border-caramel-600"
+          >
+            {PRODUCT_ORDER_PATH_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+                {!enabledOrderPaths.includes(option.value) ? " (belum aktif di toko)" : ""}
+              </option>
+            ))}
+          </select>
+          {!enabledOrderPaths.includes(orderPath) ? (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-2.5 text-[11px] text-amber-900 dark:text-amber-200 space-y-1">
+              <p>
+                Alur ini belum aktif di pengaturan toko. Saat produk disimpan, alur ini akan ikut diaktifkan untuk toko.
+              </p>
+              <button
+                type="button"
+                onClick={() => void handleEnablePathForStore(orderPath)}
+                className="font-semibold underline underline-offset-4 hover:opacity-80"
+              >
+                Aktifkan di toko sekarang
+              </button>
+            </div>
+          ) : (
+            <p className="text-[11px] text-cocoa-500 dark:text-stone-400">
+              Produk ini memiliki satu alur utama. Tujuan checkout eksternal tetap diatur terpisah di bawah.
+            </p>
+          )}
         </div>
 
         <ExternalCheckoutUrlField value={externalCheckoutUrl} onChange={setExternalCheckoutUrl} />

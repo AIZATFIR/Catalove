@@ -13,6 +13,7 @@ import { cakeService } from "@/lib/services/cake-service";
 import type { Category, Product } from "@/types/bakery";
 import { useBusinessSettings } from "@/hooks/useBusinessSettings";
 import { isTenantStorefrontPath } from "@/lib/store-routing";
+import { buildStoreContactWhatsAppUrl } from "@/lib/utils/store-whatsapp";
 
 const PAGE_SIZE = 24;
 
@@ -226,16 +227,22 @@ export default function CatalogPage() {
               >
                 <RotateCcw size={16} aria-hidden="true" /> Reset filter
               </button>
-              <a
-                href={`https://wa.me/${settings.seller_whatsapp}?text=${encodeURIComponent(
-                  `Halo ${settings.store_name || "Catalove"}, saya ingin bertanya seputar produk yang tersedia.`
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="touch-target inline-flex items-center gap-2 border-b border-[#B8794A]/60 text-sm font-semibold text-[#4D3040] dark:text-[#FAF4EE]"
-              >
-                <MessageCircle size={16} aria-hidden="true" /> Tanya Seller di WhatsApp
-              </a>
+              {isTenantStorefront && (() => {
+                const sellerContactUrl = buildStoreContactWhatsAppUrl(
+                  settings.seller_whatsapp,
+                  settings.store_name || "toko ini"
+                );
+                return sellerContactUrl ? (
+                  <a
+                    href={sellerContactUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="touch-target inline-flex items-center gap-2 border-b border-[#B8794A]/60 text-sm font-semibold text-[#4D3040] dark:text-[#FAF4EE]"
+                  >
+                    <MessageCircle size={16} aria-hidden="true" /> Tanya Seller di WhatsApp
+                  </a>
+                ) : null;
+              })()}
             </div>
           </div>
         )}

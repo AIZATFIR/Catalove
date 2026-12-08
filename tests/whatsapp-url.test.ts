@@ -1,7 +1,10 @@
 import assert from "node:assert";
 import { buildWhatsAppMessage, buildWhatsAppUrl, buildQuickProductWhatsAppUrl, generateCartWhatsAppUrl } from "../src/lib/utils/whatsapp";
 import { buildCataloveInquiryWhatsAppUrl } from "../src/lib/utils/catalove-whatsapp";
-import { buildStoreContactWhatsAppUrl } from "../src/lib/utils/store-whatsapp";
+import {
+  buildProductInquiryWhatsAppUrl,
+  buildStoreContactWhatsAppUrl,
+} from "../src/lib/utils/store-whatsapp";
 import { OrderRequest } from "../src/types/bakery";
 
 console.log("Running whatsapp-url.test.ts...");
@@ -70,5 +73,79 @@ assert.ok(buildStoreContactWhatsAppUrl("0812-3456-7890", "Toko Bunga Melati")?.s
 const enterpriseInquiry = buildCataloveInquiryWhatsAppUrl("628111222333", "enterprise");
 assert.ok(decodeURIComponent(enterpriseInquiry.split("?text=")[1]).includes("Enterprise"), "Enterprise inquiry must name the selected package");
 assert.ok(decodeURIComponent(enterpriseInquiry.split("?text=")[1]).includes("Rp799rb"), "Enterprise inquiry must include its starting price");
+
+// Product-aware buyer handoff builder tests
+assert.equal(
+  buildProductInquiryWhatsAppUrl({
+    phoneNumber: "",
+    storeName: "Toko Melati",
+    productName: "Buket Mawar",
+  }),
+  null,
+  "Product handoff returns null when seller WhatsApp number is missing"
+);
+assert.equal(
+  buildProductInquiryWhatsAppUrl({
+    phoneNumber: "081234567890",
+    storeName: "Toko Melati",
+    productName: "   ",
+  }),
+  null,
+  "Product handoff returns null when product name is blank"
+);
+
+const preorderProductUrl = buildProductInquiryWhatsAppUrl({
+  phoneNumber: "0812-3456-7890",
+  storeName: "Toko Kue Ibu",
+  productName: "Spikoe Kenari Kuno",
+  orderPath: "preorder_calendar",
+  variantName: "Loyang 22cm",
+  quantity: 2,
+  requestedDate: "2026-12-20",
+  fulfillmentMethod: "delivery",
+  priceLabel: "Rp 360.000",
+  notes: "Tolong tulis ucapan: Selamat Ulang Tahun!",
+  customAnswers: [
+    { label: "Warna Pita", value: "Emas" },
+    { label: "Kosong", value: "   " },
+  ],
+});
+assert.ok(preorderProductUrl?.startsWith("https://wa.me/6281234567890?text="), "Preorder product handoff encodes valid normalized phone");
+const preorderMsg = decodeURIComponent(preorderProductUrl!.split("?text=")[1]);
+assert.ok(preorderMsg.includes("Toko Kue Ibu"));
+assert.ok(preorderMsg.includes("Spikoe Kenari Kuno"));
+assert.ok(preorderMsg.includes("Loyang 22cm"));
+assert.ok(preorderMsg.includes("Jumlah: 2"));
+assert.ok(preorderMsg.includes("2026-12-20"));
+assert.ok(preorderMsg.includes("Kurir Instan"));
+assert.ok(preorderMsg.includes("Warna Pita: Emas"));
+assert.ok(!preorderMsg.includes("Kosong:"), "Blank custom answers are omitted");
+assert.ok(
+  !/terpesan|terkonfirmasi|sudah dibayar|sudah diterima/i.test(preorderMsg),
+  "Product handoff never claims booked/paid/confirmed status before seller reply"
+);
+
+const inquiryProductUrl = buildProductInquiryWhatsAppUrl({
+  phoneNumber: "+6281234567890",
+  storeName: "Studio Florist",
+  productName: "Standing Flower Custom",
+  orderPath: "inquiry_only",
+  notes: "Acara pembukaan toko",
+});
+const inquiryMsg = decodeURIComponent(inquiryProductUrl!.split("?text=")[1]);
+assert.ok(inquiryMsg.includes("penawaran") || inquiryMsg.includes("berkonsultasi"), "Inquiry path asks for consultation/quote");
+assert.ok(!inquiryMsg.includes("Jumlah:"), "Inquiry-only path omits quantity when not ordering fixed units");
+
+const longNotesUrl = buildProductInquiryWhatsAppUrl({
+  phoneNumber: "081234567890",
+  storeName: "Toko Panjang",
+  productName: "Hampers Eksklusif",
+  variantName: "Paket B",
+  quantity: 3,
+  notes: "Catatan sangat panjang ".repeat(150),
+});
+const longMsg = decodeURIComponent(longNotesUrl!.split("?text=")[1]);
+assert.ok(longMsg.length <= 1600, "Product inquiry message stays within safe URL length cap");
+assert.ok(longMsg.includes("Hampers Eksklusif") && longMsg.includes("Paket B") && longMsg.includes("Jumlah: 3"), "Core product details are preserved when long notes are truncated");
 
 console.log("✅ All WhatsApp URL tests passed!");

@@ -13,17 +13,33 @@ import {
   Palette,
   Plus,
   QrCode,
+  Redo2,
+  RefreshCw,
   RotateCcw,
   Sliders,
   Trash2,
   Type,
+  Undo2,
   X,
 } from "lucide-react";
 import { useBusinessSettings } from "@/hooks/useBusinessSettings";
 import { useStorefrontEditorAccess } from "@/hooks/useStorefrontEditorAccess";
-import { readBusinessSettings, saveBusinessSettings } from "@/lib/business-settings";
 import {
+  readBusinessSettings,
+  retryBusinessSettingsSync,
+  saveBusinessSettings,
+} from "@/lib/business-settings";
+import {
+  type CanvasHistoryState,
+  createCanvasHistory,
+  getAvailableCanvasSections,
+  hasUnpublishedCanvasOrder,
   normalizeCanvasSections,
+  publishCanvasSectionOrder,
+  pushCanvasHistory,
+  recoverCanvasSectionOrder,
+  redoCanvasHistory,
+  undoCanvasHistory,
   updateCanvasSectionOrder,
 } from "@/lib/canvas-sections";
 import {
@@ -54,9 +70,23 @@ import type {
   HeadingScaleOption,
   HeroStyleOption,
   IndustryPreset,
+  ThemeConfig,
 } from "@/types/catalove";
 
 type DockTab = "posisi" | "warna" | "model" | "brand";
+
+type SectionDraftSnapshot = Pick<
+  ThemeConfig,
+  "canvas_draft_order" | "hidden_sections" | "section_configs"
+>;
+
+function snapshotFromTheme(theme: ThemeConfig): SectionDraftSnapshot {
+  return {
+    canvas_draft_order: theme.canvas_draft_order ? [...theme.canvas_draft_order] : undefined,
+    hidden_sections: theme.hidden_sections ? [...theme.hidden_sections] : undefined,
+    section_configs: theme.section_configs ? { ...theme.section_configs } : undefined,
+  };
+}
 
 const SECTION_LABELS: Record<CanvasSectionId, string> =
   ALL_CANVAS_SECTIONS.reduce((acc, item) => {
@@ -156,7 +186,19 @@ export function LiveCustomizerDock() {
     null
   );
   const [colorDrafts, setColorDrafts] = useState<Record<string, string>>({});
-  const [settingsSyncError, setSettingsSyncError] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [retryingSync, setRetryingSync] = useState(false);
+  const [liveAnnouncement, setLiveAnnouncement] = useState("");
+  const [sectionHistory, setSectionHistory] = useState<
+    CanvasHistoryState<SectionDraftSnapshot>
+  >(() =>
+    createCanvasHistory(
+      snapshotFromTheme({
+        ...DEFAULT_THEME_CONFIG,
+        ...(settings.theme_config || {}),
+      })
+    )
+  );
 
   useEffect(() => {
     const handleCanvasState = (e: Event) => {
@@ -176,15 +218,30 @@ export function LiveCustomizerDock() {
   }, []);
 
   useEffect(() => {
-    const handleSyncError = () => setSettingsSyncError(true);
-    const handleSyncSuccess = () => setSettingsSyncError(false);
+    const handleSaving = () => setSyncStatus("saving");
+    const handleSyncError = () => setSyncStatus("error");
+    const handleSyncSuccess = () => setSyncStatus("saved");
+    window.addEventListener("catalove-settings-sync-saving", handleSaving);
     window.addEventListener("catalove-settings-sync-error", handleSyncError);
     window.addEventListener("catalove-settings-sync-ok", handleSyncSuccess);
     return () => {
+      window.removeEventListener("catalove-settings-sync-saving", handleSaving);
       window.removeEventListener("catalove-settings-sync-error", handleSyncError);
       window.removeEventListener("catalove-settings-sync-ok", handleSyncSuccess);
     };
   }, []);
+
+  useEffect(() => {
+    if (syncStatus !== "saving" && syncStatus !== "error") return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, [syncStatus]);
 
   const activeTheme = useMemo(
     () => ({
@@ -204,10 +261,10 @@ export function LiveCustomizerDock() {
     [allowedSections]
   );
 
-  const sectionOrder: CanvasSectionId[] = useMemo(() => {
+  const sectionRecovery = useMemo(() => {
     const saved = activeTheme.canvas_draft_order;
     const fallback = DEFAULT_CANVAS_ORDER;
-    return normalizeCanvasSections(
+    return recoverCanvasSectionOrder(
       saved,
       allowedSectionIds,
       fallback,
@@ -215,8 +272,20 @@ export function LiveCustomizerDock() {
     );
   }, [activeTheme.canvas_draft_order, activeTheme.hidden_sections, allowedSectionIds]);
 
+  const sectionOrder: CanvasSectionId[] = sectionRecovery.sections;
+
+  const hasUnpublishedSections = useMemo(
+    () =>
+      hasUnpublishedCanvasOrder(
+        activeTheme,
+        allowedSectionIds,
+        DEFAULT_CANVAS_ORDER
+      ),
+    [activeTheme, allowedSectionIds]
+  );
+
   const availableToAdd = useMemo(
-    () => allowedSections.filter((sec) => !sectionOrder.includes(sec.id)),
+    () => getAvailableCanvasSections(sectionOrder, allowedSections),
     [allowedSections, sectionOrder]
   );
 
@@ -243,9 +312,17 @@ export function LiveCustomizerDock() {
     window.dispatchEvent(new CustomEvent("catalove-toggle-canvas"));
   };
 
-  const updateTheme = (patch: Partial<typeof activeTheme>) => {
+  const commitThemePatch = (
+    patch: Partial<typeof activeTheme>,
+    announcement?: string,
+    recordHistory = false
+  ) => {
     const latest = readBusinessSettings();
     const latestTheme = { ...DEFAULT_THEME_CONFIG, ...(latest.theme_config || {}) };
+    if (recordHistory) {
+      const nextTheme = { ...latestTheme, ...patch };
+      setSectionHistory((prev) => pushCanvasHistory(prev, snapshotFromTheme(nextTheme)));
+    }
     saveBusinessSettings({
       ...latest,
       theme_config: {
@@ -253,6 +330,11 @@ export function LiveCustomizerDock() {
         ...patch,
       },
     });
+    if (announcement) setLiveAnnouncement(announcement);
+  };
+
+  const updateTheme = (patch: Partial<typeof activeTheme>) => {
+    commitThemePatch(patch);
   };
 
   const handleSectionOrderChange = (
@@ -270,12 +352,36 @@ export function LiveCustomizerDock() {
       allowedSectionIds,
       DEFAULT_CANVAS_ORDER
     );
+    const nextOrder = recoverCanvasSectionOrder(
+      updatedTheme.canvas_draft_order,
+      allowedSectionIds,
+      DEFAULT_CANVAS_ORDER,
+      updatedTheme.hidden_sections
+    ).sections;
+    setSectionHistory((prev) => {
+      const seeded =
+        prev.past.length === 0 &&
+        prev.future.length === 0 &&
+        JSON.stringify(prev.present) !== JSON.stringify(snapshotFromTheme(theme))
+          ? createCanvasHistory(snapshotFromTheme(theme))
+          : prev;
+      return pushCanvasHistory(seeded, snapshotFromTheme(updatedTheme));
+    });
     saveBusinessSettings({
       ...latest,
       theme_config: {
         ...updatedTheme,
       },
     });
+    const label = SECTION_LABELS[id] || id;
+    if (action === "add") {
+      setLiveAnnouncement(`${label} ditambahkan. Total ${nextOrder.length} section.`);
+    } else if (action === "remove") {
+      setLiveAnnouncement(`${label} dihapus dari draft. Bisa ditambahkan lagi kapan saja.`);
+    } else {
+      const newPos = nextOrder.indexOf(id) + 1;
+      setLiveAnnouncement(`${label} dipindahkan ke posisi ${newPos} dari ${nextOrder.length}.`);
+    }
   };
 
   const handleAddSection = (id: CanvasSectionId) => {
@@ -293,14 +399,69 @@ export function LiveCustomizerDock() {
   };
 
   const handleLoadShowcaseSections = () => {
-    updateTheme({
-      [orderField]: normalizeCanvasSections(
-        DEFAULT_SHOWCASE_ORDER,
+    commitThemePatch(
+      {
+        [orderField]: normalizeCanvasSections(
+          DEFAULT_SHOWCASE_ORDER,
+          allowedSectionIds,
+          DEFAULT_CANVAS_ORDER
+        ),
+        hidden_sections: [],
+      },
+      "Preset section lengkap dimuat ke draft.",
+      true
+    );
+  };
+
+  const handleResetHeroOnly = () => {
+    commitThemePatch(
+      {
+        [orderField]: ["hero"],
+        hidden_sections: [],
+      },
+      "Draft dikembalikan ke Hero saja.",
+      true
+    );
+  };
+
+  const handleUndoSection = () => {
+    if (sectionHistory.past.length === 0) return;
+    const prevState = undoCanvasHistory(sectionHistory);
+    setSectionHistory(prevState);
+    commitThemePatch(prevState.present, "Perubahan section sebelumnya dipulihkan.", false);
+  };
+
+  const handleRedoSection = () => {
+    if (sectionHistory.future.length === 0) return;
+    const nextState = redoCanvasHistory(sectionHistory);
+    setSectionHistory(nextState);
+    commitThemePatch(nextState.present, "Perubahan section diterapkan ulang.", false);
+  };
+
+  const handlePublishDraft = () => {
+    const latest = readBusinessSettings();
+    const latestTheme = { ...DEFAULT_THEME_CONFIG, ...(latest.theme_config || {}) };
+    saveBusinessSettings({
+      ...latest,
+      theme_config: publishCanvasSectionOrder(
+        latestTheme,
         allowedSectionIds,
         DEFAULT_CANVAS_ORDER
       ),
-      hidden_sections: [],
     });
+    setLiveAnnouncement("Draft susunan section diterapkan ke katalog publik.");
+  };
+
+  const handleRetrySync = async () => {
+    if (retryingSync) return;
+    setRetryingSync(true);
+    setSyncStatus("saving");
+    try {
+      const ok = await retryBusinessSettingsSync();
+      setSyncStatus(ok ? "saved" : "error");
+    } finally {
+      setRetryingSync(false);
+    }
   };
 
   const handleApplyPreset = async (presetKey: IndustryPreset) => {
@@ -434,11 +595,62 @@ export function LiveCustomizerDock() {
             </button>
           </div>
 
-          {settingsSyncError && (
-            <p role="status" className="rounded-xl bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-amber-800 dark:text-amber-200">
-              Perubahan tersimpan di perangkat ini, tetapi belum tersinkron ke server. Periksa koneksi atau akses admin, lalu ubah lagi untuk mencoba sinkronisasi.
+          <div className="flex items-center justify-between gap-2 text-[10px]">
+            <span
+              role="status"
+              className={`font-semibold ${
+                syncStatus === "error"
+                  ? "text-rose-600 dark:text-rose-400"
+                  : syncStatus === "saving"
+                  ? "text-amber-700 dark:text-amber-300"
+                  : "text-stone-500 dark:text-stone-400"
+              }`}
+            >
+              {syncStatus === "saving"
+                ? "Menyimpan..."
+                : syncStatus === "saved"
+                ? "Tersimpan"
+                : syncStatus === "error"
+                ? "Gagal menyimpan ke server"
+                : "Draft tersimpan di perangkat"}
+            </span>
+            {hasUnpublishedSections && (
+              <button
+                type="button"
+                onClick={handlePublishDraft}
+                className="rounded-full bg-[var(--storefront-accent)] px-2.5 py-0.5 text-[10px] font-bold text-white hover:opacity-90"
+              >
+                Terapkan draft ke katalog
+              </button>
+            )}
+          </div>
+
+          {syncStatus === "error" && (
+            <div role="alert" className="rounded-xl bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-amber-800 dark:text-amber-200 space-y-2">
+              <p>
+                Perubahan tetap tersimpan di perangkat ini, tetapi belum tersinkron ke server. Periksa koneksi atau sesi admin.
+              </p>
+              <button
+                type="button"
+                disabled={retryingSync}
+                onClick={() => void handleRetrySync()}
+                className="inline-flex items-center gap-1 rounded-full border border-amber-700/40 bg-white/80 dark:bg-stone-900 px-2.5 py-1 text-[10px] font-bold text-amber-900 dark:text-amber-100 hover:opacity-90 disabled:opacity-50"
+              >
+                <RefreshCw className={`h-3 w-3 ${retryingSync ? "animate-spin" : ""}`} />
+                <span>{retryingSync ? "Mencoba..." : "Coba simpan lagi"}</span>
+              </button>
+            </div>
+          )}
+
+          {sectionRecovery.recovered && (
+            <p role="status" className="rounded-xl border border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-white/5 px-3 py-2 text-[11px] text-stone-700 dark:text-stone-200">
+              Sebagian susunan section lama yang tidak valid dipulihkan otomatis agar katalog tetap tampil rapi.
             </p>
           )}
+
+          <p className="sr-only" aria-live="polite">
+            {liveAnnouncement}
+          </p>
 
           {/* 4 Studio Tabs */}
           <div className="grid grid-cols-4 gap-1 rounded-2xl bg-stone-100 dark:bg-white/5 p-1">
@@ -491,25 +703,38 @@ export function LiveCustomizerDock() {
 
               {/* Active Sections */}
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
                   <span>Section Draft ({sectionOrder.length})</span>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={sectionHistory.past.length === 0}
+                      onClick={handleUndoSection}
+                      aria-label="Urungkan perubahan section"
+                      className="rounded-md border border-stone-200 dark:border-white/15 p-1 text-stone-700 dark:text-stone-200 disabled:opacity-30 hover:border-[var(--storefront-accent)]"
+                    >
+                      <Undo2 className="h-3 w-3" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={sectionHistory.future.length === 0}
+                      onClick={handleRedoSection}
+                      aria-label="Ulangi perubahan section"
+                      className="rounded-md border border-stone-200 dark:border-white/15 p-1 text-stone-700 dark:text-stone-200 disabled:opacity-30 hover:border-[var(--storefront-accent)]"
+                    >
+                      <Redo2 className="h-3 w-3" />
+                    </button>
                     <button
                       type="button"
                       onClick={handleLoadShowcaseSections}
-                      className="text-[10px] font-semibold text-[var(--storefront-accent)] hover:underline normal-case"
+                      className="text-[10px] font-semibold text-[var(--storefront-accent)] hover:underline normal-case ml-1"
                     >
                       Preset lengkap
                     </button>
                     {sectionOrder.length > 1 && (
                       <button
                         type="button"
-                        onClick={() =>
-                          updateTheme({
-                            [orderField]: ["hero"],
-                            hidden_sections: [],
-                          })
-                        }
+                        onClick={handleResetHeroOnly}
                         className="text-[10px] font-semibold text-rose-500 hover:underline normal-case"
                       >
                         Hero saja

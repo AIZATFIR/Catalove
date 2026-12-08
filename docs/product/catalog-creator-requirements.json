@@ -4,9 +4,9 @@
   "product": "Catalove",
   "initiative": "catalog_creator",
   "version": "0.1.0",
-  "status": "draft_for_product_owner_review",
+  "status": "approved_direction_in_progress",
   "updated_at": "2026-12-08",
-  "source_of_truth": "docs/superpowers/specs/2026-12-08-catalove-catalog-creator-prd.md",
+  "source_of_truth": "docs/product/PRODUCT_VISION.md",
   "constraints": {
     "default_buyer_handoff": "whatsapp",
     "seller_can_enable_multiple_store_flows": true,
@@ -23,9 +23,11 @@
       "id": "CAT-SETUP-001",
       "priority": "P0",
       "area": "seller_setup",
-      "requirement": "Seller can enable more than one buyer order path for a store.",
+      "requirement": "Seller can enable multiple reusable buyer paths for a store and configure valid contact destinations separately.",
       "acceptance": [
-        "Setup and settings expose multi-select paths for WhatsApp product inquiry, preorder/date request, custom quote, external checkout, and ask-first inquiry.",
+        "Setup and settings expose multi-select paths for product inquiry, preorder/date request, custom quote, multi-item handoff, external checkout, and ask-first inquiry.",
+        "A path describes the buying process and required details; its destination (WhatsApp, external checkout, phone, or social contact) is configured separately.",
+        "A seller can enable WhatsApp plus another valid contact/checkout destination without presenting a confusing pile of equal CTAs.",
         "Legacy single workflow values are mapped to a safe equivalent without changing their public behavior before seller review.",
         "The interface explains that channels bring visitors; Catalove provides the shareable catalog and handoff."
       ]
@@ -34,10 +36,10 @@
       "id": "CAT-SETUP-002",
       "priority": "P0",
       "area": "seller_setup",
-      "requirement": "Seller can assign one unambiguous primary buyer path to each product from the store-enabled paths.",
+      "requirement": "Seller can assign one unambiguous primary buyer path to each product from the store-enabled paths and configure optional secondary contacts.",
       "acceptance": [
         "A product cannot select a path disabled at store level without a clear prompt to enable it.",
-        "The storefront renders one primary action per product.",
+        "The storefront renders one primary action per product and any secondary contact is visually subordinate.",
         "Existing products receive a stable default compatible with current behavior."
       ]
     },
@@ -245,5 +247,7 @@
     "Touch, pointer and keyboard reorder paths work.",
     "Save failure/retry and tenant isolation are verified.",
     "Preview limitations are accurate and no production order promise is made."
-  ]
+  ],
+  "product_vision": "docs/product/PRODUCT_VISION.md",
+  "goal": "A dependable self-service catalog standard: one stable social link, seller-controlled product/presentation edits, and clear product-specific next steps for products that do not fit standard ecommerce."
 }

@@ -1,11 +1,19 @@
 import assert from "node:assert/strict";
 import {
   addCanvasSection,
+  createCanvasHistory,
+  getAvailableCanvasSections,
+  hasUnpublishedCanvasOrder,
   addCanvasSectionToTheme,
   moveCanvasSection,
   normalizeCanvasSections,
+  pushCanvasHistory,
+  recoverCanvasSectionOrder,
+  redoCanvasHistory,
   removeCanvasSection,
+  reorderCanvasSection,
   publishCanvasSectionOrder,
+  undoCanvasHistory,
   updateCanvasSectionOrder,
 } from "../src/lib/canvas-sections";
 import type { CanvasSectionId } from "../src/types/catalove";
@@ -86,6 +94,25 @@ assert.deepEqual(
   ["hero", "pricing", "feed"],
   "reordering operates on the latest draft section list"
 );
+assert.equal(
+  hasUnpublishedCanvasOrder(
+    { ...DEFAULT_THEME_CONFIG, section_order: ["hero"], canvas_draft_order: ["hero", "feed"] },
+    valid,
+    ["hero"]
+  ),
+  true,
+  "newly added sections are clearly recognized as unpublished"
+);
+assert.equal(
+  hasUnpublishedCanvasOrder(
+    { ...DEFAULT_THEME_CONFIG, section_order: ["hero", "feed"], canvas_draft_order: ["hero", "feed"] },
+    valid,
+    ["hero"]
+  ),
+  false,
+  "matching public and draft section orders need no publish warning"
+);
+
 assert.deepEqual(
   publishCanvasSectionOrder(afterAddingPricing, valid, ["hero"]),
   {
@@ -95,5 +122,99 @@ assert.deepEqual(
   },
   "publishing applies the newest saved draft sections to the storefront order"
 );
+
+// Removing a section must preserve its section_configs and unrelated theme fields,
+// and re-adding must make it available again with its saved configuration intact.
+const withConfig = {
+  ...DEFAULT_THEME_CONFIG,
+  color_theme: "matcha_sage" as const,
+  font_heading: "syne" as const,
+  canvas_draft_order: ["hero", "feed", "pricing"] as CanvasSectionId[],
+  section_configs: {
+    feed: { title: "Koleksi Spesial", tone: "surface" as const },
+  },
+};
+const afterRemovingFeed = updateCanvasSectionOrder(withConfig, "remove", "feed", valid, ["hero"]);
+assert.deepEqual(afterRemovingFeed.canvas_draft_order, ["hero", "pricing"]);
+assert.equal(afterRemovingFeed.color_theme, "matcha_sage");
+assert.equal(afterRemovingFeed.font_heading, "syne");
+assert.deepEqual(
+  getAvailableCanvasSections(
+    afterRemovingFeed.canvas_draft_order || [],
+    [
+      { id: "hero", title: "Hero" },
+      { id: "feed", title: "Feed" },
+      { id: "pricing", title: "Pricing" },
+    ]
+  ).map((s) => s.id),
+  ["feed"],
+  "removed section is immediately available to add again from registry"
+);
+const afterReaddingFeed = updateCanvasSectionOrder(afterRemovingFeed, "add", "feed", valid, ["hero"]);
+assert.deepEqual(
+  afterReaddingFeed.canvas_draft_order,
+  ["hero", "pricing", "feed"],
+  "re-added section appends cleanly after removal"
+);
+assert.deepEqual(
+  afterReaddingFeed.section_configs?.feed,
+  { title: "Koleksi Spesial", tone: "surface" },
+  "re-adding preserves prior section_configs"
+);
+const secondRemoval = updateCanvasSectionOrder(afterReaddingFeed, "remove", "feed", valid, ["hero"]);
+const secondReadd = updateCanvasSectionOrder(secondRemoval, "add", "feed", valid, ["hero"]);
+assert.deepEqual(
+  secondReadd.canvas_draft_order,
+  ["hero", "pricing", "feed"],
+  "repeated remove/add operations remain deterministic"
+);
+
+// Stable-ID reorder (drag drop or move target)
+assert.deepEqual(
+  reorderCanvasSection(["hero", "feed", "pricing"], "pricing", "hero"),
+  ["pricing", "hero", "feed"],
+  "reorderCanvasSection moves source ID to target ID position"
+);
+
+// Invalid/empty/duplicate legacy order recovery
+assert.deepEqual(
+  recoverCanvasSectionOrder(["hero", "hero", "nonexistent" as CanvasSectionId, "feed"], valid, ["hero"]),
+  {
+    sections: ["hero", "feed"],
+    recovered: true,
+    droppedIds: ["hero", "nonexistent"],
+  },
+  "recovery drops duplicate and unknown IDs while flagging recovery"
+);
+assert.deepEqual(
+  recoverCanvasSectionOrder([], valid, ["hero"]),
+  {
+    sections: ["hero"],
+    recovered: true,
+    droppedIds: [],
+  },
+  "empty order falls back to default safely and flags recovery"
+);
+assert.deepEqual(
+  recoverCanvasSectionOrder(["hero", "feed"], valid, ["hero"]),
+  {
+    sections: ["hero", "feed"],
+    recovered: false,
+    droppedIds: [],
+  },
+  "clean order reports recovered: false"
+);
+
+// Ephemeral session undo/redo history
+let history = createCanvasHistory(["hero"] as CanvasSectionId[]);
+history = pushCanvasHistory(history, ["hero", "feed"]);
+history = pushCanvasHistory(history, ["hero", "feed", "pricing"]);
+assert.deepEqual(history.present, ["hero", "feed", "pricing"]);
+history = undoCanvasHistory(history);
+assert.deepEqual(history.present, ["hero", "feed"], "undo restores previous section order");
+history = undoCanvasHistory(history);
+assert.deepEqual(history.present, ["hero"], "second undo restores initial order");
+history = redoCanvasHistory(history);
+assert.deepEqual(history.present, ["hero", "feed"], "redo restores undone change");
 
 console.log("✅ All canvas section tests passed!");

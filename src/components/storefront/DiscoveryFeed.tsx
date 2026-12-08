@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   ChevronDown,
   ChevronLeft,
@@ -30,7 +31,10 @@ import type { Category, Product, ProductVariant } from "@/types/catalove";
 import { useBusinessSettings } from "@/hooks/useBusinessSettings";
 import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/utils/formatters";
-import { buildQuickProductWhatsAppUrl } from "@/lib/utils/whatsapp";
+import { buildProductInquiryWhatsAppUrl } from "@/lib/utils/store-whatsapp";
+import { safeExternalCheckoutUrl } from "@/lib/utils/external-checkout";
+import { getStoreSlugFromPath, isCataloveShowcaseStoreSlug } from "@/lib/store-routing";
+import { getProductOrderPath } from "@/lib/order-paths";
 import { ProductCard, type CanvasProductPatch } from "@/components/storefront/ProductCard";
 import { ProductImage } from "@/components/storefront/ProductImage";
 import { cakeService } from "@/lib/services/cake-service";
@@ -467,6 +471,8 @@ function TikTokVerticalFeed({
   products: Product[];
   onOpenQuickView: (product: Product) => void;
 }) {
+  const pathname = usePathname() || "/";
+  const isShowcasePreview = isCataloveShowcaseStoreSlug(getStoreSlugFromPath(pathname));
   const settings = useBusinessSettings();
   const { addItem, toggleLike, isLiked } = useCart();
 
@@ -482,7 +488,6 @@ function TikTokVerticalFeed({
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const currency = settings.currency_symbol || "Rp";
-  const isInquiryMode = settings.workflow_mode === "inquiry_only";
 
   const scrollToSlide = (idx: number) => {
     const clamped = Math.max(0, Math.min(products.length - 1, idx));
@@ -574,15 +579,21 @@ function TikTokVerticalFeed({
               product.variants?.[0];
             const price = chosenVar ? chosenVar.price : product.base_price;
             const liked = isLiked(product.id);
-            const waQuickUrl = buildQuickProductWhatsAppUrl({
-              storeName: settings.store_name || "Catalove",
-              whatsappNumber: settings.seller_whatsapp,
-              productName: product.name,
-              variantName: chosenVar?.name,
-              price,
-              currencySymbol: currency,
-              isInquiry: isInquiryMode,
-            });
+            const externalUrl = !isShowcasePreview
+              ? safeExternalCheckoutUrl(product.external_checkout_url)
+              : null;
+            const waQuickUrl =
+              !isShowcasePreview && !externalUrl
+                ? buildProductInquiryWhatsAppUrl({
+                    phoneNumber: settings.seller_whatsapp,
+                    storeName: settings.store_name || "toko ini",
+                    productName: product.name,
+                    orderPath: getProductOrderPath(settings, product.id),
+                    variantName: chosenVar?.name,
+                    quantity: 1,
+                    priceLabel: formatPrice(price, currency),
+                  })
+                : null;
 
             return (
               <div
@@ -822,16 +833,27 @@ function TikTokVerticalFeed({
                     </div>
 
                     <div className="flex items-center gap-1.5">
-                      {waQuickUrl && (
+                      {externalUrl ? (
                         <a
-                          href={waQuickUrl}
+                          href={externalUrl}
                           target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-3.5 py-2 text-xs font-bold text-white shadow-lg hover:bg-[#20BD5A] transition-colors"
+                          rel="noopener noreferrer external"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--storefront-accent)] px-3.5 py-2 text-xs font-bold text-white shadow-lg hover:opacity-90 transition-opacity"
                         >
-                          <MessageCircle className="w-3.5 h-3.5" />
-                          <span>Pesan WA</span>
+                          <span>Checkout seller</span>
                         </a>
+                      ) : (
+                        waQuickUrl && (
+                          <a
+                            href={waQuickUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-3.5 py-2 text-xs font-bold text-white shadow-lg hover:bg-[#20BD5A] transition-colors"
+                          >
+                            <MessageCircle className="w-3.5 h-3.5" />
+                            <span>Pesan WA</span>
+                          </a>
+                        )
                       )}
                       <Link
                         href={`/product/${product.slug}`}
@@ -942,6 +964,8 @@ function QuickViewModal({
   onAddToBag: (product: Product, variant: ProductVariant | undefined, qty: number) => void;
   onOpenCart: () => void;
 }) {
+  const pathname = usePathname() || "/";
+  const isShowcasePreview = isCataloveShowcaseStoreSlug(getStoreSlugFromPath(pathname));
   const settings = useBusinessSettings();
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | undefined>(
     undefined
@@ -964,15 +988,21 @@ function QuickViewModal({
   const images = product.images || [];
   const activeImg = images[photoIdx] || images[0];
   const price = selectedVariant ? selectedVariant.price : product.base_price;
-  const waUrl = buildQuickProductWhatsAppUrl({
-    storeName: settings.store_name || "Catalove",
-    whatsappNumber: settings.seller_whatsapp,
-    productName: product.name,
-    variantName: selectedVariant?.name,
-    price: price * quantity,
-    currencySymbol: currency,
-    isInquiry: settings.workflow_mode === "inquiry_only",
-  });
+  const externalUrl = !isShowcasePreview
+    ? safeExternalCheckoutUrl(product.external_checkout_url)
+    : null;
+  const waUrl =
+    !isShowcasePreview && !externalUrl
+      ? buildProductInquiryWhatsAppUrl({
+          phoneNumber: settings.seller_whatsapp,
+          storeName: settings.store_name || "toko ini",
+          productName: product.name,
+          orderPath: getProductOrderPath(settings, product.id),
+          variantName: selectedVariant?.name,
+          quantity,
+          priceLabel: formatPrice(price * quantity, currency),
+        })
+      : null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -1125,16 +1155,27 @@ function QuickViewModal({
             </div>
 
             <div className="flex gap-2">
-              {waUrl && (
+              {externalUrl ? (
                 <a
-                  href={waUrl}
+                  href={externalUrl}
                   target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 py-2.5 px-4 rounded-full bg-[#25D366] text-white text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-[#20BD5A]"
+                  rel="noopener noreferrer external"
+                  className="flex-1 py-2.5 px-4 rounded-full bg-[var(--storefront-accent)] text-white text-xs font-bold flex items-center justify-center gap-1.5 hover:opacity-90"
                 >
-                  <MessageCircle className="w-3.5 h-3.5" />
-                  <span>Pesan WA</span>
+                  <span>Lanjut checkout seller</span>
                 </a>
+              ) : (
+                waUrl && (
+                  <a
+                    href={waUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 py-2.5 px-4 rounded-full bg-[#25D366] text-white text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-[#20BD5A]"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>Pesan WA</span>
+                  </a>
+                )
               )}
               <Link
                 href={`/product/${product.slug}`}

@@ -8,6 +8,8 @@ import { getRequestedStoreSlug, getStoreSlugFromRequest, resolveStoreBySlug } fr
 import { DEFAULT_TENANT_SECTION_ORDER } from "@/lib/storefront-sections";
 import { getTenantTextSettingFallback } from "@/lib/tenant-settings-defaults";
 import { sanitizeMarqueeAnnouncement } from "@/lib/custom-content";
+import { getEnabledOrderPaths, normalizeWorkflowMode, sanitizeProductOrderPaths } from "@/lib/order-paths";
+import { sanitizeExternalAudioConfig } from "@/lib/utils/external-audio";
 
 const TEXT_KEYS = [
   "nav_cta_text",
@@ -145,7 +147,12 @@ export async function GET(req: NextRequest) {
         tiktok_handle: content.tiktok_handle || (isCataloveStore ? INITIAL_SETTINGS.tiktok_handle : ""),
         store_tagline: data?.store_tagline ?? (isCataloveStore ? INITIAL_SETTINGS.store_tagline : `Katalog resmi ${store.name}.`),
         industry_preset: content.industry_preset || INITIAL_SETTINGS.industry_preset,
-        workflow_mode: content.workflow_mode || INITIAL_SETTINGS.workflow_mode,
+        workflow_mode: normalizeWorkflowMode(content.workflow_mode, INITIAL_SETTINGS.workflow_mode),
+        enabled_order_paths: getEnabledOrderPaths({
+          workflow_mode: normalizeWorkflowMode(content.workflow_mode, INITIAL_SETTINGS.workflow_mode),
+          enabled_order_paths: content.enabled_order_paths,
+        }),
+        product_order_paths: sanitizeProductOrderPaths(content.product_order_paths),
         catalog_layout: content.catalog_layout || INITIAL_SETTINGS.catalog_layout,
         enable_preloader:
           content.enable_preloader !== undefined
@@ -154,6 +161,7 @@ export async function GET(req: NextRequest) {
         story_image_url: content.story_image_url || INITIAL_SETTINGS.story_image_url,
         theme_config: themeConfig,
         marquee_announcement: marquee,
+        external_audio: sanitizeExternalAudioConfig(content.external_audio),
       },
     });
   } catch {
@@ -194,8 +202,22 @@ export async function POST(req: NextRequest) {
 
     if (body.theme_config) contentConfig.theme_config = body.theme_config;
     if (body.marquee_announcement) contentConfig.marquee_announcement = sanitizeMarqueeAnnouncement(body.marquee_announcement);
+    if (body.external_audio !== undefined) {
+      contentConfig.external_audio = sanitizeExternalAudioConfig(body.external_audio);
+    }
     if (body.industry_preset) contentConfig.industry_preset = body.industry_preset;
-    if (body.workflow_mode) contentConfig.workflow_mode = body.workflow_mode;
+    if (body.workflow_mode !== undefined) {
+      contentConfig.workflow_mode = normalizeWorkflowMode(body.workflow_mode, INITIAL_SETTINGS.workflow_mode);
+    }
+    if (body.enabled_order_paths !== undefined) {
+      contentConfig.enabled_order_paths = getEnabledOrderPaths({
+        workflow_mode: normalizeWorkflowMode(body.workflow_mode, INITIAL_SETTINGS.workflow_mode),
+        enabled_order_paths: body.enabled_order_paths,
+      });
+    }
+    if (body.product_order_paths !== undefined) {
+      contentConfig.product_order_paths = sanitizeProductOrderPaths(body.product_order_paths);
+    }
     if (body.catalog_layout) contentConfig.catalog_layout = body.catalog_layout;
     if (body.enable_preloader !== undefined) contentConfig.enable_preloader = body.enable_preloader;
     if (body.story_image_url) contentConfig.story_image_url = body.story_image_url;

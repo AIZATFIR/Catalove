@@ -26,6 +26,8 @@ import {
   DEFAULT_THEME_CONFIG,
 } from "@/lib/data/universal-presets";
 import { cakeService } from "@/lib/services/cake-service";
+import { getEnabledOrderPaths, toggleEnabledOrderPath } from "@/lib/order-paths";
+import { safeExternalAudioUrl } from "@/lib/utils/external-audio";
 import {
   readBusinessSettings,
   saveBusinessSettings,
@@ -81,6 +83,14 @@ export default function AdminSettingsPage() {
   const persistSettingsImmediately = async (nextSettings: BusinessSettings) => {
     saveBusinessSettings(nextSettings);
     await flushBusinessSettings();
+  };
+
+  const enabledOrderPaths = getEnabledOrderPaths(settings);
+
+  const toggleOrderPath = (path: WorkflowMode) => {
+    setSaved(false);
+    setStatusMessage("");
+    setSettings((current) => toggleEnabledOrderPath(current, path));
   };
 
   const update = (key: keyof BusinessSettings, value: any) => {
@@ -490,62 +500,74 @@ export default function AdminSettingsPage() {
         {/* TAB 2: WORKFLOW */}
         {activeTab === "workflow" && (
           <section className="space-y-6">
-            <div>
+            <div className="space-y-2">
               <h2 className="font-serif text-2xl font-medium text-[#4D3040] dark:text-white">
-                Model Alur Pemesanan (Workflow Engine)
+                Alur Pembelian Toko (Multi-Path)
               </h2>
-              <p className="mt-1 text-sm text-[#67575B] dark:text-stone-300">
-                Tentukan bagaimana calon pembeli melakukan transaksi di web Anda.
+              <p className="text-sm text-[#67575B] dark:text-stone-300">
+                Pilih satu atau lebih alur yang dipakai toko, lalu tetapkan satu alur utama pada tiap produk. WhatsApp atau tautan checkout eksternal adalah tujuan lanjutannya.
+              </p>
+              <p className="text-xs text-[#806C71] dark:text-stone-400">
+                Media sosial dan kanal tokomu yang mendatangkan pengunjung; Catalove menyediakan katalog yang rapi dan meneruskan detail produk ke tujuan yang kamu pilih.
               </p>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <div
-                onClick={() => update("workflow_mode", "whatsapp_direct")}
-                className={`cursor-pointer rounded-xl border p-5 transition-all ${
-                  settings.workflow_mode === "whatsapp_direct"
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={enabledOrderPaths.includes("whatsapp_direct")}
+                onClick={() => toggleOrderPath("whatsapp_direct")}
+                className={`cursor-pointer rounded-xl border p-5 text-left transition-all ${
+                  enabledOrderPaths.includes("whatsapp_direct")
                     ? "border-[var(--storefront-accent)] bg-[var(--storefront-accent)]/5 ring-2 ring-[var(--storefront-accent)]/30"
                     : "border-[#DBD0C5]/60 bg-white/50 hover:border-[#8D624C] dark:border-white/10 dark:bg-stone-900/50"
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <h3 className="font-bold text-stone-900 dark:text-stone-100">
-                    1. Direct WhatsApp Checkout
+                    1. Tanya / Pesan Langsung ke WhatsApp
                   </h3>
-                  {settings.workflow_mode === "whatsapp_direct" && (
+                  {enabledOrderPaths.includes("whatsapp_direct") && (
                     <Check className="h-4 w-4 text-[var(--storefront-accent)]" />
                   )}
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-stone-600 dark:text-stone-400">
-                  Pembeli memilih varian dan jumlah, lalu langsung terhubung ke WhatsApp seller dengan pesan pesanan terformat rapi. Konversi paling tinggi tanpa hambatan form.
+                  Pembeli memilih varian dan jumlah, lalu membuka draft pesan WhatsApp yang terformat rapi ke kontak toko.
                 </p>
-              </div>
+              </button>
 
-              <div
-                onClick={() => update("workflow_mode", "preorder_calendar")}
-                className={`cursor-pointer rounded-xl border p-5 transition-all ${
-                  settings.workflow_mode === "preorder_calendar"
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={enabledOrderPaths.includes("preorder_calendar")}
+                onClick={() => toggleOrderPath("preorder_calendar")}
+                className={`cursor-pointer rounded-xl border p-5 text-left transition-all ${
+                  enabledOrderPaths.includes("preorder_calendar")
                     ? "border-[var(--storefront-accent)] bg-[var(--storefront-accent)]/5 ring-2 ring-[var(--storefront-accent)]/30"
                     : "border-[#DBD0C5]/60 bg-white/50 hover:border-[#8D624C] dark:border-white/10 dark:bg-stone-900/50"
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <h3 className="font-bold text-stone-900 dark:text-stone-100">
-                    2. Pre-Order & Kalender Tanggal (H-N)
+                    2. Pre-Order &amp; Pilih Tanggal (H-N)
                   </h3>
-                  {settings.workflow_mode === "preorder_calendar" && (
+                  {enabledOrderPaths.includes("preorder_calendar") && (
                     <Check className="h-4 w-4 text-[var(--storefront-accent)]" />
                   )}
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-stone-600 dark:text-stone-400">
-                  Sangat pas untuk Bakery, Florist, atau Catering. Pembeli wajib memilih tanggal pengiriman/pengambilan sesuai waktu persiapan (lead time) sebelum checkout.
+                  Cocok untuk Bakery, Florist, Hampers, atau Catering. Pembeli memilih tanggal pengiriman/pengambilan sesuai waktu persiapan sebelum menghubungi toko.
                 </p>
-              </div>
+              </button>
 
-              <div
-                onClick={() => update("workflow_mode", "cart_checkout")}
-                className={`cursor-pointer rounded-xl border p-5 transition-all ${
-                  settings.workflow_mode === "cart_checkout"
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={enabledOrderPaths.includes("cart_checkout")}
+                onClick={() => toggleOrderPath("cart_checkout")}
+                className={`cursor-pointer rounded-xl border p-5 text-left transition-all ${
+                  enabledOrderPaths.includes("cart_checkout")
                     ? "border-[var(--storefront-accent)] bg-[var(--storefront-accent)]/5 ring-2 ring-[var(--storefront-accent)]/30"
                     : "border-[#DBD0C5]/60 bg-white/50 hover:border-[#8D624C] dark:border-white/10 dark:bg-stone-900/50"
                 }`}
@@ -554,35 +576,68 @@ export default function AdminSettingsPage() {
                   <h3 className="font-bold text-stone-900 dark:text-stone-100">
                     3. Multi-Item Shopping Bag (Keranjang)
                   </h3>
-                  {settings.workflow_mode === "cart_checkout" && (
+                  {enabledOrderPaths.includes("cart_checkout") && (
                     <Check className="h-4 w-4 text-[var(--storefront-accent)]" />
                   )}
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-stone-600 dark:text-stone-400">
-                  Cocok untuk Fashion, Gadget, atau Retail. Pembeli dapat memasukkan banyak item sekaligus ke keranjang belanja lalu checkout total sekaligus.
+                  Cocok untuk toko multi-produk. Pembeli dapat mengumpulkan beberapa item dalam satu daftar sebelum meneruskannya ke WhatsApp.
                 </p>
-              </div>
+              </button>
 
-              <div
-                onClick={() => update("workflow_mode", "inquiry_only")}
-                className={`cursor-pointer rounded-xl border p-5 transition-all ${
-                  settings.workflow_mode === "inquiry_only"
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={enabledOrderPaths.includes("inquiry_only")}
+                onClick={() => toggleOrderPath("inquiry_only")}
+                className={`cursor-pointer rounded-xl border p-5 text-left transition-all ${
+                  enabledOrderPaths.includes("inquiry_only")
                     ? "border-[var(--storefront-accent)] bg-[var(--storefront-accent)]/5 ring-2 ring-[var(--storefront-accent)]/30"
                     : "border-[#DBD0C5]/60 bg-white/50 hover:border-[#8D624C] dark:border-white/10 dark:bg-stone-900/50"
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <h3 className="font-bold text-stone-900 dark:text-stone-100">
-                    4. Portfolio & Inquiry / Quotation
+                    4. Konsultasi &amp; Minta Penawaran (Custom)
                   </h3>
-                  {settings.workflow_mode === "inquiry_only" && (
+                  {enabledOrderPaths.includes("inquiry_only") && (
                     <Check className="h-4 w-4 text-[var(--storefront-accent)]" />
                   )}
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-stone-600 dark:text-stone-400">
-                  Cocok untuk Studio Desain, Karya Seni Kustom, atau Jasa. Tombol pemesanan berubah menjadi &quot;Konsultasi / Request Quote&quot; langsung ke WhatsApp.
+                  Cocok untuk pesanan custom, jasa, atau proyek khusus. Tombol mengarahkan pembeli untuk bertanya atau meminta penawaran via WhatsApp.
                 </p>
-              </div>
+              </button>
+            </div>
+
+            <div className="max-w-md space-y-2 pt-2 border-t border-[#DBD0C5]/60 dark:border-white/10">
+              <label
+                htmlFor="default-store-order-path"
+                className="block text-xs font-semibold uppercase tracking-wider text-[#8D624C] dark:text-[#D1A686]"
+              >
+                Default Alur Utama Toko
+              </label>
+              <select
+                id="default-store-order-path"
+                value={enabledOrderPaths.includes(settings.workflow_mode) ? settings.workflow_mode : enabledOrderPaths[0]}
+                onChange={(e) => update("workflow_mode", e.target.value as WorkflowMode)}
+                className="w-full rounded-lg border border-[#BFAE9F] bg-white/70 px-3 py-2.5 text-sm text-[#33262A] outline-none focus:border-[#4D3040] dark:border-white/20 dark:bg-stone-900 dark:text-white"
+              >
+                {enabledOrderPaths.map((path) => (
+                  <option key={path} value={path}>
+                    {path === "whatsapp_direct"
+                      ? "Tanya / pesan lewat WhatsApp"
+                      : path === "preorder_calendar"
+                        ? "Pilih tanggal / preorder"
+                        : path === "cart_checkout"
+                          ? "Gabungkan ke keranjang"
+                          : "Tanya atau minta penawaran"}
+                  </option>
+                ))}
+              </select>
+              <p className="text-xs text-[#806C71] dark:text-stone-400">
+                Produk yang belum memiliki pengaturan alur khusus akan otomatis mengikuti default toko ini.
+              </p>
             </div>
           </section>
         )}
@@ -1223,6 +1278,102 @@ export default function AdminSettingsPage() {
                   className="w-full border-b border-[#BFAE9F] bg-transparent py-2 text-sm text-[#33262A] outline-none focus:border-[#4D3040] dark:border-white/20 dark:text-white"
                 />
               </div>
+            </div>
+
+            {/* Optional External Audio */}
+            <div className="mt-8 rounded-xl border border-[#DBD0C5]/70 bg-white/40 p-5 space-y-4 dark:border-white/10 dark:bg-stone-900/40">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h3 className="font-serif text-lg font-medium text-[#4D3040] dark:text-white">
+                    Audio Latar Eksternal (Opsional)
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-[#67575B] dark:text-stone-300">
+                    Masukkan tautan langsung file audio HTTPS (misalnya `.mp3`, `.m4a`, atau `.ogg`) yang kamu host sendiri. Catalove tidak menyimpan, menyediakan, atau melisensikan musik. Audio tidak diputar otomatis dan hanya dimuat saat pengunjung menekan tombol Putar (host audio akan menerima permintaan jaringan dari browser pengunjung).
+                  </p>
+                </div>
+                {settings.external_audio?.url && (
+                  <button
+                    type="button"
+                    onClick={() => update("external_audio", null)}
+                    className="shrink-0 rounded-lg border border-rose-200 px-3 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-900/40 dark:text-rose-300"
+                  >
+                    Hapus Audio
+                  </button>
+                )}
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="external-audio-url"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#8D624C] dark:text-[#D1A686] mb-1"
+                  >
+                    URL File Audio HTTPS
+                  </label>
+                  <input
+                    id="external-audio-url"
+                    type="url"
+                    value={settings.external_audio?.url || ""}
+                    placeholder="https://cdn.tokomu.com/media/latar.mp3"
+                    onChange={(e) =>
+                      update("external_audio", {
+                        url: e.target.value,
+                        label: settings.external_audio?.label || "",
+                        rights_confirmed: Boolean(settings.external_audio?.rights_confirmed),
+                      })
+                    }
+                    className="w-full border-b border-[#BFAE9F] bg-transparent py-2 text-sm text-[#33262A] outline-none focus:border-[#4D3040] dark:border-white/20 dark:text-white"
+                  />
+                  {settings.external_audio?.url?.trim() &&
+                    !safeExternalAudioUrl(settings.external_audio.url) && (
+                      <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+                        Gunakan URL file audio HTTPS langsung (.mp3, .m4a, .ogg, .wav). Link YouTube/Spotify/embed atau IP lokal ditolak.
+                      </p>
+                    )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="external-audio-label"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#8D624C] dark:text-[#D1A686] mb-1"
+                  >
+                    Label Singkat (Opsional)
+                  </label>
+                  <input
+                    id="external-audio-label"
+                    type="text"
+                    maxLength={60}
+                    value={settings.external_audio?.label || ""}
+                    placeholder="Contoh: Musik Latar Toko"
+                    onChange={(e) =>
+                      update("external_audio", {
+                        url: settings.external_audio?.url || "",
+                        label: e.target.value,
+                        rights_confirmed: Boolean(settings.external_audio?.rights_confirmed),
+                      })
+                    }
+                    className="w-full border-b border-[#BFAE9F] bg-transparent py-2 text-sm text-[#33262A] outline-none focus:border-[#4D3040] dark:border-white/20 dark:text-white"
+                  />
+                </div>
+              </div>
+
+              <label className="flex items-start gap-2.5 cursor-pointer text-xs text-[#4D3040] dark:text-stone-200">
+                <input
+                  type="checkbox"
+                  checked={Boolean(settings.external_audio?.rights_confirmed)}
+                  onChange={(e) =>
+                    update("external_audio", {
+                      url: settings.external_audio?.url || "",
+                      label: settings.external_audio?.label || "",
+                      rights_confirmed: e.target.checked,
+                    })
+                  }
+                  className="mt-0.5 h-4 w-4 rounded border-stone-300 text-[var(--storefront-accent)]"
+                />
+                <span>
+                  Saya memastikan memiliki izin/lisensi yang sah untuk memutar file audio eksternal ini di katalog saya.
+                </span>
+              </label>
             </div>
           </section>
         )}

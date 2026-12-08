@@ -4,6 +4,7 @@ import {
   flushBusinessSettings,
   fetchBusinessSettings,
   readBusinessSettings,
+  retryBusinessSettingsSync,
   saveBusinessSettings,
 } from "../src/lib/business-settings";
 import { INITIAL_SETTINGS } from "../src/lib/data/seed-catalog";
@@ -151,7 +152,39 @@ async function main() {
   assert.equal(JSON.parse(isolationWrites[0].body).hero_title, "Tenant A");
   assert.equal(JSON.parse(isolationWrites[1].body).hero_title, "Tenant B");
 
+  // Retry after failed settings sync preserves local edits and recovers when network succeeds.
+  location.pathname = "/";
+  const emittedEvents: string[] = [];
+  browserGlobals.window.dispatchEvent = (event: Event) => {
+    emittedEvents.push(event.type);
+    return true;
+  };
+  let shouldFailSync = true;
+  browserGlobals.fetch = async () => {
+    if (shouldFailSync) {
+      return { ok: false, json: async () => ({ error: "server offline" }) };
+    }
+    return { ok: true, json: async () => ({ success: true }) };
+  };
+  saveBusinessSettings({ ...INITIAL_SETTINGS, hero_title: "Draft Gagal Sync" });
+  await flushBusinessSettings();
+  assert.ok(emittedEvents.includes("catalove-settings-sync-saving"), "saving state event is emitted");
+  assert.ok(emittedEvents.includes("catalove-settings-sync-error"), "failed sync emits sync error event");
+  assert.equal(readBusinessSettings().hero_title, "Draft Gagal Sync", "failed sync retains local draft");
+
+  const failedRetry = await retryBusinessSettingsSync();
+  assert.equal(failedRetry, false, "retry returns false when server still fails");
+  assert.equal(readBusinessSettings().hero_title, "Draft Gagal Sync", "second failure keeps draft intact");
+
+  shouldFailSync = false;
+  const succeededRetry = await retryBusinessSettingsSync();
+  assert.equal(succeededRetry, true, "retry returns true once server sync succeeds");
+  assert.ok(emittedEvents.includes("catalove-settings-sync-ok"), "successful retry emits sync ok event");
+
   console.log("✅ All business settings sync tests passed!");
 }
 
-void main();
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

@@ -8,11 +8,127 @@ export function normalizeCanvasSections(
   fallback: readonly CanvasSectionId[],
   hidden: readonly CanvasSectionId[] = []
 ): CanvasSectionId[] {
+  return recoverCanvasSectionOrder(order, validIds, fallback, hidden).sections;
+}
+
+export interface CanvasSectionRecoveryResult {
+  sections: CanvasSectionId[];
+  recovered: boolean;
+  droppedIds: string[];
+}
+
+export function recoverCanvasSectionOrder(
+  order: readonly CanvasSectionId[] | undefined,
+  validIds: ReadonlySet<CanvasSectionId>,
+  fallback: readonly CanvasSectionId[],
+  hidden: readonly CanvasSectionId[] = []
+): CanvasSectionRecoveryResult {
   const hiddenIds = new Set(hidden);
-  const normalized = [...new Set(order || [])].filter(
-    (id) => validIds.has(id) && !hiddenIds.has(id)
-  );
-  return normalized.length > 0 ? normalized : [...fallback];
+  const seen = new Set<CanvasSectionId>();
+  const validUnique: CanvasSectionId[] = [];
+  const droppedIds: string[] = [];
+
+  for (const rawId of order || []) {
+    if (!validIds.has(rawId) || seen.has(rawId)) {
+      droppedIds.push(String(rawId));
+      continue;
+    }
+    seen.add(rawId);
+    if (!hiddenIds.has(rawId)) {
+      validUnique.push(rawId);
+    }
+  }
+
+  if (validUnique.length > 0) {
+    return {
+      sections: validUnique,
+      recovered: droppedIds.length > 0,
+      droppedIds,
+    };
+  }
+
+  return {
+    sections: [...fallback],
+    recovered: Array.isArray(order),
+    droppedIds,
+  };
+}
+
+export function reorderCanvasSection(
+  order: readonly CanvasSectionId[],
+  fromId: CanvasSectionId,
+  toId: CanvasSectionId
+): CanvasSectionId[] {
+  const fromIdx = order.indexOf(fromId);
+  const toIdx = order.indexOf(toId);
+  if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return [...order];
+  const next = [...order];
+  const [moved] = next.splice(fromIdx, 1);
+  next.splice(toIdx, 0, moved);
+  return next;
+}
+
+export function getAvailableCanvasSections<T extends { id: CanvasSectionId }>(
+  order: readonly CanvasSectionId[],
+  allowedSections: readonly T[]
+): T[] {
+  const active = new Set(order);
+  return allowedSections.filter((section) => !active.has(section.id));
+}
+
+export interface CanvasHistoryState<T> {
+  past: T[];
+  present: T;
+  future: T[];
+}
+
+const MAX_CANVAS_HISTORY = 30;
+
+export function createCanvasHistory<T>(initial: T): CanvasHistoryState<T> {
+  return {
+    past: [],
+    present: initial,
+    future: [],
+  };
+}
+
+export function pushCanvasHistory<T>(
+  state: CanvasHistoryState<T>,
+  nextPresent: T
+): CanvasHistoryState<T> {
+  if (JSON.stringify(state.present) === JSON.stringify(nextPresent)) {
+    return state;
+  }
+  const past = [...state.past, state.present].slice(-MAX_CANVAS_HISTORY);
+  return {
+    past,
+    present: nextPresent,
+    future: [],
+  };
+}
+
+export function undoCanvasHistory<T>(
+  state: CanvasHistoryState<T>
+): CanvasHistoryState<T> {
+  if (state.past.length === 0) return state;
+  const previous = state.past[state.past.length - 1];
+  return {
+    past: state.past.slice(0, -1),
+    present: previous,
+    future: [state.present, ...state.future].slice(0, MAX_CANVAS_HISTORY),
+  };
+}
+
+export function redoCanvasHistory<T>(
+  state: CanvasHistoryState<T>
+): CanvasHistoryState<T> {
+  if (state.future.length === 0) return state;
+  const [next, ...rest] = state.future;
+  return {
+    past: [...state.past, state.present].slice(-MAX_CANVAS_HISTORY),
+    present: next,
+    future: rest,
+  };
 }
 
 export function addCanvasSection(
@@ -112,4 +228,24 @@ export function publishCanvasSectionOrder(
     ),
     hidden_sections: [],
   };
+}
+
+export function hasUnpublishedCanvasOrder(
+  theme: Pick<ThemeConfig, "canvas_draft_order" | "section_order" | "hidden_sections">,
+  validIds: ReadonlySet<CanvasSectionId>,
+  fallback: readonly CanvasSectionId[]
+): boolean {
+  const published = normalizeCanvasSections(
+    theme.section_order,
+    validIds,
+    fallback,
+    theme.hidden_sections
+  );
+  const draft = normalizeCanvasSections(
+    theme.canvas_draft_order,
+    validIds,
+    fallback,
+    theme.hidden_sections
+  );
+  return published.length !== draft.length || published.some((id, index) => id !== draft[index]);
 }

@@ -45,13 +45,18 @@ import type {
   SectionToneOption,
 } from "@/types/catalove";
 import { DEFAULT_THEME_CONFIG } from "@/lib/data/universal-presets";
-import { readBusinessSettings, saveBusinessSettings } from "@/lib/business-settings";
+import {
+  readBusinessSettings,
+  retryBusinessSettingsSync,
+  saveBusinessSettings,
+} from "@/lib/business-settings";
 import { cakeService } from "@/lib/services/cake-service";
 import { useBusinessSettings } from "@/hooks/useBusinessSettings";
 import { useStorefrontEditorAccess } from "@/hooks/useStorefrontEditorAccess";
 import {
-  normalizeCanvasSections,
+  hasUnpublishedCanvasOrder,
   publishCanvasSectionOrder,
+  recoverCanvasSectionOrder,
 } from "@/lib/canvas-sections";
 import { getAllowedStorefrontSections, getStorefrontSectionOrder } from "@/lib/storefront-sections";
 
@@ -168,8 +173,23 @@ export default function HomePage() {
   const canEditStorefront = useStorefrontEditorAccess();
   const [isQuizOpen, setIsQuizOpen] = useState(false);
   const [isCanvasMode, setIsCanvasMode] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
+
+  useEffect(() => {
+    const onSaving = () => setSyncStatus("saving");
+    const onOk = () => setSyncStatus("saved");
+    const onError = () => setSyncStatus("error");
+    window.addEventListener("catalove-settings-sync-saving", onSaving);
+    window.addEventListener("catalove-settings-sync-ok", onOk);
+    window.addEventListener("catalove-settings-sync-error", onError);
+    return () => {
+      window.removeEventListener("catalove-settings-sync-saving", onSaving);
+      window.removeEventListener("catalove-settings-sync-ok", onOk);
+      window.removeEventListener("catalove-settings-sync-error", onError);
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -262,33 +282,40 @@ export default function HomePage() {
   );
 
   // Beranda uses full showcase order; Mode Kanvas starts clean from Hero only (canvas_draft_order)
+  const hasUnpublishedSections = useMemo(() => {
+    const allowedSections = getAllowedStorefrontSections(pathname, ALL_CANVAS_SECTIONS);
+    return hasUnpublishedCanvasOrder(
+      activeTheme,
+      new Set(allowedSections.map((section) => section.id)),
+      DEFAULT_CANVAS_ORDER
+    );
+  }, [pathname, activeTheme]);
+
+  const canvasDraftRecovery = useMemo(() => {
+    const allowedSections = getAllowedStorefrontSections(pathname, ALL_CANVAS_SECTIONS);
+    return recoverCanvasSectionOrder(
+      activeTheme.canvas_draft_order,
+      new Set(allowedSections.map((section) => section.id)),
+      DEFAULT_CANVAS_ORDER,
+      activeTheme.hidden_sections
+    );
+  }, [pathname, activeTheme.canvas_draft_order, activeTheme.hidden_sections]);
+
   const activeSections: CanvasSectionId[] = useMemo(() => {
-    const saved = isCanvasMode
-      ? activeTheme.canvas_draft_order
-      : activeTheme.section_order;
-    const fallback = isCanvasMode
-      ? DEFAULT_CANVAS_ORDER
-      : DEFAULT_SHOWCASE_ORDER;
     if (isCanvasMode) {
-      const allowedSections = getAllowedStorefrontSections(pathname, ALL_CANVAS_SECTIONS);
-      return normalizeCanvasSections(
-        saved,
-        new Set(allowedSections.map((section) => section.id)),
-        fallback,
-        activeTheme.hidden_sections
-      );
+      return canvasDraftRecovery.sections;
     }
     return getStorefrontSectionOrder(
       pathname,
-      saved,
+      activeTheme.section_order,
       VALID_SECTION_IDS,
-      fallback,
+      DEFAULT_SHOWCASE_ORDER,
       activeTheme.hidden_sections
     );
   }, [
     isCanvasMode,
     pathname,
-    activeTheme.canvas_draft_order,
+    canvasDraftRecovery.sections,
     activeTheme.section_order,
     activeTheme.hidden_sections,
   ]);
@@ -450,7 +477,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen overflow-x-hidden">
       <Skiper8 products={products} />
 
       <Navbar onOpenQuiz={() => setIsQuizOpen(true)} />
@@ -463,15 +490,35 @@ export default function HomePage() {
               <span className="inline-block h-2 w-2 rounded-full bg-[var(--storefront-accent)] animate-pulse" />
               <span>
                 <strong>Mode Kanvas</strong> ({activeSections.length} section aktif) — Edit isi di preview; atur section di Canvas Studio.
+                <span className={`block font-semibold ${hasUnpublishedSections ? "text-amber-700 dark:text-amber-300" : "opacity-70"}`} role="status">
+                  {hasUnpublishedSections
+                    ? "Draft susunan belum tampil di katalog publik. Terapkan dulu agar perubahan terlihat pengunjung."
+                    : "Susunan section sama dengan katalog publik."}
+                  {syncStatus === "saving" ? " · Menyimpan..." : syncStatus === "error" ? " · Gagal sinkron ke server" : syncStatus === "saved" ? " · Tersimpan" : ""}
+                </span>
+                {canvasDraftRecovery.recovered && (
+                  <span className="block text-[11px] opacity-80">
+                    Susunan lama yang tidak valid dipulihkan otomatis agar tampilan tetap aman.
+                  </span>
+                )}
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              {syncStatus === "error" && (
+                <button
+                  type="button"
+                  onClick={() => void retryBusinessSettingsSync()}
+                  className="rounded-full border border-rose-500/40 bg-rose-50 dark:bg-rose-950/40 px-3 py-1 text-[11px] font-bold text-rose-700 dark:text-rose-200 hover:opacity-90"
+                >
+                  Coba simpan lagi
+                </button>
+              )}
               <button
                 type="button"
                 onClick={applyCanvasToStorefront}
                 className="rounded-full border border-[var(--storefront-accent)] bg-[var(--color-surface-tint)] px-3 py-1 text-[11px] font-bold text-[var(--storefront-accent)] hover:opacity-90"
               >
-                Terapkan ke Beranda
+                {hasUnpublishedSections ? "Terapkan draft ke katalog" : "Terapkan ke Beranda"}
               </button>
               <button
                 type="button"
@@ -485,7 +532,7 @@ export default function HomePage() {
                 onClick={() => setIsCanvasMode(false)}
                 className="rounded-full bg-stone-900 dark:bg-white px-3.5 py-1 text-[11px] font-bold text-white dark:text-stone-950"
               >
-                Selesai Edit
+                Lihat katalog publik
               </button>
             </div>
           </div>

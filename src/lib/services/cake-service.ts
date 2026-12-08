@@ -126,12 +126,8 @@ export class CakeService {
     try {
       const initialized = window.localStorage.getItem(catalogStorageKey(STORAGE_KEYS.DEMO_INITIALIZED));
       const state = readBrowserStorage();
-      const hasExplicitLocalOverride =
-        window.localStorage.getItem(catalogStorageKey(STORAGE_KEYS.LOCAL_MODE)) === "1";
-      if (
-        shouldInitializeDemoCatalog(initialized, state.products.length) ||
-        (state.products.length === 0 && !hasExplicitLocalOverride)
-      ) {
+      const activeProductCount = state.products.filter((p) => p.is_active).length;
+      if (shouldInitializeDemoCatalog(activeProductCount)) {
         const catalog = await this.applyIndustryPresetCatalog("general");
         window.localStorage.setItem(catalogStorageKey(STORAGE_KEYS.DEMO_INITIALIZED), "1");
         return catalog;

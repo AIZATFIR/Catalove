@@ -1,8 +1,11 @@
 # Catalove Catalog Creator — MVP Roadmap
 
-**Status:** Draft for review  
+Product goal and owner intent: [Product Vision](PRODUCT_VISION.md).
+
+**Status:** Approved direction; implementation in progress
 **Companion PRD:** [Catalog Creator PRD](../superpowers/specs/2026-12-08-catalove-catalog-creator-prd.md)  
 **Requirement IDs:** [Structured requirements](catalog-creator-requirements.json)
+**Project guide:** [Catalove Project Guide](../../PROJECT_GUIDE.md)
 
 This roadmap orders work so the editor becomes dependable before it gains more controls. It is intentionally staged: a polished editor that loses changes is not useful, and a beautiful storefront that sends an incomplete WhatsApp message does not solve the seller's job.
 
@@ -31,6 +34,21 @@ This roadmap orders work so the editor becomes dependable before it gains more c
 - Current supported sections and product fields are enumerated.
 - No unsupported assumption about remote DB state is used.
 - Existing sample storefront remains renderable from current data.
+
+### Current evidence (2026-12-08)
+
+- The canvas toggle handler already respects an explicit `open: true/false` request. That was a disproven root-cause hypothesis; do not add another toggle resolver without a reproduction.
+- The preview tab had a stale Next.js `ChunkLoadError` for `app/layout.js`. Moving the generated `.next` cache aside and restarting `next dev` restored the page.
+- Empty homepage demo was traced both to an empty local override AND to `ensureMarketingDemoCatalog()` only checking total product count rather than active product count (`is_active: true`). Fixed so inactive stale entries reseed active demo products while tenant storefronts stay empty (`tests/catalog-mode.test.ts`).
+- Canvas section recovery (`recoverCanvasSectionOrder`), stable-ID reordering (`reorderCanvasSection`), registry-derived available sections (`getAvailableCanvasSections`), session Undo/Redo (`CanvasHistoryState`), observable sync states (`catalove-settings-sync-saving` / `-ok` / `-error`), explicit retry (`retryBusinessSettingsSync`), and `beforeunload` unsaved warning are implemented and verified by unit tests (`tests/canvas-sections.test.ts`, `tests/business-settings-sync.test.ts`).
+- Product create (`/admin/products/new`) and edit (`/admin/products/[id]`) now share `PRODUCT_ORDER_PATH_OPTIONS`, `validateProductFormInput`, and `buildProductEditPayload` (`src/lib/admin/product-edit.ts`), persist per-product `orderPath` via `assignProductOrderPath`, and mark store-disabled options cleanly. Store settings tab `workflow` uses accessible `<button role="checkbox">` toggles and lets sellers set a store default.
+- Buyer handoffs (`buildProductInquiryWhatsAppUrl` in `src/lib/utils/store-whatsapp.ts`) assemble product/variant/quantity/requested date/fulfillment/custom answers without claiming confirmed/booked/paid status; `OrderForm.tsx`, `DiscoveryFeed.tsx`, and `catalog/page.tsx` keep showcase owner phone numbers isolated from product links.
+- Bundled copyrighted music (`public/audio/`, `playlist-data.ts`, `skiper25.tsx`, `BakeryMusicPlayer.tsx`) has been removed and replaced with an opt-in HTTPS external audio URL setting (`safeExternalAudioUrl`, `sanitizeExternalAudioConfig`, `ExternalAudioPlayer.tsx`) with explicit user Play tap and required seller rights attestation (`tests/external-audio.test.ts`).
+- Full `npm test` (41 test scripts), `npx tsc --noEmit`, `npm run lint` (0 errors), `npm run build` (29/29 static pages), `git diff --check`, JSON parse, and standalone SSR HTTP `200` checks (`/`, `/catalog`, `/admin/login`, `/api/settings`) all passed locally. Interactive Chrome DevTools verification could not connect (`DevToolsActivePort ENOENT`) and remains open alongside all live Supabase/deployment/security-hardening gates.
+
+### Current status
+
+**Preview build locally verified (uncommitted worktree); interactive browser & live production gates open.** Core catalog creator, product path parity, WhatsApp buyer handoff, and audio-removal changes pass all automated local checks and build cleanly. Interactive Chrome desktop/360px walkthrough, live Supabase migrations/RLS verification, tenant DB checks, security hardening pass, and deployment remain intentionally out of scope until authorized.
 
 ## Milestone 1 — Catalog document and section registry
 

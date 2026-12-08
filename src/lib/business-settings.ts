@@ -138,6 +138,7 @@ export function saveBusinessSettings(settings: BusinessSettings) {
     state.memoryOnlySettings = true;
   }
   window.dispatchEvent(new Event("catalove-settings-change"));
+  window.dispatchEvent(new Event("catalove-settings-sync-saving"));
 
   // Each tenant gets its own serialized writer and captures its store slug.
   getSettingsWriter(storeSlug, state).schedule(settings);
@@ -146,6 +147,20 @@ export function saveBusinessSettings(settings: BusinessSettings) {
 export async function flushBusinessSettings(): Promise<void> {
   if (typeof window === "undefined") return;
   await getStoreState(getCurrentStoreSlug()).writer?.flush();
+}
+
+export async function retryBusinessSettingsSync(): Promise<boolean> {
+  if (typeof window === "undefined") return false;
+  const storeSlug = getCurrentStoreSlug();
+  const state = getStoreState(storeSlug);
+  const latest = state.inMemorySettings || readBusinessSettingsFor(storeSlug);
+  state.inMemorySettings = latest;
+  state.hasUnsyncedLocalSettings = true;
+  window.dispatchEvent(new Event("catalove-settings-sync-saving"));
+  const writer = getSettingsWriter(storeSlug, state);
+  writer.schedule(latest);
+  await writer.flush();
+  return !state.hasUnsyncedLocalSettings;
 }
 
 async function fetchBusinessSettingsFor(storeSlug: string): Promise<BusinessSettings> {

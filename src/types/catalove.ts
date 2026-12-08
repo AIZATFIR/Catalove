@@ -1,3 +1,5 @@
+import type { ExternalAudioConfig } from "@/lib/utils/external-audio";
+
 export type IndustryPreset =
   | "general"
   | "fashion"
@@ -242,11 +244,16 @@ export interface BusinessSettings {
 
   industry_preset: IndustryPreset;
   workflow_mode: WorkflowMode;
+  /** Enabled purchase processes; absent on legacy stores until they choose multiple. */
+  enabled_order_paths?: WorkflowMode[];
+  /** Per-product process overrides, stored in this tenant's business settings JSON. */
+  product_order_paths?: Record<string, WorkflowMode>;
   catalog_layout?: CatalogLayoutOption;
   enable_preloader?: boolean;
   story_image_url?: string;
   theme_config: ThemeConfig;
   marquee_announcement: MarqueeAnnouncement;
+  external_audio?: ExternalAudioConfig | null;
 
   // Navigation & Header
   nav_brand_title?: string;

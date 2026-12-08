@@ -5,9 +5,8 @@ export function shouldUseLocalCatalogOverride(
   return !supabaseConfigured || localMode === "1";
 }
 
-export function shouldInitializeDemoCatalog(
-  initialized: string | null,
-  savedProductCount: number
-): boolean {
-  return initialized !== "1" && savedProductCount === 0;
+export function shouldInitializeDemoCatalog(savedProductCount: number): boolean {
+  // The marketing homepage always needs sample content. This helper is not used
+  // by tenant storefronts, where a deliberately empty catalog must stay empty.
+  return savedProductCount === 0;
 }
