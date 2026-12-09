@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 900" fill="none">
+  <rect width="720" height="900" fill="#F3F4F2"/>
+  <rect x="64" y="64" width="592" height="772" rx="18" fill="#FAFBF9" stroke="#DCE1DE" stroke-width="2"/>
+  <path d="M294 276v-44c0-36 30-62 66-62s66 26 66 62v44" stroke="#8C9991" stroke-width="8" stroke-linecap="round"/>
+  <rect x="218" y="276" width="284" height="304" rx="10" fill="#E6EAE7" stroke="#8C9991" stroke-width="4"/>
+  <line x1="250" y1="330" x2="470" y2="330" stroke="#AEB9B3" stroke-width="2"/>
+  <text x="104" y="128" fill="#7D8781" font-family="Arial,sans-serif" font-size="13" letter-spacing="3">CATALOG SAMPLE</text>
+  <text x="360" y="660" fill="#26342D" font-family="Georgia,serif" font-size="22" letter-spacing="1.5" text-anchor="middle">SAMPLE 04</text>
+  <text x="360" y="704" fill="#6F7D75" font-family="Arial,sans-serif" font-size="12" letter-spacing="2.5" text-anchor="middle">EVERYDAY CARRY</text>
+</svg>
+

@@ -33,7 +33,7 @@ export function BrandStory({ isCanvasMode = false }: BrandStoryProps) {
   const imageUrl =
     ctaConfig?.image_url ||
     settings.story_image_url ||
-    "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1400&q=85";
+    "/demo-assets/studio-preview.svg";
 
   const updateCtaField = (
     field: "title" | "subtitle" | "cta_text" | "image_url",

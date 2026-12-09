@@ -231,8 +231,10 @@ export function LiveCustomizerDock() {
     };
   }, []);
 
+  const isTenantStorefront = isTenantStorefrontPath(pathname || "/");
+
   useEffect(() => {
-    if (syncStatus !== "saving" && syncStatus !== "error") return;
+    if (!isTenantStorefront || (syncStatus !== "saving" && syncStatus !== "error")) return;
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       e.preventDefault();
       e.returnValue = "";
@@ -241,7 +243,7 @@ export function LiveCustomizerDock() {
     return () => {
       window.removeEventListener("beforeunload", handleBeforeUnload);
     };
-  }, [syncStatus]);
+  }, [isTenantStorefront, syncStatus]);
 
   const activeTheme = useMemo(
     () => ({
@@ -300,7 +302,6 @@ export function LiveCustomizerDock() {
     ink: activeTheme.custom_colors?.ink || presetBasePalette.ink,
   };
 
-  const isTenantStorefront = isTenantStorefrontPath(pathname || "/");
   if (pathname !== "/" && !isTenantStorefront) return null;
   if (!canEditStorefront) return null;
 
@@ -599,20 +600,24 @@ export function LiveCustomizerDock() {
             <span
               role="status"
               className={`font-semibold ${
-                syncStatus === "error"
-                  ? "text-rose-600 dark:text-rose-400"
-                  : syncStatus === "saving"
-                  ? "text-amber-700 dark:text-amber-300"
-                  : "text-stone-500 dark:text-stone-400"
+                !isTenantStorefront
+                  ? "text-stone-500 dark:text-stone-400"
+                  : syncStatus === "error"
+                    ? "text-rose-600 dark:text-rose-400"
+                    : syncStatus === "saving"
+                      ? "text-amber-700 dark:text-amber-300"
+                      : "text-stone-500 dark:text-stone-400"
               }`}
             >
-              {syncStatus === "saving"
-                ? "Menyimpan..."
-                : syncStatus === "saved"
-                ? "Tersimpan"
-                : syncStatus === "error"
-                ? "Gagal menyimpan ke server"
-                : "Draft tersimpan di perangkat"}
+              {!isTenantStorefront
+                ? "Mode Demo · tersimpan di browser"
+                : syncStatus === "saving"
+                  ? "Menyimpan..."
+                  : syncStatus === "saved"
+                    ? "Tersimpan"
+                    : syncStatus === "error"
+                      ? "Gagal menyimpan ke server"
+                      : "Draft tersimpan di perangkat"}
             </span>
             {hasUnpublishedSections && (
               <button
@@ -625,7 +630,7 @@ export function LiveCustomizerDock() {
             )}
           </div>
 
-          {syncStatus === "error" && (
+          {isTenantStorefront && syncStatus === "error" && (
             <div role="alert" className="rounded-xl bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-amber-800 dark:text-amber-200 space-y-2">
               <p>
                 Perubahan tetap tersimpan di perangkat ini, tetapi belum tersinkron ke server. Periksa koneksi atau sesi admin.

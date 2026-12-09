@@ -49,9 +49,9 @@ export function Hero({
   const { addItem } = useCart();
   const [showcaseIndex, setShowcaseIndex] = useState(0);
 
-  const heroStyle = isCataloveLandingPage
-    ? "bento_grid"
-    : settings.theme_config?.hero_style || "split_dynamic";
+  const heroStyle =
+    settings.theme_config?.hero_style ||
+    (isCataloveLandingPage ? "bento_grid" : "split_dynamic");
   const isSplitReverse = heroStyle === "split_reverse";
   const headingScale: HeadingScaleOption =
     settings.theme_config?.heading_scale || "lg";
@@ -178,7 +178,7 @@ export function Hero({
           }`}
         >
           <Sliders aria-hidden="true" className="h-4 w-4" />
-          <span>Mode Kanvas</span>
+          <span>{isCataloveLandingPage && !isCanvasMode ? "Coba Mode Kanvas" : "Mode Kanvas"}</span>
         </button>
       )}
 
@@ -209,12 +209,12 @@ export function Hero({
     </div>
   );
 
-  if (isCataloveLandingPage) {
+  if (isCataloveLandingPage && heroStyle === "bento_grid") {
     return (
       <section className="relative isolate overflow-hidden border-b border-[var(--storefront-line)] bg-[var(--storefront-background)] py-12 sm:py-20">
         <div className="pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full bg-[var(--color-surface-tint)] blur-3xl" />
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-[1fr_0.9fr] lg:gap-16 lg:px-12">
-          <div className="relative z-10 order-1 flex flex-col items-start gap-6">
+          <div className={`relative z-10 order-1 flex flex-col gap-6 ${isCentered ? "items-center text-center" : "items-start text-left"}`}>
             <div className="space-y-4">
               {isCanvasMode ? (
                 <textarea rows={2} value={title} onChange={(e) => updateHeroField("hero_title", e.target.value)} aria-label="Edit judul utama Hero" className={`w-full max-w-2xl resize-none rounded-xl border border-dashed border-[var(--storefront-accent)] bg-white/70 px-3 py-2 font-serif font-medium tracking-tight text-[var(--storefront-ink)] focus:outline-none ${headingSizeClass}`} />
@@ -223,7 +223,7 @@ export function Hero({
                 <input value={subtitle} onChange={(e) => updateHeroField("hero_subtitle", e.target.value)} aria-label="Edit subjudul Hero" className={`w-full max-w-xl rounded-xl border border-dashed border-[var(--storefront-accent)] bg-white/70 px-3 py-2 text-[var(--storefront-ink)] focus:outline-none ${bodySizeClass}`} />
               ) : <p className={`max-w-xl text-[var(--storefront-ink)] opacity-75 ${bodySizeClass}`}>{subtitle}</p>}
             </div>
-            {renderActionButtons(false)}
+            {renderActionButtons(isCentered)}
             <p className="text-xs text-[var(--storefront-ink)] opacity-55">{PUBLIC_SIGNUP_ENABLED ? "Mulai gratis · batas jelas · tanpa tagihan otomatis" : "Jelajahi demo · pendaftaran menyusul · biaya tertulis sebelum mulai"}</p>
           </div>
 

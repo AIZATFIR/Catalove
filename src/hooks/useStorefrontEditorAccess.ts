@@ -11,7 +11,7 @@ export function useStorefrontEditorAccess() {
 
   useEffect(() => {
     if (!isTenantStorefrontPath(pathname)) {
-      setCanEdit(false);
+      setCanEdit(pathname === "/");
       return;
     }
 

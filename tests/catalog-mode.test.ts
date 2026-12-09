@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import { shouldInitializeDemoCatalog, shouldUseLocalCatalogOverride } from "../src/lib/services/catalog-mode";
+import { INDUSTRY_PRESETS } from "../src/lib/data/universal-presets";
 
 assert.equal(
   shouldUseLocalCatalogOverride(true, null),
@@ -88,6 +91,75 @@ async function verifyMarketingSeedAndEmptyTenant() {
     assert.ok(
       restoredFromInactive.products.some((p) => p.is_active),
       "marketing homepage restores active sample products when only inactive items exist locally"
+    );
+
+    // Every default marketing sample image exists locally under /demo-assets/
+    for (const sample of INDUSTRY_PRESETS.general.products) {
+      for (const img of sample.images) {
+        assert.ok(
+          img.storage_path.startsWith("/demo-assets/"),
+          `Default sample ${sample.slug} image must use calm local /demo-assets path`
+        );
+        const diskPath = path.join(process.cwd(), "public", img.storage_path.slice(1));
+        assert.equal(fs.existsSync(diskPath), true, `Missing demo asset on disk: ${diskPath}`);
+      }
+    }
+
+    // Legacy Unsplash prod-gen-1 in localStorage migrates cleanly to calm SVG without wiping custom items
+    memory.set(
+      productsKey,
+      JSON.stringify([
+        {
+          id: "prod-gen-1",
+          name: "Kemeja Linen",
+          slug: "sample-01-apparel",
+          description: "Contoh",
+          base_price: 249000,
+          minimum_lead_time_days: 0,
+          flavor_notes: [],
+          is_active: true,
+          is_featured: true,
+          display_order: 1,
+          variants: [],
+          images: [
+            {
+              id: "old",
+              product_id: "prod-gen-1",
+              storage_path: "https://images.unsplash.com/photo-1523381210434-271e8be1f52b",
+              alt_text: "old",
+              display_order: 1,
+              is_primary: true,
+            },
+          ],
+          created_at: new Date().toISOString(),
+        },
+        {
+          id: "custom-sandbox-item",
+          name: "Produk Demo Sandbox",
+          slug: "custom-sandbox",
+          description: "Buatan pengunjung",
+          base_price: 100000,
+          minimum_lead_time_days: 0,
+          flavor_notes: [],
+          is_active: true,
+          is_featured: false,
+          display_order: 2,
+          variants: [],
+          images: [],
+          created_at: new Date().toISOString(),
+        },
+      ])
+    );
+    const migratedCatalog = await service.ensureMarketingDemoCatalog();
+    const migratedSample = migratedCatalog.products.find((p) => p.id === "prod-gen-1");
+    assert.equal(
+      migratedSample?.images[0]?.storage_path,
+      "/demo-assets/apparel-sample.svg",
+      "legacy Unsplash default sample images upgrade to calm /demo-assets SVG"
+    );
+    assert.ok(
+      migratedCatalog.products.some((p) => p.id === "custom-sandbox-item"),
+      "user-added sandbox items are preserved during default image migration"
     );
 
     fakeWindow.location.pathname = "/s/merchant";

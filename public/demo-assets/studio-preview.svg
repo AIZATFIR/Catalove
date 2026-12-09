@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" fill="none">
+  <rect width="960" height="720" fill="#F2F4F2"/>
+  <rect x="72" y="72" width="816" height="576" rx="24" fill="#FAFBF9" stroke="#D9DFDC" stroke-width="2"/>
+  <rect x="116" y="116" width="728" height="54" rx="12" fill="#EEF1EE"/>
+  <circle cx="152" cy="143" r="8" fill="#71877A"/>
+  <rect x="176" y="137" width="120" height="12" rx="6" fill="#26342D" fill-opacity=".2"/>
+  <rect x="116" y="202" width="320" height="396" rx="16" fill="#EAECE9"/>
+  <text x="150" y="264" fill="#71877A" font-family="Arial,sans-serif" font-size="12" letter-spacing="2.5">MODE KANVAS</text>
+  <text x="150" y="314" fill="#26342D" font-family="Georgia,serif" font-size="30">Susun Section</text>
+  <text x="150" y="354" fill="#26342D" font-family="Georgia,serif" font-size="30">Sesuai Brandmu</text>
+  <rect x="150" y="396" width="180" height="38" rx="19" fill="#71877A"/>
+  <rect x="464" y="202" width="176" height="186" rx="14" fill="#F4F5F3" stroke="#DCE1DE" stroke-width="2"/>
+  <rect x="668" y="202" width="176" height="186" rx="14" fill="#F4F5F3" stroke="#DCE1DE" stroke-width="2"/>
+  <rect x="464" y="412" width="176" height="186" rx="14" fill="#F4F5F3" stroke="#DCE1DE" stroke-width="2"/>
+  <rect x="668" y="412" width="176" height="186" rx="14" fill="#EDF3EF" stroke="#B7C8BE" stroke-width="2"/>
+</svg>
+

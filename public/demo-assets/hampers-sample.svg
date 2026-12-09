@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 900" fill="none">
+  <rect width="720" height="900" fill="#F2F3F1"/>
+  <rect x="64" y="64" width="592" height="772" rx="18" fill="#FAFBF9" stroke="#DCE1DE" stroke-width="2"/>
+  <rect x="200" y="290" width="320" height="250" rx="10" fill="#E6EAE7" stroke="#8C9991" stroke-width="4"/>
+  <rect x="184" y="256" width="352" height="48" rx="8" fill="#DCE2DE" stroke="#8C9991" stroke-width="3"/>
+  <line x1="360" y1="256" x2="360" y2="540" stroke="#71877A" stroke-width="6"/>
+  <line x1="200" y1="400" x2="520" y2="400" stroke="#71877A" stroke-width="6"/>
+  <text x="104" y="128" fill="#7D8781" font-family="Arial,sans-serif" font-size="13" letter-spacing="3">CATALOG SAMPLE</text>
+  <text x="360" y="660" fill="#26342D" font-family="Georgia,serif" font-size="22" letter-spacing="1.5" text-anchor="middle">SAMPLE 06</text>
+  <text x="360" y="704" fill="#6F7D75" font-family="Arial,sans-serif" font-size="12" letter-spacing="2.5" text-anchor="middle">CUSTOM HAMPERS PO</text>
+</svg>
+

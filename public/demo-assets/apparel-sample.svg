@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 900" fill="none">
+  <rect width="720" height="900" fill="#F4F5F3"/>
+  <rect x="64" y="64" width="592" height="772" rx="18" fill="#FAFBF9" stroke="#DCE1DE" stroke-width="2"/>
+  <path d="M276 230h168l56 58-40 52-28-22v266H288V318l-28 22-40-52 56-58Z" fill="#E6EAE7" stroke="#9AA89F" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M320 230c12 28 24 40 40 40s28-12 40-40" stroke="#71877A" stroke-width="4" stroke-linecap="round"/>
+  <line x1="360" y1="270" x2="360" y2="572" stroke="#9AA89F" stroke-width="2" stroke-dasharray="6 6"/>
+  <line x1="288" y1="684" x2="432" y2="684" stroke="#C5CEC9" stroke-width="2"/>
+  <text x="104" y="128" fill="#7D8781" font-family="Arial,sans-serif" font-size="13" letter-spacing="3">CATALOG SAMPLE</text>
+  <text x="360" y="660" fill="#26342D" font-family="Georgia,serif" font-size="22" letter-spacing="1.5" text-anchor="middle">SAMPLE 01</text>
+  <text x="360" y="716" fill="#6F7D75" font-family="Arial,sans-serif" font-size="12" letter-spacing="2.5" text-anchor="middle">APPAREL LAYOUT</text>
+</svg>
+

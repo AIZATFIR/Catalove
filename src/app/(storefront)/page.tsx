@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { Navbar } from "@/components/storefront/Navbar";
 import { Hero } from "@/components/storefront/Hero";
 import { CakeScrollShowcase } from "@/components/storefront/CakeScrollShowcase";
@@ -54,11 +55,14 @@ import { cakeService } from "@/lib/services/cake-service";
 import { useBusinessSettings } from "@/hooks/useBusinessSettings";
 import { useStorefrontEditorAccess } from "@/hooks/useStorefrontEditorAccess";
 import {
+  getAvailableCanvasSections,
   hasUnpublishedCanvasOrder,
   publishCanvasSectionOrder,
   recoverCanvasSectionOrder,
+  updateCanvasSectionOrder,
 } from "@/lib/canvas-sections";
 import { getAllowedStorefrontSections, getStorefrontSectionOrder } from "@/lib/storefront-sections";
+import { isTenantStorefrontPath } from "@/lib/store-routing";
 
 const SECTION_TITLE_MAP: Record<CanvasSectionId, string> = ALL_CANVAS_SECTIONS.reduce(
   (acc, item) => {
@@ -169,6 +173,7 @@ const SPACING_WRAPPER_CLASS: Record<SectionSpacingOption, string> = {
 
 export default function HomePage() {
   const pathname = usePathname() || "/";
+  const isTenantStorefront = isTenantStorefrontPath(pathname);
   const settings = useBusinessSettings();
   const canEditStorefront = useStorefrontEditorAccess();
   const [isQuizOpen, setIsQuizOpen] = useState(false);
@@ -300,6 +305,38 @@ export default function HomePage() {
       activeTheme.hidden_sections
     );
   }, [pathname, activeTheme.canvas_draft_order, activeTheme.hidden_sections]);
+
+  const allowedCanvasSections = useMemo(
+    () => getAllowedStorefrontSections(pathname, ALL_CANVAS_SECTIONS),
+    [pathname]
+  );
+
+  const availableCanvasToAdd = useMemo(
+    () => getAvailableCanvasSections(canvasDraftRecovery.sections, allowedCanvasSections),
+    [canvasDraftRecovery.sections, allowedCanvasSections]
+  );
+
+  const handleCanvasSectionAction = (
+    action: "add" | "remove" | "move-up" | "move-down",
+    id: CanvasSectionId
+  ) => {
+    const latest = readBusinessSettings();
+    const theme = { ...DEFAULT_THEME_CONFIG, ...(latest.theme_config || {}) };
+    const allowedIds = new Set(allowedCanvasSections.map((s) => s.id));
+    const updatedTheme = updateCanvasSectionOrder(
+      theme,
+      action,
+      id,
+      allowedIds,
+      DEFAULT_CANVAS_ORDER
+    );
+    saveBusinessSettings({
+      ...latest,
+      theme_config: {
+        ...updatedTheme,
+      },
+    });
+  };
 
   const activeSections: CanvasSectionId[] = useMemo(() => {
     if (isCanvasMode) {
@@ -494,7 +531,15 @@ export default function HomePage() {
                   {hasUnpublishedSections
                     ? "Draft susunan belum tampil di katalog publik. Terapkan dulu agar perubahan terlihat pengunjung."
                     : "Susunan section sama dengan katalog publik."}
-                  {syncStatus === "saving" ? " · Menyimpan..." : syncStatus === "error" ? " · Gagal sinkron ke server" : syncStatus === "saved" ? " · Tersimpan" : ""}
+                  {!isTenantStorefront
+                    ? " · Mode Demo (tersimpan di browser ini)"
+                    : syncStatus === "saving"
+                      ? " · Menyimpan..."
+                      : syncStatus === "error"
+                        ? " · Gagal sinkron ke server"
+                        : syncStatus === "saved"
+                          ? " · Tersimpan"
+                          : ""}
                 </span>
                 {canvasDraftRecovery.recovered && (
                   <span className="block text-[11px] opacity-80">
@@ -504,7 +549,7 @@ export default function HomePage() {
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              {syncStatus === "error" && (
+              {isTenantStorefront && syncStatus === "error" && (
                 <button
                   type="button"
                   onClick={() => void retryBusinessSettingsSync()}
@@ -784,6 +829,40 @@ export default function HomePage() {
                       </div>
                     )}
 
+                    {/* Per-Section Move Up/Down/Remove Controls */}
+                    <div className="inline-flex items-center gap-1 rounded-full border border-stone-300 dark:border-white/20 bg-white dark:bg-stone-800 p-0.5">
+                      <button
+                        type="button"
+                        disabled={idx === 0}
+                        onClick={() => handleCanvasSectionAction("move-up", sectionId)}
+                        aria-label={`Geser atas ${SECTION_TITLE_MAP[sectionId]}`}
+                        title="Geser ke atas"
+                        className="rounded-full p-1 disabled:opacity-30 hover:text-[var(--storefront-accent)]"
+                      >
+                        <ArrowUp className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === activeSections.length - 1}
+                        onClick={() => handleCanvasSectionAction("move-down", sectionId)}
+                        aria-label={`Geser bawah ${SECTION_TITLE_MAP[sectionId]}`}
+                        title="Geser ke bawah"
+                        className="rounded-full p-1 disabled:opacity-30 hover:text-[var(--storefront-accent)]"
+                      >
+                        <ArrowDown className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={activeSections.length <= 1}
+                        onClick={() => handleCanvasSectionAction("remove", sectionId)}
+                        aria-label={`Hapus ${SECTION_TITLE_MAP[sectionId]}`}
+                        title="Hapus section"
+                        className="rounded-full p-1 text-rose-500 disabled:opacity-30 hover:bg-rose-500/10"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </div>
+
                   </div>
                 </div>
               </div>
@@ -797,6 +876,32 @@ export default function HomePage() {
             </div>
           );
         })}
+
+        {isCanvasMode && availableCanvasToAdd.length > 0 && (
+          <section
+            aria-label="Tambah section di Mode Kanvas"
+            className="border-t border-dashed border-[var(--storefront-accent)] bg-[var(--storefront-surface)] py-8 px-4 sm:px-8"
+          >
+            <div className="mx-auto max-w-[1600px] space-y-3">
+              <p className="text-xs font-bold uppercase tracking-wider text-[var(--storefront-accent)]">
+                + Tambah Section Lain ke Kanvas
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {availableCanvasToAdd.map((sec) => (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    onClick={() => handleCanvasSectionAction("add", sec.id)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-[var(--storefront-accent)] bg-[var(--storefront-background)] px-3.5 py-2 text-xs font-semibold text-[var(--storefront-ink)] hover:border-solid hover:text-[var(--storefront-accent)] transition-colors"
+                  >
+                    <Plus className="h-3.5 w-3.5 text-[var(--storefront-accent)]" />
+                    <span>{sec.title}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
 
       </main>
       <Footer />

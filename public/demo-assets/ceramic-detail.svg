@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 900" fill="none">
+  <rect width="720" height="900" fill="#EFF2EF"/>
+  <rect x="80" y="96" width="560" height="708" rx="16" fill="#FAFBF9" stroke="#D9DFDC" stroke-width="2"/>
+  <circle cx="310" cy="390" r="110" fill="#E7ECE8" stroke="#9BA8A0" stroke-width="3"/>
+  <circle cx="430" cy="430" r="88" fill="#DCE2DE" stroke="#71877A" stroke-width="3"/>
+  <text x="120" y="156" fill="#7D8781" font-family="Arial,sans-serif" font-size="12" letter-spacing="3">DETAIL SPECIMEN</text>
+  <text x="360" y="630" fill="#26342D" font-family="Georgia,serif" font-size="22" letter-spacing="1" text-anchor="middle">MATTE &amp; SAND</text>
+  <text x="360" y="664" fill="#6F7D75" font-family="Arial,sans-serif" font-size="12" letter-spacing="2" text-anchor="middle">STONEWARE FINISH</text>
+</svg>
+

@@ -136,6 +136,31 @@ export class CakeService {
       if (initialized !== "1") {
         window.localStorage.setItem(catalogStorageKey(STORAGE_KEYS.DEMO_INITIALIZED), "1");
       }
+
+      const defaultSamplesById = new Map(
+        INDUSTRY_PRESETS.general.products.map((item) => [item.id, item])
+      );
+      let migratedLegacySampleImages = false;
+      const refreshedProducts = state.products.map((product) => {
+        const defaultSample = defaultSamplesById.get(product.id);
+        const hasLegacyUnsplash =
+          defaultSample &&
+          product.images?.some((img) =>
+            img.storage_path?.includes("images.unsplash.com")
+          );
+        if (!defaultSample || !hasLegacyUnsplash) return product;
+        migratedLegacySampleImages = true;
+        return {
+          ...product,
+          images: defaultSample.images,
+        };
+      });
+
+      if (migratedLegacySampleImages) {
+        writeBrowserStorage(state.categories, refreshedProducts, true);
+        return { categories: state.categories, products: refreshedProducts };
+      }
+
       return state;
     } catch {
       return { categories: [...INITIAL_CATEGORIES], products: [...INITIAL_PRODUCTS] };

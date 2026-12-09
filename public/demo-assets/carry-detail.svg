@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 900" fill="none">
+  <rect width="720" height="900" fill="#EFF2EF"/>
+  <rect x="80" y="96" width="560" height="708" rx="16" fill="#FAFBF9" stroke="#D9DFDC" stroke-width="2"/>
+  <rect x="190" y="230" width="210" height="260" rx="8" fill="#EAECE9" stroke="#9AA89F" stroke-width="3"/>
+  <rect x="330" y="290" width="200" height="250" rx="8" fill="#3B4841" stroke="#26342D" stroke-width="3"/>
+  <text x="120" y="156" fill="#7D8781" font-family="Arial,sans-serif" font-size="12" letter-spacing="3">DETAIL SPECIMEN</text>
+  <text x="360" y="630" fill="#26342D" font-family="Georgia,serif" font-size="22" letter-spacing="1" text-anchor="middle">NATURAL · BLACK</text>
+  <text x="360" y="664" fill="#6F7D75" font-family="Arial,sans-serif" font-size="12" letter-spacing="2" text-anchor="middle">TWO FINISH OPTIONS</text>
+</svg>
+
