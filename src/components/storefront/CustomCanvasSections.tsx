@@ -523,12 +523,12 @@ export function FaqMinimalSection({
   const pathname = usePathname() || "/";
   const isTenantStore = isTenantStorefrontPath(pathname);
   const { config, updateConfig } = useSectionConfig("faq_minimal");
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
 
-  const titleText = config.title ?? "Pertanyaan Umum";
+  const titleText = config.title ?? "FAQ";
   const subtitleText = config.subtitle ?? (isTenantStore
-    ? "Informasi singkat sebelum kamu memesan."
-    : "Jawaban ringkas sebelum mulai pakai Catalove.");
+    ? "Info singkat sebelum memesan."
+    : "Jawaban singkat sebelum mulai.");
   const tenantFaqItems = [
     { q: "Bagaimana cara memesan?", a: "Pilih produk, isi detail pesanan, lalu lanjutkan ke WhatsApp untuk konfirmasi dengan toko." },
     { q: "Apakah produk selalu tersedia?", a: "Stok dapat berubah. Hubungi toko lewat WhatsApp untuk memastikan ketersediaan." },
@@ -676,16 +676,16 @@ export function FaqMinimalSection({
  * ========================================================================== */
 const DEFAULT_PROCESS_STEPS = [
   {
-    title: "Jelajahi Katalog",
-    desc: "Pelanggan melihat foto, detail, harga, dan varian yang ditampilkan toko.",
+    title: "Bagikan Link",
+    desc: "Pasang di bio Instagram, TikTok, atau chat.",
   },
   {
-    title: "Tanya Toko",
-    desc: "Pengunjung melanjutkan pertanyaan tentang stok atau pengiriman lewat WhatsApp toko.",
+    title: "Pembeli Pilih",
+    desc: "Foto, varian, harga, dan status siap/PO tampil jelas.",
   },
   {
-    title: "Konfirmasi Langsung",
-    desc: "Pemilik toko mengonfirmasi stok, harga akhir, pembayaran, dan pengiriman dengan pembeli.",
+    title: "Konfirmasi Toko",
+    desc: "Lanjut ke WhatsApp atau tautan checkout tokomu.",
   },
 ];
 
@@ -695,11 +695,11 @@ export function ProcessStepsSection({
   isCanvasMode?: boolean;
 }) {
   const { config, updateConfig } = useSectionConfig("process_steps");
-  const eyebrowText = config.eyebrow ?? "Saat layanan toko aktif";
-  const titleText = config.title ?? "Dari katalog ke percakapan yang jelas";
+  const eyebrowText = config.eyebrow ?? "05 · Alur";
+  const titleText = config.title ?? "Tiga langkah, tanpa ribet.";
   const subtitleText =
     config.subtitle ??
-    "Pembeli menemukan produk lalu bertanya ke toko. Pemilik tetap mengonfirmasi pesanan langsung; demo Catalove belum menerima pesanan sungguhan.";
+    "Dari satu link katalog ke percakapan yang jelas.";
   const items =
     config.steps_items && config.steps_items.length > 0
       ? config.steps_items

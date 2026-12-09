@@ -63,10 +63,11 @@ export function Hero({
   const title =
     isCataloveLandingPage && (
       settings.hero_title === "Simple yet interesting catalog for your brand." ||
-      settings.hero_title === "Katalog online yang terasa seperti brandmu."
+      settings.hero_title === "Katalog online yang terasa seperti brandmu." ||
+      settings.hero_title === "Katalog rapi untuk produk yang terus bertambah."
     )
-      ? "Katalog rapi untuk produk yang terus bertambah."
-      : settings.hero_title ?? "Katalog rapi untuk produk yang terus bertambah.";
+      ? "Standar baru katalog brandmu."
+      : settings.hero_title ?? "Standar baru katalog brandmu.";
   const subtitle =
     isCataloveLandingPage && (
       settings.hero_subtitle === "Pesan Catalove mu untuk brand mu sendiri." ||
@@ -75,8 +76,8 @@ export function Hero({
       settings.hero_subtitle?.startsWith("Template web katalog siap pakai") ||
       settings.hero_subtitle?.includes("pesanan langsung lewat WhatsApp")
     )
-      ? "Untuk usaha kecil dengan banyak produk atau varian yang jualan lewat media sosial dan WhatsApp. Rapikan foto, harga, dan status siap/PO dalam satu katalog yang mudah dibagikan. Saat ini hanya demo; layanan klien dan pesanan sungguhan belum dibuka."
-      : settings.hero_subtitle ?? "Untuk usaha kecil dengan banyak produk atau varian yang jualan lewat media sosial dan WhatsApp. Rapikan foto, harga, dan status siap/PO dalam satu katalog yang mudah dibagikan. Saat ini hanya demo; layanan klien dan pesanan sungguhan belum dibuka.";
+      ? "Untuk usaha kecil dengan banyak produk atau varian yang jualan lewat media sosial dan WhatsApp."
+      : settings.hero_subtitle ?? "Untuk usaha kecil dengan banyak produk atau varian yang jualan lewat media sosial dan WhatsApp.";
   const defaultPrimaryCta =
     isCataloveLandingPage && (!settings.hero_primary_cta || settings.hero_primary_cta === "Pesan Catalove")
       ? "Buat katalog gratis"
@@ -219,7 +220,10 @@ export function Hero({
         <div className="pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full bg-[var(--color-surface-tint)] blur-3xl" />
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-8 lg:grid-cols-[1fr_0.9fr] lg:gap-16 lg:px-12">
           <div className={`relative z-10 order-1 flex min-w-0 max-w-full flex-col gap-6 ${isCentered ? "items-center text-center" : "items-start text-left"}`}>
-            <div className="min-w-0 w-full space-y-4">
+            <div className="min-w-0 w-full space-y-3.5">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--storefront-accent)]">
+                New Standard of Catalog
+              </p>
               {isCanvasMode ? (
                 <textarea rows={2} value={title} onChange={(e) => updateHeroField("hero_title", e.target.value)} aria-label="Edit judul utama Hero" className={`w-full max-w-2xl resize-none rounded-xl border border-dashed border-[var(--storefront-accent)] bg-white/70 px-3 py-2 font-serif font-medium tracking-tight text-[var(--storefront-ink)] focus:outline-none ${headingSizeClass}`} />
               ) : <h1 data-gsap-title className={`max-w-2xl break-words font-serif font-medium tracking-[-0.03em] text-[var(--storefront-ink)] ${headingSizeClass}`}>{title}</h1>}
@@ -228,7 +232,6 @@ export function Hero({
               ) : <p className={`max-w-xl break-words text-[var(--storefront-ink)] opacity-80 ${bodySizeClass}`}>{subtitle}</p>}
             </div>
             {renderActionButtons(isCentered)}
-            <p className="text-xs sm:text-sm text-[var(--storefront-ink)] opacity-70">{PUBLIC_SIGNUP_ENABLED ? "Mulai gratis · tanpa tagihan otomatis" : "Jelajahi demo · biaya tertulis sebelum mulai"}</p>
           </div>
 
           <div aria-label="Pratinjau gaya Catalove" className="relative order-2 mx-auto w-full min-w-0 max-w-xl">

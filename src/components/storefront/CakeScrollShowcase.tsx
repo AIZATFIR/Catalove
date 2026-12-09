@@ -48,16 +48,19 @@ export function CakeScrollShowcase({ products }: { products: Product[] }) {
         className="catalove-product-expand"
         style={{ height: "100svh", minHeight: "520px" }}
       >
-        <div className="max-w-2xl text-white">
-          <p className="text-xs font-medium uppercase tracking-[.2em] text-white/75">
-            {settings.scroll_showcase_eyebrow || "Sample"}
+        <div className="max-w-2xl min-w-0 text-white">
+          <p className="text-xs font-semibold uppercase tracking-[.18em] text-white/80">
+            {settings.scroll_showcase_eyebrow || "02 · Showcase"}
           </p>
-          <h2 className="mt-2 font-serif text-4xl font-medium leading-tight sm:text-6xl">
+          <h2 className="mt-2 break-words font-serif text-3xl font-medium leading-tight sm:text-6xl">
             {featured.product.name}
           </h2>
+          <p className="mt-2 text-sm sm:text-base text-white/85">
+            Visual penuh yang fokus ke produkmu.
+          </p>
           <Link
             href={`/product/${featured.product.slug}`}
-            className="mt-6 inline-flex min-h-11 items-center rounded-full border border-white/75 px-6 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-[#4D3040]"
+            className="mt-5 inline-flex min-h-11 items-center rounded-full bg-white/20 px-6 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:bg-white hover:text-stone-950"
           >
             {settings.scroll_showcase_button || "Detail"}
           </Link>

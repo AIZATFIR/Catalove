@@ -2,12 +2,13 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Image as ImageIcon } from "lucide-react";
 import { useBusinessSettings } from "@/hooks/useBusinessSettings";
 import { saveBusinessSettings } from "@/lib/business-settings";
 import { DEFAULT_THEME_CONFIG } from "@/lib/data/universal-presets";
-import { openStorefrontWhatsApp } from "@/components/storefront/PricingSection";
+import { openCataloveWhatsApp, openStorefrontWhatsApp } from "@/components/storefront/PricingSection";
 import { isTenantStorefrontPath } from "@/lib/store-routing";
 
 interface BrandStoryProps {
@@ -24,11 +25,11 @@ export function BrandStory({ isCanvasMode = false }: BrandStoryProps) {
   const titleText =
     ctaConfig?.title ??
     settings.story_title ??
-    (isTenantStore ? `Cerita ${settings.store_name || "toko kami"}` : "Pesan Catalove mu untuk brand mu sendiri.");
+    (isTenantStore ? `Cerita ${settings.store_name || "toko kami"}` : "Siap bangun katalog brandmu?");
   const bodyText =
     ctaConfig?.subtitle ??
     settings.story_p1 ??
-    (isTenantStore ? "Kami memilih produk dengan perhatian pada detail." : "Katalog produk yang rapi dan mudah dicari.");
+    (isTenantStore ? "Kami memilih produk dengan perhatian pada detail." : "Satu link. Kendali penuh di tanganmu.");
   const buttonText = ctaConfig?.cta_text ?? "Hubungi Toko";
   const imageUrl =
     ctaConfig?.image_url ||
@@ -129,28 +130,46 @@ export function BrandStory({ isCanvasMode = false }: BrandStoryProps) {
             )
           )}
 
-          {isTenantStore && <div>
-            {isCanvasMode ? (
-              <div className="inline-flex items-center rounded-full bg-[var(--storefront-accent)] px-6 py-2.5 text-white">
-                <input
-                  type="text"
-                  value={buttonText}
-                  onChange={(e) => updateCtaField("cta_text", e.target.value)}
-                  aria-label="Edit teks tombol CTA"
-                  size={Math.max(8, buttonText.length + 1)}
-                  className="bg-transparent text-center text-sm font-bold text-white focus:outline-none"
-                />
-              </div>
-            ) : (
+          {isTenantStore ? (
+            <div>
+              {isCanvasMode ? (
+                <div className="inline-flex items-center rounded-full bg-[var(--storefront-accent)] px-6 py-2.5 text-white">
+                  <input
+                    type="text"
+                    value={buttonText}
+                    onChange={(e) => updateCtaField("cta_text", e.target.value)}
+                    aria-label="Edit teks tombol CTA"
+                    size={Math.max(8, buttonText.length + 1)}
+                    className="bg-transparent text-center text-sm font-bold text-white focus:outline-none"
+                  />
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => openStorefrontWhatsApp(settings.seller_whatsapp, settings.store_name)}
+                  className="touch-target inline-flex items-center justify-center rounded-full bg-[var(--storefront-accent)] px-7 py-3.5 text-sm font-semibold text-white hover:opacity-90 transition-opacity"
+                >
+                  {buttonText || "Hubungi Toko"}
+                </button>
+              )}
+            </div>
+          ) : !isCanvasMode && (
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                href="/canvas"
+                className="touch-target inline-flex items-center justify-center rounded-full bg-[var(--storefront-accent)] px-6 py-3.5 text-sm font-semibold text-white hover:brightness-95 transition-all"
+              >
+                Canvas Mode
+              </Link>
               <button
                 type="button"
-                onClick={() => openStorefrontWhatsApp(settings.seller_whatsapp, settings.store_name)}
-                className="touch-target inline-flex items-center justify-center rounded-full bg-[var(--storefront-accent)] px-7 py-3.5 text-sm font-bold text-white hover:opacity-90 transition-opacity"
+                onClick={() => openCataloveWhatsApp()}
+                className="touch-target inline-flex items-center justify-center rounded-full bg-[var(--storefront-surface)] px-6 py-3.5 text-sm font-semibold text-[var(--storefront-ink)] hover:brightness-95 transition-all"
               >
-                {buttonText || (isTenantStore ? "Hubungi Toko" : "Pesan Catalove")}
+                Tanya Paket
               </button>
-            )}
-          </div>}
+            </div>
+          )}
         </div>
       </div>
     </section>

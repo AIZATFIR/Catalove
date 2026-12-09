@@ -271,22 +271,46 @@ export default function HomePage() {
   }, [pathname, isCanvasSandbox]);
 
   const stickyCards = useMemo(() => {
+    const storyChapters = [
+      {
+        chapter: "01 · Tampil Rapi",
+        storyLine: "Satu link katalog yang bersih untuk semua produk & varian.",
+      },
+      {
+        chapter: "02 · Kendali Penuh",
+        storyLine: "Ganti warna, font, dan urutan section sendiri di Canvas Mode.",
+      },
+      {
+        chapter: "03 · Info Jelas",
+        storyLine: "Harga, pilihan varian, dan status siap/PO tampil rapi.",
+      },
+      {
+        chapter: "04 · Lanjut Chat",
+        storyLine: "Pembeli pilih item lalu teruskan ke WhatsApp atau link tokomu.",
+      },
+    ];
+
     return products
       .filter((p) => p.is_active && p.images?.length > 0)
       .slice(0, 5)
-      .map((p) => ({
-        id: p.id,
-        image:
-          p.images.find((img) => img.is_primary)?.storage_path ||
-          p.images[0]?.storage_path,
-        title: p.name,
-        subtitle: p.category?.name || "",
-        price: p.base_price,
-        slug: p.slug,
-        leadTime: p.minimum_lead_time_days,
-        alt: p.name,
-      }));
-  }, [products]);
+      .map((p, index) => {
+        const story = pathname === "/" ? storyChapters[index] : undefined;
+        return {
+          id: p.id,
+          image:
+            p.images.find((img) => img.is_primary)?.storage_path ||
+            p.images[0]?.storage_path,
+          title: p.name,
+          subtitle: p.category?.name || "",
+          chapter: story?.chapter,
+          storyLine: story?.storyLine,
+          price: p.base_price,
+          slug: p.slug,
+          leadTime: p.minimum_lead_time_days,
+          alt: p.name,
+        };
+      });
+  }, [products, pathname]);
 
   const activeTheme = useMemo(
     () => ({
@@ -351,6 +375,9 @@ export default function HomePage() {
   const activeSections: CanvasSectionId[] = useMemo(() => {
     if (isCanvasMode || isCanvasSandbox) {
       return canvasDraftRecovery.sections;
+    }
+    if (pathname === "/") {
+      return DEFAULT_SHOWCASE_ORDER;
     }
     return getStorefrontSectionOrder(
       pathname,
@@ -474,12 +501,17 @@ export default function HomePage() {
         }
         return (
           <section aria-labelledby="featured-cakes-title">
-            <div className="mx-auto max-w-3xl px-4 pb-5 sm:px-8 text-center">
+            <div className="mx-auto max-w-3xl px-4 pb-4 sm:px-8 text-center space-y-2">
+              {pathname === "/" && (
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--storefront-accent)]">
+                  01 · Fitur &amp; Alur
+                </p>
+              )}
               <h2
                 id="featured-cakes-title"
-                className="font-serif text-3xl font-medium text-[var(--storefront-ink)] sm:text-5xl"
+                className="font-serif text-2xl font-medium text-[var(--storefront-ink)] sm:text-5xl"
               >
-                Lookbook
+                {pathname === "/" ? "Dirancang untuk alur jualanmu." : "Lookbook"}
               </h2>
             </div>
             <StickyCard002 cards={stickyCards} />
@@ -491,18 +523,25 @@ export default function HomePage() {
         return (
           <section aria-labelledby="scroll-cakes-title">
             <div className="mx-auto max-w-[1600px] px-4 pb-4 sm:px-8 lg:px-12">
-              <div className="flex items-end justify-between gap-5">
-                <h2
-                  id="scroll-cakes-title"
-                  className="font-serif text-3xl font-medium text-[var(--storefront-ink)] sm:text-5xl"
-                >
-                  {settings.showcase_title || "Lookbook"}
-                </h2>
+              <div className="flex flex-wrap items-end justify-between gap-4 min-w-0">
+                <div className="space-y-1.5 min-w-0">
+                  {pathname === "/" && (
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--storefront-accent)]">
+                      03 · Galeri Interaktif
+                    </p>
+                  )}
+                  <h2
+                    id="scroll-cakes-title"
+                    className="font-serif text-2xl font-medium text-[var(--storefront-ink)] sm:text-5xl"
+                  >
+                    {pathname === "/" ? "Geser Koleksi" : settings.showcase_title || "Lookbook"}
+                  </h2>
+                </div>
                 <Link
                   href="/catalog"
-                  className="touch-target inline-flex items-center border-b border-[var(--storefront-line)] text-sm font-medium text-[var(--storefront-ink)] transition-colors hover:text-[var(--storefront-accent)]"
+                  className="touch-target inline-flex items-center border-b border-black/[0.08] dark:border-white/[0.12] text-sm font-medium text-[var(--storefront-ink)] transition-colors hover:text-[var(--storefront-accent)]"
                 >
-                  {settings.showcase_link_text || "Katalog"}
+                  {pathname === "/" ? "Semua Sample" : settings.showcase_link_text || "Katalog"}
                 </Link>
               </div>
             </div>

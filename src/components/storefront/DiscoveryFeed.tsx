@@ -64,6 +64,8 @@ export function DiscoveryFeed({
   hideHeader = false,
   isCanvasMode = false,
 }: DiscoveryFeedProps) {
+  const pathname = usePathname() || "/";
+  const isLandingPage = pathname === "/";
   const settings = useBusinessSettings();
   const { addItem, openCart, toggleLike, isLiked, getLikeCount, savedIds } = useCart();
   const [isAddingSample, setIsAddingSample] = useState(false);
@@ -225,9 +227,16 @@ export function DiscoveryFeed({
         {!hideHeader && (
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 min-w-0">
             <div className="flex flex-wrap items-center gap-3 min-w-0">
-              <h2 className="font-serif text-2xl sm:text-4xl font-medium text-[var(--storefront-ink)] break-words">
-                {title || settings.catalog_title || "Sample"}
-              </h2>
+              <div>
+                {isLandingPage && !title && (
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--storefront-accent)] mb-1">
+                    04 · Demo Katalog
+                  </p>
+                )}
+                <h2 className="font-serif text-2xl sm:text-4xl font-medium text-[var(--storefront-ink)] break-words">
+                  {title || (isLandingPage ? "Coba Langsung" : settings.catalog_title || "Sample")}
+                </h2>
+              </div>
               {isCanvasMode && (
                 <button
                   type="button"

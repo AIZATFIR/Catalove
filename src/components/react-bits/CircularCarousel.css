@@ -243,20 +243,20 @@
   position: relative;
   width: 100%;
   height: clamp(380px, 43vw, 540px);
-  color: #4D3040;
+  color: var(--storefront-ink);
 }
 
 .sofiz-circular-stage .circular-carousel {
   width: 100%;
   height: 100%;
-  color: #4D3040;
+  color: var(--storefront-ink);
 }
 
 .sofiz-circular-stage .circular-carousel__title {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(17px, 1.5vw, 22px);
+  font-family: var(--font-active-heading, var(--font-playfair, serif));
+  font-size: clamp(18px, 1.5vw, 23px);
   font-weight: 600;
-  color: #4D3040;
+  color: var(--storefront-ink);
 }
 
 .sofiz-circular-stage .circular-carousel__caption {
@@ -271,14 +271,14 @@
 
 .sofiz-circular-stage .circular-carousel__subtitle {
   font-family: inherit;
-  font-size: 11px;
+  font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: .08em;
-  color: #8D624C;
+  color: var(--storefront-accent);
 }
 
 .sofiz-circular-stage .circular-carousel__count {
-  color: #67575B;
+  color: var(--storefront-muted);
 }
 
 .sofiz-circular-hint {
@@ -287,26 +287,26 @@
   bottom: 0;
   left: 0;
   margin: 0;
-  color: #67575B;
-  font-size: 11px;
+  color: var(--storefront-muted);
+  font-size: 0.78rem;
   text-align: center;
 }
 
 .sofiz-circular-stage--gallery {
-  height: clamp(520px, 56vw, 760px);
+  height: clamp(500px, 54vw, 720px);
 }
 
 .dark .sofiz-circular-stage,
 .dark .sofiz-circular-stage .circular-carousel {
-  color: #F2E7DC;
+  color: var(--storefront-ink);
 }
 
 .dark .sofiz-circular-stage .circular-carousel__title {
-  color: #FAF4EE;
+  color: var(--storefront-ink);
 }
 
 .dark .sofiz-circular-stage .circular-carousel__subtitle {
-  color: #D1A686;
+  color: var(--storefront-accent);
 }
 
 .dark .sofiz-circular-stage .circular-carousel__caption {
@@ -317,19 +317,19 @@
 
 .dark .sofiz-circular-stage .circular-carousel__count,
 .dark .sofiz-circular-hint {
-  color: #D8CBC0;
+  color: var(--storefront-muted);
 }
 
 @media (max-width: 640px) {
   .sofiz-circular-stage {
-    height: 300px;
+    height: 320px;
   }
 
   .sofiz-circular-stage--gallery {
-    height: 440px;
+    height: 430px;
   }
 
   .sofiz-circular-hint {
-    font-size: 10px;
+    font-size: 0.75rem;
   }
 }

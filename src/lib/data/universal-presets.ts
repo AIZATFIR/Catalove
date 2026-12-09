@@ -20,7 +20,9 @@ export const DEFAULT_THEME_CONFIG: ThemeConfig = {
   hero_align: "left",
   section_order: [
     "hero",
-    "statement_banner",
+    "lookbook",
+    "showcase",
+    "carousel",
     "feed",
     "process_steps",
     "pricing",
@@ -29,7 +31,9 @@ export const DEFAULT_THEME_CONFIG: ThemeConfig = {
   ],
   canvas_draft_order: [
     "hero",
-    "statement_banner",
+    "lookbook",
+    "showcase",
+    "carousel",
     "feed",
     "process_steps",
     "pricing",

@@ -6,6 +6,7 @@ import { useTheme } from "next-themes";
 import CircularCarousel from "@/components/react-bits/CircularCarousel";
 import type { Product } from "@/types/bakery";
 import { useBusinessSettings } from "@/hooks/useBusinessSettings";
+import { formatPrice } from "@/lib/utils/formatters";
 
 type CarouselCakePhoto = {
   src: string;
@@ -26,9 +27,10 @@ function shuffle<T>(items: T[]): T[] {
 
 export function CakeCircularCarousel({ products, variant = "hero" }: { products: Product[]; variant?: "hero" | "gallery" }) {
   const router = useRouter();
-  const { resolvedTheme } = useTheme();
+  useTheme();
   const settings = useBusinessSettings();
   const storeName = settings.store_name || "Catalove";
+  const currency = settings.currency_symbol || "Rp";
 
   const photos = useMemo<CarouselCakePhoto[]>(() => products
     .filter((product) => product.is_active)
@@ -38,9 +40,9 @@ export function CakeCircularCarousel({ products, variant = "hero" }: { products:
         src: image.storage_path,
         alt: image.alt_text || product.name,
         title: product.name,
-        subtitle: product.category?.name || `Dari koleksi ${storeName}`,
+        subtitle: `${product.category?.name || "Sample"} · ${formatPrice(product.base_price, currency)}`,
         productSlug: product.slug,
-      }))), [products, storeName]);
+      }))), [products, currency]);
   const [orderedPhotos, setOrderedPhotos] = useState(photos);
 
   useEffect(() => {
@@ -80,7 +82,7 @@ export function CakeCircularCarousel({ products, variant = "hero" }: { products:
         cornerRadius={24}
         onItemClick={(item) => { if (item.productSlug) router.push(`/product/${item.productSlug}`); }}
       />
-      <p className="sofiz-circular-hint" aria-hidden="true">Geser untuk melihat koleksi · ketuk foto untuk detail</p>
+      <p className="sofiz-circular-hint" aria-hidden="true">Geser · ketuk untuk detail</p>
     </div>
   );
 }

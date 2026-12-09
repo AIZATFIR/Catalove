@@ -14,6 +14,8 @@ export interface Skiper17CardData {
   image: string;
   title: string;
   subtitle?: string;
+  chapter?: string;
+  storyLine?: string;
   price?: number;
   slug?: string;
   leadTime?: number;
@@ -96,7 +98,7 @@ export function StickyCard002({
       <div data-sticky-frame className="skiper17-pin-frame relative flex h-svh w-full items-center justify-center overflow-hidden p-3 sm:p-6">
         <div
           className={cn(
-            "skiper17-card-stack relative h-[78svh] w-full max-w-5xl overflow-hidden rounded-2xl sm:rounded-[2.25rem] border border-[#DBD0C5]/50 bg-[#F5EBDD] shadow-[0_28px_90px_-36px_rgba(77,48,64,.35)] dark:border-white/10 dark:bg-[#2C2421]",
+            "skiper17-card-stack relative h-[76svh] w-full max-w-5xl overflow-hidden rounded-3xl bg-[var(--storefront-surface)] shadow-[0_28px_90px_-36px_rgba(0,0,0,0.28)]",
             containerClassName,
           )}
         >
@@ -117,19 +119,31 @@ export function StickyCard002({
                 className="object-cover"
                 priority={index === 0}
               />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent px-6 pb-8 pt-28 sm:px-12 sm:pb-12">
-                <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-                  <div className="max-w-xl">
+              {card.chapter && (
+                <div className="absolute left-5 top-5 z-10 sm:left-8 sm:top-8">
+                  <span className="inline-flex items-center rounded-full bg-black/55 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-white backdrop-blur-md">
+                    {card.chapter}
+                  </span>
+                </div>
+              )}
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-5 pb-6 pt-24 sm:px-10 sm:pb-10">
+                <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 min-w-0">
+                  <div className="max-w-xl min-w-0 space-y-1.5">
                     {card.subtitle && (
-                      <p className="text-[11px] font-semibold uppercase tracking-[.22em] text-[#E8A572] mb-1.5 drop-shadow-sm">
+                      <p className="text-xs font-semibold uppercase tracking-[.16em] text-white/80">
                         {card.subtitle}
                       </p>
                     )}
-                    <h3 className="font-serif text-2xl font-medium text-white sm:text-4xl drop-shadow-md">
+                    <h3 className="break-words font-serif text-2xl font-medium text-white sm:text-4xl">
                       {card.title}
                     </h3>
+                    {card.storyLine && (
+                      <p className="break-words text-sm sm:text-base text-white/90 leading-relaxed">
+                        {card.storyLine}
+                      </p>
+                    )}
                     {card.price ? (
-                      <p className="mt-2 text-sm font-semibold text-white/90">
+                      <p className="pt-1 text-sm font-semibold text-white/85">
                         Mulai {formatPrice(card.price, currency)} {card.leadTime !== undefined ? `· ${card.leadTime === 0 ? "Ready" : `H-${card.leadTime}`}` : ""}
                       </p>
                     ) : null}
@@ -137,9 +151,9 @@ export function StickyCard002({
                   {card.slug && (
                     <Link
                       href={`/product/${card.slug}`}
-                      className="touch-target inline-flex items-center gap-2 border border-white/80 bg-white/15 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur-md transition-colors hover:bg-white hover:text-[#4D3040] dark:hover:bg-[#FAF4EE] dark:hover:text-[#211B19]"
+                      className="touch-target shrink-0 inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white backdrop-blur-md transition-colors hover:bg-white hover:text-stone-950"
                     >
-                      <span>Lihat Produk</span>
+                      <span>Detail</span>
                       <ArrowUpRight className="h-4 w-4" />
                     </Link>
                   )}
