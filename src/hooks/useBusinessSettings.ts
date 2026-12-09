@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { readBusinessSettings, fetchBusinessSettings } from "@/lib/business-settings";
-import { getStoreSlugFromPath, isTenantStorefrontPath } from "@/lib/store-routing";
+import { getStoreSlugFromPath, isCanvasSandboxPath, isTenantStorefrontPath } from "@/lib/store-routing";
 import type { BusinessSettings } from "@/types/bakery";
 
 function readSettingsForPathname(pathname: string | null): BusinessSettings {
-  if (pathname && isTenantStorefrontPath(pathname)) {
+  if (pathname && (isTenantStorefrontPath(pathname) || isCanvasSandboxPath(pathname))) {
     return readBusinessSettings(getStoreSlugFromPath(pathname));
   }
   return readBusinessSettings();

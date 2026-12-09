@@ -2,8 +2,8 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { ArrowDown, ArrowLeft, ArrowUp, Plus, Sliders, Trash2 } from "lucide-react";
 import { Navbar } from "@/components/storefront/Navbar";
 import { Hero } from "@/components/storefront/Hero";
 import { CakeScrollShowcase } from "@/components/storefront/CakeScrollShowcase";
@@ -62,7 +62,7 @@ import {
   updateCanvasSectionOrder,
 } from "@/lib/canvas-sections";
 import { getAllowedStorefrontSections, getStorefrontSectionOrder } from "@/lib/storefront-sections";
-import { isTenantStorefrontPath } from "@/lib/store-routing";
+import { isCanvasSandboxPath, isTenantStorefrontPath } from "@/lib/store-routing";
 
 const SECTION_TITLE_MAP: Record<CanvasSectionId, string> = ALL_CANVAS_SECTIONS.reduce(
   (acc, item) => {
@@ -173,7 +173,9 @@ const SPACING_WRAPPER_CLASS: Record<SectionSpacingOption, string> = {
 
 export default function HomePage() {
   const pathname = usePathname() || "/";
+  const router = useRouter();
   const isTenantStorefront = isTenantStorefrontPath(pathname);
+  const isCanvasSandbox = isCanvasSandboxPath(pathname);
   const settings = useBusinessSettings();
   const canEditStorefront = useStorefrontEditorAccess();
   const [isQuizOpen, setIsQuizOpen] = useState(false);
@@ -200,11 +202,19 @@ export default function HomePage() {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       const requestedCanvasMode = params.get("canvas") === "1" || window.location.hash === "#canvas";
-      setIsCanvasMode(requestedCanvasMode && canEditStorefront);
+      if (pathname === "/" && requestedCanvasMode) {
+        router.replace("/canvas");
+        return;
+      }
+      setIsCanvasMode(isCanvasSandbox ? true : requestedCanvasMode && canEditStorefront);
     }
 
     const handleToggleCanvas = (e: Event) => {
       if (!canEditStorefront) return;
+      if (pathname === "/") {
+        router.push("/canvas");
+        return;
+      }
       const detail = (e as CustomEvent<{ open?: boolean }>).detail;
       if (typeof detail?.open === "boolean") {
         setIsCanvasMode(detail.open);
@@ -217,7 +227,7 @@ export default function HomePage() {
     return () => {
       window.removeEventListener("catalove-toggle-canvas", handleToggleCanvas);
     };
-  }, [canEditStorefront]);
+  }, [canEditStorefront, isCanvasSandbox, pathname, router]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -231,7 +241,7 @@ export default function HomePage() {
   useEffect(() => {
     let active = true;
     const loadCatalog = async () => {
-      const catalog = pathname === "/"
+      const catalog = pathname === "/" || isCanvasSandbox
         ? await cakeService.ensureMarketingDemoCatalog()
         : {
             products: await cakeService.getProducts({ includeInactive: false }),
@@ -258,7 +268,7 @@ export default function HomePage() {
       window.removeEventListener("catalove-settings-change", handleCatalogUpdate);
       window.removeEventListener("storage", handleCatalogUpdate);
     };
-  }, [pathname]);
+  }, [pathname, isCanvasSandbox]);
 
   const stickyCards = useMemo(() => {
     return products
@@ -339,7 +349,7 @@ export default function HomePage() {
   };
 
   const activeSections: CanvasSectionId[] = useMemo(() => {
-    if (isCanvasMode) {
+    if (isCanvasMode || isCanvasSandbox) {
       return canvasDraftRecovery.sections;
     }
     return getStorefrontSectionOrder(
@@ -351,6 +361,7 @@ export default function HomePage() {
     );
   }, [
     isCanvasMode,
+    isCanvasSandbox,
     pathname,
     canvasDraftRecovery.sections,
     activeTheme.section_order,
@@ -520,71 +531,94 @@ export default function HomePage() {
       <Navbar onOpenQuiz={() => setIsQuizOpen(true)} />
 
       {/* Top Canvas Mode Banner Bar */}
+      {isCanvasSandbox && !isCanvasMode && (
+        <div className="sticky top-16 sm:top-[4.5rem] z-30 border-b border-black/[0.05] dark:border-white/[0.08] bg-[var(--storefront-surface)]/95 backdrop-blur-md px-3.5 py-2.5 sm:px-8">
+          <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--storefront-background)] px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-[var(--storefront-ink)] hover:brightness-95"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span>Beranda</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setIsCanvasMode(true)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--storefront-accent)] px-4 py-1.5 text-xs sm:text-sm font-semibold text-white hover:opacity-95"
+            >
+              <Sliders className="h-4 w-4" />
+              <span>Edit Canvas</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       {isCanvasMode && (
-        <div className="sticky top-16 sm:top-[4.5rem] z-30 border-b border-[var(--storefront-accent)] bg-[var(--storefront-surface)] px-4 py-2.5 sm:px-8">
+        <div className="sticky top-16 sm:top-[4.5rem] z-30 border-b border-black/[0.05] dark:border-white/[0.08] bg-[var(--storefront-surface)]/95 backdrop-blur-md px-3.5 py-2.5 sm:px-8">
           <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2 text-xs font-medium text-[var(--storefront-ink)]">
-              <span className="inline-block h-2 w-2 rounded-full bg-[var(--storefront-accent)] animate-pulse" />
-              <span>
-                <strong>Mode Kanvas</strong> ({activeSections.length} section aktif) — Edit isi di preview; atur section di Canvas Studio.
-                <span className={`block font-semibold ${hasUnpublishedSections ? "text-amber-700 dark:text-amber-300" : "opacity-70"}`} role="status">
-                  {hasUnpublishedSections
-                    ? "Draft susunan belum tampil di katalog publik. Terapkan dulu agar perubahan terlihat pengunjung."
-                    : "Susunan section sama dengan katalog publik."}
-                  {!isTenantStorefront
-                    ? " · Mode Demo (tersimpan di browser ini)"
-                    : syncStatus === "saving"
-                      ? " · Menyimpan..."
+            <div className="flex min-w-0 items-center gap-2.5 text-xs sm:text-sm font-medium text-[var(--storefront-ink)]">
+              <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-[var(--storefront-accent)]" />
+              <div className="min-w-0">
+                <span className="font-semibold">Canvas Mode</span>
+                <span className="ml-1.5 opacity-75">· {activeSections.length} section</span>
+                {isTenantStorefront && (
+                  <span className={`ml-2 text-xs font-semibold ${hasUnpublishedSections ? "text-amber-700 dark:text-amber-300" : "opacity-70"}`} role="status">
+                    {hasUnpublishedSections ? "Draft belum publik" : "Publik"}
+                    {syncStatus === "saving"
+                      ? " · Menyimpan"
                       : syncStatus === "error"
-                        ? " · Gagal sinkron ke server"
+                        ? " · Gagal simpan"
                         : syncStatus === "saved"
                           ? " · Tersimpan"
                           : ""}
-                </span>
-                {canvasDraftRecovery.recovered && (
-                  <span className="block text-[11px] opacity-80">
-                    Susunan lama yang tidak valid dipulihkan otomatis agar tampilan tetap aman.
                   </span>
                 )}
-              </span>
+                {canvasDraftRecovery.recovered && (
+                  <span className="block text-xs opacity-75">
+                    Susunan lama dipulihkan.
+                  </span>
+                )}
+              </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {isTenantStorefront && syncStatus === "error" && (
                 <button
                   type="button"
                   onClick={() => void retryBusinessSettingsSync()}
-                  className="rounded-full border border-rose-500/40 bg-rose-50 dark:bg-rose-950/40 px-3 py-1 text-[11px] font-bold text-rose-700 dark:text-rose-200 hover:opacity-90"
+                  className="rounded-full bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-700 dark:text-rose-200 hover:opacity-90"
                 >
-                  Coba simpan lagi
+                  Coba lagi
+                </button>
+              )}
+              {isTenantStorefront && (
+                <button
+                  type="button"
+                  onClick={applyCanvasToStorefront}
+                  className="rounded-full bg-[var(--color-surface-tint)] px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-[var(--storefront-accent)] hover:opacity-90"
+                >
+                  Terapkan
                 </button>
               )}
               <button
                 type="button"
-                onClick={applyCanvasToStorefront}
-                className="rounded-full border border-[var(--storefront-accent)] bg-[var(--color-surface-tint)] px-3 py-1 text-[11px] font-bold text-[var(--storefront-accent)] hover:opacity-90"
-              >
-                {hasUnpublishedSections ? "Terapkan draft ke katalog" : "Terapkan ke Beranda"}
-              </button>
-              <button
-                type="button"
                 onClick={() => openCataloveWhatsApp()}
-                className="rounded-full bg-[var(--storefront-accent)] px-3.5 py-1 text-[11px] font-bold text-white hover:opacity-95"
+                className="rounded-full bg-[var(--storefront-accent)] px-4 py-1.5 text-xs sm:text-sm font-semibold text-white hover:opacity-95"
               >
-                Pilih Paket &amp; Pesan
+                Tanya Paket
               </button>
               <button
                 type="button"
                 onClick={() => setIsCanvasMode(false)}
-                className="rounded-full bg-stone-900 dark:bg-white px-3.5 py-1 text-[11px] font-bold text-white dark:text-stone-950"
+                className="rounded-full bg-[var(--storefront-background)] px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-[var(--storefront-ink)] hover:brightness-95"
               >
-                Lihat katalog publik
+                Preview
               </button>
             </div>
           </div>
         </div>
       )}
 
-      <main id="main-content" className="flex-1">
+      <main id="main-content" className="flex-1 min-w-0">
         {activeSections.map((sectionId, idx) => {
           const content = renderSectionContent(sectionId);
           if (!content) return null;
@@ -616,19 +650,19 @@ export default function HomePage() {
             <div
               key={sectionId}
               id={`canvas-section-${sectionId}`}
-              className="border-b border-[var(--storefront-line)]"
+              className="border-b border-black/[0.04] dark:border-white/[0.06]"
             >
               {/* Slim Full-Width Canvas Control Header */}
-              <div className="bg-[var(--storefront-surface)] border-y border-[var(--storefront-accent)] px-4 sm:px-8 py-2">
-                <div className="mx-auto max-w-[1600px] flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-[var(--storefront-accent)] px-2.5 py-0.5 text-[10px] font-bold text-white">
+              <div className="bg-[var(--storefront-surface)] px-3.5 sm:px-8 py-2.5">
+                <div className="mx-auto max-w-[1600px] flex flex-wrap items-center justify-between gap-2 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
+                    <span className="rounded-full bg-[var(--storefront-accent)] px-3 py-1 text-xs font-semibold text-white">
                       {stepNum} · {SECTION_TITLE_MAP[sectionId]}
                     </span>
                   </div>
 
                   {/* Per-Section Style & Tone Controls */}
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
                     {sectionId === "hero" && (
                       <>
                         <select
@@ -639,11 +673,11 @@ export default function HomePage() {
                               font_heading: e.target.value as FontHeadingOption,
                             })
                           }
-                          className="rounded-full border border-stone-300 dark:border-white/20 bg-white dark:bg-stone-800 px-2.5 py-1 text-[10px] font-bold focus:outline-none"
+                          className="rounded-full bg-[var(--storefront-background)] px-3 py-1.5 text-xs font-semibold text-[var(--storefront-ink)] focus:outline-none"
                         >
                           {HEADING_FONT_OPTIONS.map((f) => (
                             <option key={f.id} value={f.id}>
-                              Heading: {f.label}
+                              Judul: {f.label}
                             </option>
                           ))}
                         </select>
@@ -656,7 +690,7 @@ export default function HomePage() {
                               font_body: e.target.value as FontBodyOption,
                             })
                           }
-                          className="rounded-full border border-stone-300 dark:border-white/20 bg-white dark:bg-stone-800 px-2.5 py-1 text-[10px] font-bold focus:outline-none"
+                          className="rounded-full bg-[var(--storefront-background)] px-3 py-1.5 text-xs font-semibold text-[var(--storefront-ink)] focus:outline-none"
                         >
                           {BODY_FONT_OPTIONS.map((f) => (
                             <option key={f.id} value={f.id}>
@@ -665,8 +699,8 @@ export default function HomePage() {
                           ))}
                         </select>
 
-                        <div className="inline-flex items-center rounded-full border border-stone-300 dark:border-white/20 bg-white dark:bg-stone-800 p-0.5">
-                          <span className="px-1.5 text-[9px] font-semibold opacity-60">
+                        <div className="inline-flex items-center rounded-full bg-[var(--storefront-background)] p-1">
+                          <span className="px-2 text-xs font-medium opacity-65">
                             Judul
                           </span>
                           {HEADING_SCALES.map((sc) => (
@@ -674,7 +708,7 @@ export default function HomePage() {
                               key={sc.id}
                               type="button"
                               onClick={() => updateTheme({ heading_scale: sc.id })}
-                              className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                              className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
                                 (activeTheme.heading_scale || "lg") === sc.id
                                   ? "bg-[var(--storefront-accent)] text-white"
                                   : "hover:opacity-75"
@@ -685,8 +719,8 @@ export default function HomePage() {
                           ))}
                         </div>
 
-                        <div className="inline-flex items-center rounded-full border border-stone-300 dark:border-white/20 bg-white dark:bg-stone-800 p-0.5">
-                          <span className="px-1.5 text-[9px] font-semibold opacity-60">
+                        <div className="inline-flex items-center rounded-full bg-[var(--storefront-background)] p-1">
+                          <span className="px-2 text-xs font-medium opacity-65">
                             Teks
                           </span>
                           {BODY_SCALES.map((sc) => (
@@ -694,9 +728,9 @@ export default function HomePage() {
                               key={sc.id}
                               type="button"
                               onClick={() => updateTheme({ body_scale: sc.id })}
-                              className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                              className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
                                 (activeTheme.body_scale || "md") === sc.id
-                                  ? "bg-stone-900 dark:bg-white text-white dark:text-stone-900"
+                                  ? "bg-[var(--storefront-accent)] text-white"
                                   : "hover:opacity-75"
                               }`}
                             >
@@ -705,15 +739,15 @@ export default function HomePage() {
                           ))}
                         </div>
 
-                        <div className="inline-flex items-center rounded-full border border-stone-300 dark:border-white/20 bg-white dark:bg-stone-800 p-0.5">
+                        <div className="inline-flex items-center rounded-full bg-[var(--storefront-background)] p-1">
                           {(["left", "center"] as const).map((al) => (
                             <button
                               key={al}
                               type="button"
                               onClick={() => updateTheme({ hero_align: al })}
-                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                              className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                                 (activeTheme.hero_align || "left") === al
-                                  ? "bg-stone-900 dark:bg-white text-white dark:text-stone-900"
+                                  ? "bg-[var(--storefront-accent)] text-white"
                                   : "hover:opacity-75"
                               }`}
                             >
@@ -728,10 +762,10 @@ export default function HomePage() {
                               key={m.id}
                               type="button"
                               onClick={() => updateTheme({ hero_style: m.id })}
-                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold border ${
+                              className={`rounded-full px-3 py-1 text-xs font-semibold ${
                                 activeTheme.hero_style === m.id
-                                  ? "border-[var(--storefront-accent)] bg-stone-900 text-white dark:bg-white dark:text-stone-950"
-                                  : "border-stone-300 dark:border-white/20 bg-white/80 dark:bg-stone-800"
+                                  ? "bg-[var(--storefront-accent)] text-white"
+                                  : "bg-[var(--storefront-background)] text-[var(--storefront-ink)] hover:brightness-95"
                               }`}
                             >
                               {m.label}
@@ -742,7 +776,7 @@ export default function HomePage() {
                     )}
 
                     {sectionId === "feed" && (
-                      <div className="flex flex-wrap items-center gap-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         {FEED_MODELS.map((m) => (
                           <button
                             key={m.id}
@@ -760,25 +794,24 @@ export default function HomePage() {
                                 },
                               });
                             }}
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold border ${
+                            className={`rounded-full px-3 py-1 text-xs font-semibold ${
                               activeCatalogLayout === m.id
-                                ? "border-[var(--storefront-accent)] bg-stone-900 text-white dark:bg-white dark:text-stone-950"
-                                : "border-stone-300 dark:border-white/20 bg-white/80 dark:bg-stone-800"
+                                ? "bg-[var(--storefront-accent)] text-white"
+                                : "bg-[var(--storefront-background)] text-[var(--storefront-ink)] hover:brightness-95"
                             }`}
                           >
                             {m.label}
                           </button>
                         ))}
-                        <span className="mx-0.5 text-[10px] opacity-40">|</span>
                         {CARD_MODELS.map((c) => (
                           <button
                             key={c.id}
                             type="button"
                             onClick={() => updateTheme({ card_style: c.id })}
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold border ${
+                            className={`rounded-full px-3 py-1 text-xs font-semibold ${
                               activeTheme.card_style === c.id
-                                ? "border-[var(--storefront-accent)] bg-[var(--storefront-accent)] text-white"
-                                : "border-stone-300 dark:border-white/20 bg-white/80 dark:bg-stone-800"
+                                ? "bg-[var(--storefront-accent)] text-white"
+                                : "bg-[var(--storefront-background)] text-[var(--storefront-ink)] hover:brightness-95"
                             }`}
                           >
                             {c.label}
@@ -788,7 +821,7 @@ export default function HomePage() {
                     )}
 
                     {/* Universal Section Tone Picker */}
-                    <div className="inline-flex items-center rounded-full border border-stone-300 dark:border-white/20 bg-white dark:bg-stone-800 p-0.5">
+                    <div className="inline-flex flex-wrap items-center rounded-full bg-[var(--storefront-background)] p-1">
                       {TONE_OPTIONS.map((t) => (
                         <button
                           key={t.id}
@@ -796,7 +829,7 @@ export default function HomePage() {
                           onClick={() =>
                             updateSectionMeta(sectionId, { tone: t.id })
                           }
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                             tone === t.id
                               ? "bg-[var(--storefront-accent)] text-white"
                               : "hover:opacity-75"
@@ -809,7 +842,7 @@ export default function HomePage() {
 
                     {/* Section Vertical Spacing Picker */}
                     {!managesOwnPadding && (
-                      <div className="inline-flex items-center rounded-full border border-stone-300 dark:border-white/20 bg-white dark:bg-stone-800 p-0.5">
+                      <div className="inline-flex items-center rounded-full bg-[var(--storefront-background)] p-1">
                         {SPACING_OPTIONS.map((sp) => (
                           <button
                             key={sp.id}
@@ -817,9 +850,9 @@ export default function HomePage() {
                             onClick={() =>
                               updateSectionMeta(sectionId, { spacing: sp.id })
                             }
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                               spacing === sp.id
-                                ? "bg-stone-900 dark:bg-white text-white dark:text-stone-900"
+                                ? "bg-[var(--storefront-accent)] text-white"
                                 : "hover:opacity-75"
                             }`}
                           >
@@ -830,16 +863,16 @@ export default function HomePage() {
                     )}
 
                     {/* Per-Section Move Up/Down/Remove Controls */}
-                    <div className="inline-flex items-center gap-1 rounded-full border border-stone-300 dark:border-white/20 bg-white dark:bg-stone-800 p-0.5">
+                    <div className="inline-flex items-center gap-1 rounded-full bg-[var(--storefront-background)] p-1">
                       <button
                         type="button"
                         disabled={idx === 0}
                         onClick={() => handleCanvasSectionAction("move-up", sectionId)}
                         aria-label={`Geser atas ${SECTION_TITLE_MAP[sectionId]}`}
                         title="Geser ke atas"
-                        className="rounded-full p-1 disabled:opacity-30 hover:text-[var(--storefront-accent)]"
+                        className="rounded-full p-1.5 disabled:opacity-30 hover:text-[var(--storefront-accent)]"
                       >
-                        <ArrowUp className="h-3 w-3" />
+                        <ArrowUp className="h-3.5 w-3.5" />
                       </button>
                       <button
                         type="button"
@@ -847,9 +880,9 @@ export default function HomePage() {
                         onClick={() => handleCanvasSectionAction("move-down", sectionId)}
                         aria-label={`Geser bawah ${SECTION_TITLE_MAP[sectionId]}`}
                         title="Geser ke bawah"
-                        className="rounded-full p-1 disabled:opacity-30 hover:text-[var(--storefront-accent)]"
+                        className="rounded-full p-1.5 disabled:opacity-30 hover:text-[var(--storefront-accent)]"
                       >
-                        <ArrowDown className="h-3 w-3" />
+                        <ArrowDown className="h-3.5 w-3.5" />
                       </button>
                       <button
                         type="button"
@@ -857,9 +890,9 @@ export default function HomePage() {
                         onClick={() => handleCanvasSectionAction("remove", sectionId)}
                         aria-label={`Hapus ${SECTION_TITLE_MAP[sectionId]}`}
                         title="Hapus section"
-                        className="rounded-full p-1 text-rose-500 disabled:opacity-30 hover:bg-rose-500/10"
+                        className="rounded-full p-1.5 text-rose-500 disabled:opacity-30 hover:bg-rose-500/10"
                       >
-                        <Trash2 className="h-3 w-3" />
+                        <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
 
@@ -880,11 +913,11 @@ export default function HomePage() {
         {isCanvasMode && availableCanvasToAdd.length > 0 && (
           <section
             aria-label="Tambah section di Mode Kanvas"
-            className="border-t border-dashed border-[var(--storefront-accent)] bg-[var(--storefront-surface)] py-8 px-4 sm:px-8"
+            className="bg-[var(--storefront-surface)] py-8 px-4 sm:px-8"
           >
             <div className="mx-auto max-w-[1600px] space-y-3">
-              <p className="text-xs font-bold uppercase tracking-wider text-[var(--storefront-accent)]">
-                + Tambah Section Lain ke Kanvas
+              <p className="text-xs sm:text-sm font-semibold text-[var(--storefront-accent)]">
+                + Tambah Section
               </p>
               <div className="flex flex-wrap gap-2">
                 {availableCanvasToAdd.map((sec) => (
@@ -892,9 +925,9 @@ export default function HomePage() {
                     key={sec.id}
                     type="button"
                     onClick={() => handleCanvasSectionAction("add", sec.id)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-[var(--storefront-accent)] bg-[var(--storefront-background)] px-3.5 py-2 text-xs font-semibold text-[var(--storefront-ink)] hover:border-solid hover:text-[var(--storefront-accent)] transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--storefront-background)] px-4 py-2 text-xs sm:text-sm font-semibold text-[var(--storefront-ink)] hover:text-[var(--storefront-accent)] transition-colors"
                   >
-                    <Plus className="h-3.5 w-3.5 text-[var(--storefront-accent)]" />
+                    <Plus className="h-4 w-4 text-[var(--storefront-accent)]" />
                     <span>{sec.title}</span>
                   </button>
                 ))}

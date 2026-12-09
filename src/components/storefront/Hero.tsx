@@ -24,10 +24,10 @@ interface HeroProps {
 }
 
 const HEADING_SCALE_CLASSES: Record<HeadingScaleOption, string> = {
-  sm: "text-3xl sm:text-4xl lg:text-5xl leading-[1.16] sm:leading-[1.14]",
-  md: "text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.15] sm:leading-[1.12]",
-  lg: "text-4xl sm:text-6xl lg:text-[4.25rem] leading-[1.15] sm:leading-[1.12]",
-  xl: "text-5xl sm:text-7xl lg:text-[5rem] leading-[1.14] sm:leading-[1.1]",
+  sm: "text-[1.45rem] sm:text-3xl lg:text-4xl leading-[1.18] sm:leading-[1.14]",
+  md: "text-[1.65rem] sm:text-4xl lg:text-5xl leading-[1.16] sm:leading-[1.12]",
+  lg: "text-[1.8rem] sm:text-5xl lg:text-[4rem] leading-[1.15] sm:leading-[1.12]",
+  xl: "text-[2rem] sm:text-6xl lg:text-[4.75rem] leading-[1.14] sm:leading-[1.1]",
 };
 
 const BODY_SCALE_CLASSES: Record<BodyScaleOption, string> = {
@@ -106,6 +106,10 @@ export function Hero({
   };
 
   const handleToggleCanvas = () => {
+    if (isCataloveLandingPage) {
+      router.push("/canvas");
+      return;
+    }
     if (onToggleCanvasMode) {
       onToggleCanvasMode();
     } else if (typeof window !== "undefined") {
@@ -171,19 +175,19 @@ export function Hero({
         <button
           type="button"
           onClick={handleToggleCanvas}
-          className={`touch-target inline-flex items-center justify-center gap-2 rounded-full border px-6 py-3.5 text-sm font-semibold transition-colors ${
+          className={`touch-target inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition-all ${
             isCanvasMode
-              ? "border-[var(--storefront-accent)] bg-[var(--color-surface-tint)] text-[var(--storefront-accent)]"
-              : "border-[var(--storefront-line)] text-[var(--storefront-ink)] hover:bg-[var(--storefront-surface)]"
+              ? "bg-[var(--storefront-accent)] text-white"
+              : "bg-[var(--storefront-surface)] text-[var(--storefront-ink)] hover:brightness-95"
           }`}
         >
           <Sliders aria-hidden="true" className="h-4 w-4" />
-          <span>{isCataloveLandingPage && !isCanvasMode ? "Coba Mode Kanvas" : "Mode Kanvas"}</span>
+          <span>Canvas Mode</span>
         </button>
       )}
 
       {isCanvasMode ? (
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--storefront-line)] px-4 py-2.5 text-[var(--storefront-ink)]">
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--storefront-surface)] px-4 py-2.5 text-[var(--storefront-ink)]">
           <input
             type="text"
             value={secondaryCta}
@@ -194,13 +198,13 @@ export function Hero({
             size={Math.max(6, secondaryCta.length + 1)}
             className="bg-transparent text-center text-sm font-semibold focus:outline-none"
           />
-          <ArrowDown aria-hidden="true" className="h-3.5 w-3.5 opacity-60" />
+          <ArrowDown aria-hidden="true" className="h-4 w-4 opacity-60" />
         </div>
       ) : (
         <button
           type="button"
           onClick={scrollToDiscovery}
-          className="touch-target inline-flex items-center justify-center gap-2 rounded-full border border-[var(--storefront-line)] px-5 py-3.5 text-sm font-semibold text-[var(--storefront-ink)] hover:bg-[var(--storefront-surface)]"
+          className="touch-target inline-flex items-center justify-center gap-2 rounded-full bg-[var(--storefront-surface)] px-5 py-3 text-sm font-semibold text-[var(--storefront-ink)] hover:brightness-95 transition-all"
         >
           <span>{secondaryCta || "Sample"}</span>
           <ArrowDown aria-hidden="true" className="h-4 w-4" />
@@ -211,43 +215,48 @@ export function Hero({
 
   if (isCataloveLandingPage && heroStyle === "bento_grid") {
     return (
-      <section className="relative isolate overflow-hidden border-b border-[var(--storefront-line)] bg-[var(--storefront-background)] py-12 sm:py-20">
+      <section className="relative isolate overflow-hidden border-b border-black/[0.04] dark:border-white/[0.06] bg-[var(--storefront-background)] py-10 sm:py-20">
         <div className="pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full bg-[var(--color-surface-tint)] blur-3xl" />
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-[1fr_0.9fr] lg:gap-16 lg:px-12">
-          <div className={`relative z-10 order-1 flex flex-col gap-6 ${isCentered ? "items-center text-center" : "items-start text-left"}`}>
-            <div className="space-y-4">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-8 lg:grid-cols-[1fr_0.9fr] lg:gap-16 lg:px-12">
+          <div className={`relative z-10 order-1 flex min-w-0 max-w-full flex-col gap-6 ${isCentered ? "items-center text-center" : "items-start text-left"}`}>
+            <div className="min-w-0 w-full space-y-4">
               {isCanvasMode ? (
                 <textarea rows={2} value={title} onChange={(e) => updateHeroField("hero_title", e.target.value)} aria-label="Edit judul utama Hero" className={`w-full max-w-2xl resize-none rounded-xl border border-dashed border-[var(--storefront-accent)] bg-white/70 px-3 py-2 font-serif font-medium tracking-tight text-[var(--storefront-ink)] focus:outline-none ${headingSizeClass}`} />
-              ) : <h1 data-gsap-title className={`max-w-2xl font-serif font-medium tracking-[-0.035em] text-[var(--storefront-ink)] ${headingSizeClass}`}>{title}</h1>}
+              ) : <h1 data-gsap-title className={`max-w-2xl break-words font-serif font-medium tracking-[-0.03em] text-[var(--storefront-ink)] ${headingSizeClass}`}>{title}</h1>}
               {isCanvasMode ? (
                 <input value={subtitle} onChange={(e) => updateHeroField("hero_subtitle", e.target.value)} aria-label="Edit subjudul Hero" className={`w-full max-w-xl rounded-xl border border-dashed border-[var(--storefront-accent)] bg-white/70 px-3 py-2 text-[var(--storefront-ink)] focus:outline-none ${bodySizeClass}`} />
-              ) : <p className={`max-w-xl text-[var(--storefront-ink)] opacity-75 ${bodySizeClass}`}>{subtitle}</p>}
+              ) : <p className={`max-w-xl break-words text-[var(--storefront-ink)] opacity-80 ${bodySizeClass}`}>{subtitle}</p>}
             </div>
             {renderActionButtons(isCentered)}
-            <p className="text-xs text-[var(--storefront-ink)] opacity-55">{PUBLIC_SIGNUP_ENABLED ? "Mulai gratis · batas jelas · tanpa tagihan otomatis" : "Jelajahi demo · pendaftaran menyusul · biaya tertulis sebelum mulai"}</p>
+            <p className="text-xs sm:text-sm text-[var(--storefront-ink)] opacity-70">{PUBLIC_SIGNUP_ENABLED ? "Mulai gratis · tanpa tagihan otomatis" : "Jelajahi demo · biaya tertulis sebelum mulai"}</p>
           </div>
 
-          <div aria-label="Pratinjau gaya Catalove" className="relative order-2 mx-auto w-full max-w-xl">
-            <div className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-white via-slate-100 to-emerald-50/70 blur-xl" />
-            <div className="relative overflow-hidden rounded-[1.6rem] border border-white bg-white/85 p-4 shadow-[0_30px_90px_-42px_rgba(15,23,42,.3)] backdrop-blur sm:p-6">
-              <div className="flex items-center justify-between border-b border-slate-200/80 pb-4">
-                <div className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-[#9db9ab]" /><span className="font-serif text-lg text-slate-800">catalove</span></div>
-                <span className="text-[10px] uppercase tracking-[.2em] text-slate-400">Katalog · Catalove</span>
+          <div aria-label="Pratinjau gaya Catalove" className="relative order-2 mx-auto w-full min-w-0 max-w-xl">
+            <div className="relative overflow-hidden rounded-3xl bg-[var(--storefront-surface)] p-4 sm:p-6">
+              <div className="flex items-center justify-between gap-2 pb-3.5">
+                <div className="flex items-center gap-2 min-w-0"><span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--storefront-accent)]" /><span className="font-serif text-lg text-[var(--storefront-ink)]">catalove</span></div>
+                <span className="text-xs uppercase tracking-[.14em] text-[var(--storefront-ink)] opacity-60 shrink-0">Katalog</span>
               </div>
-              <div className="grid grid-cols-[1.1fr_.9fr] gap-3 pt-4 sm:gap-4">
-                <div className="flex min-h-48 flex-col justify-between rounded-2xl bg-[#f4f5f3] p-4 sm:min-h-60 sm:p-6">
-                  <span className="text-[10px] uppercase tracking-[.22em] text-slate-400">Produk / 01</span>
-                  <div><p className="font-serif text-2xl leading-tight text-slate-800 sm:text-4xl">Produkmu,<br/>mudah ditemukan.</p><div className="mt-4 h-px w-12 bg-[#7f9f8d]" /></div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1.1fr_.9fr] sm:gap-4">
+                <div className="flex min-h-40 min-w-0 flex-col justify-between rounded-2xl bg-[var(--storefront-background)] p-4 sm:min-h-56 sm:p-6">
+                  <span className="text-xs uppercase tracking-[.16em] text-[var(--storefront-ink)] opacity-55">Produk</span>
+                  <div><p className="font-serif text-2xl leading-tight text-[var(--storefront-ink)] sm:text-3xl">Produkmu,<br/>mudah dicari.</p><div className="mt-4 h-px w-12 bg-[var(--storefront-accent)] opacity-60" /></div>
                 </div>
-                <div className="flex flex-col gap-3">
-                  <div className="flex flex-1 flex-col justify-between rounded-2xl border border-slate-200 bg-gradient-to-br from-white via-slate-100 to-[#edf3ef] p-4">
-                    <span className="text-[10px] uppercase tracking-[.2em] text-slate-400">Warna / 02</span>
-                    <div className="flex gap-2">{["#f8f9f8", "#d9dedb", "#aebbb4", "#71877a", "#26342d"].map((color) => <span key={color} className="h-6 w-6 rounded-full border border-black/5 shadow-sm sm:h-8 sm:w-8" style={{ backgroundColor: color }} />)}</div>
+                <div className="flex min-w-0 flex-col gap-3">
+                  <div className="flex flex-1 min-w-0 flex-col justify-between gap-3 rounded-2xl bg-[var(--storefront-background)] p-4">
+                    <span className="text-xs uppercase tracking-[.16em] text-[var(--storefront-ink)] opacity-55">Warna</span>
+                    <div className="flex flex-wrap gap-2">{["#f4f5f3", "#d9dedb", "#aebbb4", "#71877a", "#26342d"].map((color) => <span key={color} className="h-6 w-6 rounded-full sm:h-7 sm:w-7" style={{ backgroundColor: color }} />)}</div>
                   </div>
-                  <div className="rounded-2xl bg-[#edf2ee] p-4"><span className="text-[10px] uppercase tracking-[.2em] text-slate-400">Katalog / 03</span><p className="mt-3 font-serif text-lg text-slate-700">Banyak produk, satu tempat.</p><div className="mt-3 flex gap-2"><span className="h-1.5 w-14 rounded-full bg-[#829a8b]"/><span className="h-1.5 w-8 rounded-full bg-slate-300"/><span className="h-1.5 w-5 rounded-full bg-slate-200"/></div></div>
+                  <div className="min-w-0 rounded-2xl bg-[var(--storefront-background)] p-4">
+                    <span className="text-xs uppercase tracking-[.16em] text-[var(--storefront-ink)] opacity-55">Layout</span>
+                    <p className="mt-2 font-serif text-lg text-[var(--storefront-ink)]">Satu link.</p>
+                  </div>
                 </div>
               </div>
-              <div className="mt-4 flex items-center justify-between rounded-xl border border-slate-200/80 px-4 py-3"><span className="text-xs text-slate-500">Cari, pilih, lalu hubungi penjual.</span><span className="rounded-full bg-[#71877a] px-3 py-1.5 text-[10px] font-medium text-white">Jelajahi</span></div>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[var(--storefront-background)] px-4 py-3">
+                <span className="text-xs sm:text-sm text-[var(--storefront-ink)] opacity-75">Pilih, lalu tanya toko.</span>
+                <span className="rounded-full bg-[var(--storefront-accent)] px-3.5 py-1 text-xs font-semibold text-white">Jelajahi</span>
+              </div>
             </div>
           </div>
         </div>
@@ -259,9 +268,9 @@ export function Hero({
   if (heroStyle === "minimal_center") {
     const centerBlock = heroAlign !== "left";
     return (
-      <section className="relative isolate border-b border-[var(--storefront-line)] py-16 sm:py-24 transition-colors">
+      <section className="relative isolate border-b border-black/[0.04] dark:border-white/[0.06] py-14 sm:py-24 transition-colors">
         <div
-          className={`mx-auto max-w-5xl px-4 sm:px-8 flex flex-col gap-6 ${
+          className={`mx-auto max-w-5xl px-4 sm:px-8 flex min-w-0 flex-col gap-6 ${
             centerBlock ? "items-center text-center" : "items-start text-left"
           }`}
         >
@@ -278,7 +287,7 @@ export function Hero({
           ) : (
             <h1
               data-gsap-title
-              className={`max-w-4xl pb-1 font-serif font-medium tracking-tight text-[var(--storefront-ink)] ${headingSizeClass}`}
+              className={`max-w-4xl break-words pb-1 font-serif font-medium tracking-tight text-[var(--storefront-ink)] ${headingSizeClass}`}
             >
               {title}
             </h1>
@@ -296,7 +305,7 @@ export function Hero({
             />
           ) : (
             <p
-              className={`max-w-2xl text-[var(--storefront-ink)] opacity-80 ${bodySizeClass}`}
+              className={`max-w-2xl break-words text-[var(--storefront-ink)] opacity-80 ${bodySizeClass}`}
             >
               {subtitle}
             </p>
@@ -305,7 +314,7 @@ export function Hero({
           {renderActionButtons(centerBlock)}
 
           {featuredProducts.length > 0 && (
-            <div className="w-full pt-8">
+            <div className="w-full pt-6">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 {featuredProducts.map((p) => {
                   const img =
@@ -315,9 +324,9 @@ export function Hero({
                     <Link
                       key={p.id}
                       href={`/product/${p.slug}`}
-                      className="group block text-left space-y-2"
+                      className="group block min-w-0 text-left space-y-2"
                     >
-                      <div className="relative aspect-[3/4] rounded-lg overflow-hidden bg-[var(--storefront-surface)]">
+                      <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-[var(--storefront-surface)]">
                         <ProductImage
                           src={img}
                           alt={p.name}
@@ -325,7 +334,7 @@ export function Hero({
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
                       </div>
-                      <div className="flex items-baseline justify-between gap-2">
+                      <div className="flex items-baseline justify-between gap-2 min-w-0">
                         <p className="font-serif text-sm font-medium line-clamp-1 text-[var(--storefront-ink)]">
                           {p.name}
                         </p>
@@ -345,15 +354,15 @@ export function Hero({
   }
 
   return (
-    <section className="relative isolate border-b border-[var(--storefront-line)] py-12 sm:py-20 transition-colors">
+    <section className="relative isolate border-b border-black/[0.04] dark:border-white/[0.06] py-10 sm:py-20 transition-colors">
       <div className="mx-auto grid max-w-[1600px] grid-cols-1 items-center gap-10 px-4 sm:px-8 lg:grid-cols-12 lg:gap-14 lg:px-12">
         {/* Copy & CTA */}
         <div
-          className={`relative z-10 order-2 flex flex-col gap-6 lg:col-span-6 lg:gap-7 ${
+          className={`relative z-10 order-2 flex min-w-0 flex-col gap-6 lg:col-span-6 lg:gap-7 ${
             isCentered ? "items-center text-center" : "items-start text-left"
           } ${isSplitReverse ? "lg:order-2" : "lg:order-1"}`}
         >
-          <div className="space-y-4 w-full">
+          <div className="space-y-4 w-full min-w-0">
             {isCanvasMode ? (
               <textarea
                 rows={3}
@@ -367,7 +376,7 @@ export function Hero({
             ) : (
               <h1
                 data-gsap-title
-                className={`max-w-2xl pb-1 font-serif font-medium tracking-[-0.02em] text-[var(--storefront-ink)] ${headingSizeClass} ${
+                className={`max-w-2xl break-words pb-1 font-serif font-medium tracking-[-0.02em] text-[var(--storefront-ink)] ${headingSizeClass} ${
                   isCentered ? "mx-auto" : ""
                 }`}
               >
@@ -387,7 +396,7 @@ export function Hero({
               />
             ) : (
               <p
-                className={`max-w-md text-[var(--storefront-ink)] opacity-80 ${bodySizeClass} ${
+                className={`max-w-md break-words text-[var(--storefront-ink)] opacity-80 ${bodySizeClass} ${
                   isCentered ? "mx-auto" : ""
                 }`}
               >

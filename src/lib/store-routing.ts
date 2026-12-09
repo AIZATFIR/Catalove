@@ -1,8 +1,13 @@
 export const DEFAULT_STORE_SLUG = "catalove";
+export const CANVAS_SANDBOX_SLUG = "canvas-sandbox";
 export const DEFAULT_STORE_ID = "00000000-0000-4000-8000-000000000001";
 
 export function isCataloveShowcaseStoreSlug(storeSlug: string): boolean {
   return storeSlug === DEFAULT_STORE_SLUG;
+}
+
+export function isCanvasSandboxPath(pathname: string): boolean {
+  return pathname === "/canvas" || pathname.startsWith("/canvas/");
 }
 
 export function isTenantStorefrontPath(pathname: string): boolean {
@@ -29,6 +34,7 @@ export function getStorefrontNavigationLinks(pathname: string) {
 }
 
 export function getStoreSlugFromPath(pathname: string): string {
+  if (isCanvasSandboxPath(pathname)) return CANVAS_SANDBOX_SLUG;
   const [, prefix, rawSlug] = pathname.split("/");
   if (prefix !== "s" || !rawSlug) return DEFAULT_STORE_SLUG;
   return /^[a-z0-9](?:[a-z0-9-]{0,48}[a-z0-9])?$/.test(rawSlug) ? rawSlug : DEFAULT_STORE_SLUG;

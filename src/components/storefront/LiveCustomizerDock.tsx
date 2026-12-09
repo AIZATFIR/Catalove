@@ -26,6 +26,7 @@ import { useBusinessSettings } from "@/hooks/useBusinessSettings";
 import { useStorefrontEditorAccess } from "@/hooks/useStorefrontEditorAccess";
 import {
   readBusinessSettings,
+  hasSavedCanvasSandbox,
   retryBusinessSettingsSync,
   saveBusinessSettings,
 } from "@/lib/business-settings";
@@ -56,7 +57,7 @@ import {
   openCataloveWhatsApp,
 } from "@/components/storefront/PricingSection";
 import { getAllowedStorefrontSections } from "@/lib/storefront-sections";
-import { isTenantStorefrontPath } from "@/lib/store-routing";
+import { isCanvasSandboxPath, isTenantStorefrontPath } from "@/lib/store-routing";
 import type {
   BodyScaleOption,
   BusinessSettings,
@@ -176,12 +177,13 @@ const HEADING_FONTS: { id: FontHeadingOption; label: string }[] = [
 
 export function LiveCustomizerDock() {
   const settings = useBusinessSettings();
-  const pathname = usePathname();
+  const pathname = usePathname() || "/";
   const canEditStorefront = useStorefrontEditorAccess();
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<DockTab>("posisi");
   const [isCanvasMode, setIsCanvasMode] = useState(false);
+  const [hasSavedCanvas, setHasSavedCanvas] = useState(false);
   const [applyingPreset, setApplyingPreset] = useState<IndustryPreset | null>(
     null
   );
@@ -231,7 +233,17 @@ export function LiveCustomizerDock() {
     };
   }, []);
 
-  const isTenantStorefront = isTenantStorefrontPath(pathname || "/");
+  useEffect(() => {
+    setHasSavedCanvas(hasSavedCanvasSandbox());
+    const onSettingsChange = () => setHasSavedCanvas(hasSavedCanvasSandbox());
+    window.addEventListener("catalove-settings-change", onSettingsChange);
+    return () => {
+      window.removeEventListener("catalove-settings-change", onSettingsChange);
+    };
+  }, [pathname]);
+
+  const isTenantStorefront = isTenantStorefrontPath(pathname);
+  const isCanvasSandbox = isCanvasSandboxPath(pathname);
 
   useEffect(() => {
     if (!isTenantStorefront || (syncStatus !== "saving" && syncStatus !== "error")) return;
@@ -302,12 +314,12 @@ export function LiveCustomizerDock() {
     ink: activeTheme.custom_colors?.ink || presetBasePalette.ink,
   };
 
-  if (pathname !== "/" && !isTenantStorefront) return null;
+  if (pathname !== "/" && !isCanvasSandbox && !isTenantStorefront) return null;
   if (!canEditStorefront) return null;
 
   const handleToggleCanvas = () => {
-    if (pathname !== "/" && !isTenantStorefront) {
-      router.push("/#canvas");
+    if (!isCanvasSandbox && !isTenantStorefront) {
+      router.push("/canvas");
       return;
     }
     window.dispatchEvent(new CustomEvent("catalove-toggle-canvas"));
@@ -537,119 +549,140 @@ export function LiveCustomizerDock() {
     if (normalized) handleUpdateCustomColor(field, normalized);
   };
 
+  if (pathname === "/") {
+    return (
+      <div className="fixed bottom-4 left-4 z-40">
+        <button
+          type="button"
+          onClick={() => router.push("/canvas")}
+          className="touch-target group inline-flex items-center gap-2.5 rounded-full bg-[var(--storefront-surface)]/95 px-4 py-2.5 text-sm font-semibold text-[var(--storefront-ink)] shadow-lg shadow-black/[0.08] backdrop-blur-md hover:brightness-95 active:scale-95 transition-all"
+          aria-label="Canvas Mode"
+        >
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--storefront-accent)] text-white">
+            <Sliders className="h-3.5 w-3.5" />
+          </span>
+          <span>Canvas Mode</span>
+          {hasSavedCanvas && (
+            <span className="h-2 w-2 rounded-full bg-[var(--storefront-accent)]" title="Perubahan Canvas tersimpan" />
+          )}
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <div className="fixed bottom-4 left-4 z-40">
+    <div className="fixed bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-auto z-40 pointer-events-none">
       {!isOpen ? (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="pointer-events-auto inline-flex">
           <button
             type="button"
             onClick={() => setIsOpen(true)}
-            className="touch-target group inline-flex items-center gap-2 rounded-full border border-stone-200/80 dark:border-white/15 bg-white/95 dark:bg-stone-900/95 px-3.5 py-2 text-xs font-bold text-stone-900 dark:text-stone-100 shadow-xl backdrop-blur-xl hover:scale-[1.03] active:scale-95 transition-all"
-            aria-label="Kanvas & Tema"
-          >
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--storefront-accent)] text-white shadow-sm">
-              <Palette className="h-3.5 w-3.5" />
-            </span>
-            <span>Kanvas &amp; Tema</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleToggleCanvas}
-            className={`touch-target inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold shadow-xl backdrop-blur-xl transition-all ${
+            className={`touch-target group inline-flex items-center gap-2.5 rounded-full px-4 py-2.5 text-sm font-semibold shadow-lg shadow-black/[0.1] backdrop-blur-md hover:brightness-95 active:scale-95 transition-all ${
               isCanvasMode
-                ? "border-[var(--storefront-accent)] bg-[var(--storefront-accent)] text-white"
-                : "border-stone-200/80 dark:border-white/15 bg-white/95 dark:bg-stone-900/95 text-stone-900 dark:text-stone-100 hover:border-[var(--storefront-accent)]"
+                ? "bg-[var(--storefront-accent)] text-white"
+                : "bg-[var(--storefront-surface)]/95 text-[var(--storefront-ink)]"
             }`}
+            aria-label="Canvas Mode"
           >
-            <Sliders className="h-3.5 w-3.5" />
-            <span>Mode Kanvas: {isCanvasMode ? "ON" : "OFF"}</span>
+            <Sliders className="h-4 w-4" />
+            <span>Canvas Mode</span>
+            {isCanvasMode && (
+              <span className="h-2 w-2 rounded-full bg-white/90" />
+            )}
           </button>
         </div>
       ) : (
         <aside
-          aria-label="Canvas Studio Dock"
-          className="w-[calc(100vw-2rem)] max-w-sm rounded-3xl border border-stone-200/90 dark:border-white/15 bg-white/95 dark:bg-[#1E1815]/95 p-4 text-stone-900 dark:text-stone-100 shadow-2xl backdrop-blur-2xl space-y-3.5 animate-slide-up max-h-[84vh] overflow-y-auto"
+          aria-label="Canvas Mode"
+          className="pointer-events-auto w-full sm:w-[23rem] max-w-[calc(100vw-1.5rem)] rounded-3xl bg-[var(--storefront-background)]/95 p-4 text-[var(--storefront-ink)] shadow-2xl shadow-black/15 backdrop-blur-2xl space-y-3.5 animate-slide-up max-h-[78dvh] overflow-y-auto overflow-x-hidden"
         >
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-stone-200/70 dark:border-white/10 pb-3">
-            <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--storefront-accent)] text-white">
-                <Palette className="h-3.5 w-3.5" />
+          <div className="flex items-center justify-between gap-2 pb-2 border-b border-black/[0.05] dark:border-white/[0.08]">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--storefront-accent)] text-white">
+                <Palette className="h-4 w-4" />
               </span>
-              <div>
-                <h2 className="font-serif text-sm font-bold leading-none">
-                  Canvas Studio
-                </h2>
-                <p className="text-[10px] text-stone-500 dark:text-stone-400 mt-0.5">
-                  Atur posisi, warna &amp; model katalog
-                </p>
-              </div>
+              <h2 className="font-serif text-base font-bold leading-none truncate">
+                Canvas Mode
+              </h2>
             </div>
-            <button
-              type="button"
-              onClick={() => setIsOpen(false)}
-              className="rounded-full p-1.5 text-stone-500 hover:bg-stone-100 dark:hover:bg-white/10"
-              aria-label="Tutup"
-            >
-              <X className="h-4 w-4" />
-            </button>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleToggleCanvas}
+                className={`rounded-full px-3 py-1 text-xs font-semibold transition-all ${
+                  isCanvasMode
+                    ? "bg-[var(--storefront-accent)] text-white"
+                    : "bg-[var(--storefront-surface)] text-[var(--storefront-ink)]"
+                }`}
+              >
+                {isCanvasMode ? "Edit" : "Preview"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                className="rounded-full p-2 text-[var(--storefront-muted)] hover:bg-black/[0.05] dark:hover:bg-white/[0.08]"
+                aria-label="Tutup"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
           </div>
 
-          <div className="flex items-center justify-between gap-2 text-[10px]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span
               role="status"
-              className={`font-semibold ${
+              className={`font-medium ${
                 !isTenantStorefront
-                  ? "text-stone-500 dark:text-stone-400"
+                  ? "text-[var(--storefront-muted)]"
                   : syncStatus === "error"
                     ? "text-rose-600 dark:text-rose-400"
                     : syncStatus === "saving"
                       ? "text-amber-700 dark:text-amber-300"
-                      : "text-stone-500 dark:text-stone-400"
+                      : "text-[var(--storefront-muted)]"
               }`}
             >
               {!isTenantStorefront
-                ? "Mode Demo · tersimpan di browser"
+                ? "Sandbox lokal"
                 : syncStatus === "saving"
                   ? "Menyimpan..."
                   : syncStatus === "saved"
                     ? "Tersimpan"
                     : syncStatus === "error"
-                      ? "Gagal menyimpan ke server"
-                      : "Draft tersimpan di perangkat"}
+                      ? "Gagal simpan"
+                      : "Draft perangkat"}
             </span>
-            {hasUnpublishedSections && (
+            {isTenantStorefront && hasUnpublishedSections && (
               <button
                 type="button"
                 onClick={handlePublishDraft}
-                className="rounded-full bg-[var(--storefront-accent)] px-2.5 py-0.5 text-[10px] font-bold text-white hover:opacity-90"
+                className="rounded-full bg-[var(--storefront-accent)] px-3 py-1 text-xs font-semibold text-white hover:opacity-90"
               >
-                Terapkan draft ke katalog
+                Terapkan
               </button>
             )}
           </div>
 
           {isTenantStorefront && syncStatus === "error" && (
-            <div role="alert" className="rounded-xl bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-amber-800 dark:text-amber-200 space-y-2">
+            <div role="alert" className="rounded-2xl bg-amber-500/10 px-3 py-2.5 text-xs leading-relaxed text-amber-800 dark:text-amber-200 space-y-2">
               <p>
-                Perubahan tetap tersimpan di perangkat ini, tetapi belum tersinkron ke server. Periksa koneksi atau sesi admin.
+                Tersimpan lokal, belum sinkron ke server.
               </p>
               <button
                 type="button"
                 disabled={retryingSync}
                 onClick={() => void handleRetrySync()}
-                className="inline-flex items-center gap-1 rounded-full border border-amber-700/40 bg-white/80 dark:bg-stone-900 px-2.5 py-1 text-[10px] font-bold text-amber-900 dark:text-amber-100 hover:opacity-90 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/80 dark:bg-stone-900 px-3 py-1 text-xs font-semibold text-amber-900 dark:text-amber-100 hover:opacity-90 disabled:opacity-50"
               >
-                <RefreshCw className={`h-3 w-3 ${retryingSync ? "animate-spin" : ""}`} />
-                <span>{retryingSync ? "Mencoba..." : "Coba simpan lagi"}</span>
+                <RefreshCw className={`h-3.5 w-3.5 ${retryingSync ? "animate-spin" : ""}`} />
+                <span>{retryingSync ? "Mencoba..." : "Coba lagi"}</span>
               </button>
             </div>
           )}
 
           {sectionRecovery.recovered && (
-            <p role="status" className="rounded-xl border border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-white/5 px-3 py-2 text-[11px] text-stone-700 dark:text-stone-200">
-              Sebagian susunan section lama yang tidak valid dipulihkan otomatis agar katalog tetap tampil rapi.
+            <p role="status" className="rounded-2xl bg-[var(--storefront-surface)] px-3 py-2 text-xs text-[var(--storefront-ink)]">
+              Susunan section dipulihkan otomatis.
             </p>
           )}
 
@@ -658,12 +691,12 @@ export function LiveCustomizerDock() {
           </p>
 
           {/* 4 Studio Tabs */}
-          <div className="grid grid-cols-4 gap-1 rounded-2xl bg-stone-100 dark:bg-white/5 p-1">
+          <div className="grid grid-cols-4 gap-1 rounded-2xl bg-[var(--storefront-surface)] p-1">
             {(
               [
                 { id: "posisi", label: "Section" },
                 { id: "warna", label: "Warna" },
-                { id: "model", label: "Tipografi" },
+                { id: "model", label: "Font" },
                 { id: "brand", label: "Brand" },
               ] as { id: DockTab; label: string }[]
             ).map((tab) => (
@@ -671,10 +704,10 @@ export function LiveCustomizerDock() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`rounded-xl py-1.5 text-[11px] font-bold transition-all ${
+                className={`rounded-xl py-2 text-xs sm:text-sm font-semibold transition-all ${
                   activeTab === tab.id
-                    ? "bg-white dark:bg-stone-800 text-stone-950 dark:text-white shadow-sm"
-                    : "text-stone-500 dark:text-stone-400 hover:text-stone-900"
+                    ? "bg-[var(--storefront-background)] text-[var(--storefront-ink)] shadow-sm"
+                    : "text-[var(--storefront-muted)] hover:text-[var(--storefront-ink)]"
                 }`}
               >
                 {tab.label}
@@ -684,65 +717,44 @@ export function LiveCustomizerDock() {
 
           {/* TAB 1: SECTION & POSISI */}
           {activeTab === "posisi" && (
-            <div className="space-y-3.5">
-              <button
-                type="button"
-                onClick={handleToggleCanvas}
-                className={`w-full flex items-center justify-between rounded-2xl border px-3.5 py-2.5 text-xs font-bold transition-all ${
-                  isCanvasMode
-                    ? "border-[var(--storefront-accent)] bg-[var(--color-surface-tint)] text-[var(--storefront-accent)]"
-                    : "border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-white/5"
-                }`}
-              >
-                <span>Mode Kanvas (Edit Langsung di Web)</span>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] ${
-                    isCanvasMode
-                      ? "bg-[var(--storefront-accent)] text-white"
-                      : "bg-stone-300 dark:bg-white/20 text-stone-700 dark:text-stone-200"
-                  }`}
-                >
-                  {isCanvasMode ? "AKTIF" : "NONAKTIF"}
-                </span>
-              </button>
-
+            <div className="space-y-4">
               {/* Active Sections */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                  <span>Section Draft ({sectionOrder.length})</span>
-                  <div className="flex items-center gap-1.5">
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[var(--storefront-muted)]">
+                  <span>Section ({sectionOrder.length})</span>
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
                       disabled={sectionHistory.past.length === 0}
                       onClick={handleUndoSection}
-                      aria-label="Urungkan perubahan section"
-                      className="rounded-md border border-stone-200 dark:border-white/15 p-1 text-stone-700 dark:text-stone-200 disabled:opacity-30 hover:border-[var(--storefront-accent)]"
+                      aria-label="Undo"
+                      className="rounded-lg bg-[var(--storefront-surface)] p-1.5 text-[var(--storefront-ink)] disabled:opacity-30"
                     >
-                      <Undo2 className="h-3 w-3" />
+                      <Undo2 className="h-3.5 w-3.5" />
                     </button>
                     <button
                       type="button"
                       disabled={sectionHistory.future.length === 0}
                       onClick={handleRedoSection}
-                      aria-label="Ulangi perubahan section"
-                      className="rounded-md border border-stone-200 dark:border-white/15 p-1 text-stone-700 dark:text-stone-200 disabled:opacity-30 hover:border-[var(--storefront-accent)]"
+                      aria-label="Redo"
+                      className="rounded-lg bg-[var(--storefront-surface)] p-1.5 text-[var(--storefront-ink)] disabled:opacity-30"
                     >
-                      <Redo2 className="h-3 w-3" />
+                      <Redo2 className="h-3.5 w-3.5" />
                     </button>
                     <button
                       type="button"
                       onClick={handleLoadShowcaseSections}
-                      className="text-[10px] font-semibold text-[var(--storefront-accent)] hover:underline normal-case ml-1"
+                      className="rounded-full bg-[var(--storefront-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--storefront-accent)]"
                     >
-                      Preset lengkap
+                      Lengkap
                     </button>
                     {sectionOrder.length > 1 && (
                       <button
                         type="button"
                         onClick={handleResetHeroOnly}
-                        className="text-[10px] font-semibold text-rose-500 hover:underline normal-case"
+                        className="rounded-full bg-[var(--storefront-surface)] px-2.5 py-1 text-xs font-semibold text-rose-500"
                       >
-                        Hero saja
+                        Reset
                       </button>
                     )}
                   </div>
@@ -751,9 +763,9 @@ export function LiveCustomizerDock() {
                   {sectionOrder.map((secId, idx) => (
                     <div
                       key={secId}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-stone-200 dark:border-white/10 bg-stone-50/70 dark:bg-white/5 px-3 py-1.5 text-xs"
+                      className="flex items-center justify-between gap-2 rounded-2xl bg-[var(--storefront-surface)] px-3 py-2 text-sm"
                     >
-                      <span className="font-semibold truncate">
+                      <span className="font-medium truncate min-w-0">
                         {idx + 1}. {SECTION_LABELS[secId]}
                       </span>
                       <div className="flex items-center gap-1 shrink-0">
@@ -762,27 +774,27 @@ export function LiveCustomizerDock() {
                           disabled={idx === 0}
                           onClick={() => handleSectionOrderChange("move-up", secId)}
                           aria-label={`Geser atas ${SECTION_LABELS[secId]}`}
-                          className="rounded-lg p-1 border border-stone-200 dark:border-white/15 disabled:opacity-30 hover:border-[var(--storefront-accent)]"
+                          className="rounded-lg p-1.5 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] disabled:opacity-30"
                         >
-                          <ArrowUp className="h-3 w-3" />
+                          <ArrowUp className="h-3.5 w-3.5" />
                         </button>
                         <button
                           type="button"
                           disabled={idx === sectionOrder.length - 1}
                           onClick={() => handleSectionOrderChange("move-down", secId)}
                           aria-label={`Geser bawah ${SECTION_LABELS[secId]}`}
-                          className="rounded-lg p-1 border border-stone-200 dark:border-white/15 disabled:opacity-30 hover:border-[var(--storefront-accent)]"
+                          className="rounded-lg p-1.5 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] disabled:opacity-30"
                         >
-                          <ArrowDown className="h-3 w-3" />
+                          <ArrowDown className="h-3.5 w-3.5" />
                         </button>
                         <button
                           type="button"
                           disabled={sectionOrder.length <= 1}
                           onClick={() => handleRemoveSection(secId)}
                           aria-label={`Hapus ${SECTION_LABELS[secId]}`}
-                          className="rounded-lg p-1 border border-stone-200 dark:border-white/15 text-rose-500 disabled:opacity-30 hover:border-rose-400"
+                          className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-500/10 disabled:opacity-30"
                         >
-                          <Trash2 className="h-3 w-3" />
+                          <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     </div>
@@ -792,9 +804,9 @@ export function LiveCustomizerDock() {
 
               {/* Add Section Pills */}
               {availableToAdd.length > 0 && (
-                <div className="space-y-1.5">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                    + Tambah Section Baru
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold text-[var(--storefront-muted)]">
+                    + Tambah Section
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {availableToAdd.map((sec) => (
@@ -802,9 +814,9 @@ export function LiveCustomizerDock() {
                         key={sec.id}
                         type="button"
                         onClick={() => handleAddSection(sec.id)}
-                        className="inline-flex items-center gap-1 rounded-full border border-dashed border-[var(--storefront-accent)] bg-white/80 dark:bg-stone-900 px-2.5 py-1 text-[10px] font-bold text-[var(--storefront-accent)] hover:bg-[var(--color-surface-tint)] transition-colors"
+                        className="inline-flex items-center gap-1 rounded-full bg-[var(--storefront-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--storefront-accent)] hover:brightness-95 transition-all"
                       >
-                        <Plus className="h-3 w-3" />
+                        <Plus className="h-3.5 w-3.5" />
                         <span>{sec.title}</span>
                       </button>
                     ))}
@@ -813,8 +825,8 @@ export function LiveCustomizerDock() {
               )}
 
               {/* Hero Positioning & Model */}
-              <div className="space-y-1.5">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-[var(--storefront-muted)]">
                   Model Hero
                 </p>
                 <div className="grid grid-cols-3 gap-1.5">
@@ -825,10 +837,10 @@ export function LiveCustomizerDock() {
                         key={hero.id}
                         type="button"
                         onClick={() => updateTheme({ hero_style: hero.id })}
-                        className={`rounded-xl px-2 py-1.5 text-[10px] font-bold border text-center transition-all ${
+                        className={`rounded-xl px-2 py-2 text-xs font-semibold text-center transition-all ${
                           active
-                            ? "border-[var(--storefront-accent)] bg-[var(--color-surface-tint)] text-[var(--storefront-accent)]"
-                            : "border-stone-200 dark:border-white/10 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-white/5"
+                            ? "bg-[var(--storefront-accent)] text-white"
+                            : "bg-[var(--storefront-surface)] text-[var(--storefront-ink)] hover:brightness-95"
                         }`}
                       >
                         {hero.label}
@@ -844,17 +856,17 @@ export function LiveCustomizerDock() {
           {activeTab === "warna" && (
             <div className="space-y-4">
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                  <span>Palet Preset</span>
-                  <span className="font-mono text-[9px] text-[var(--storefront-accent)]">
+                <div className="flex items-center justify-between text-xs font-semibold text-[var(--storefront-muted)]">
+                  <span>Palet</span>
+                  <span className="text-xs text-[var(--storefront-accent)]">
                     {activeTheme.custom_colors?.enabled
-                      ? "Custom Hex"
+                      ? "Custom"
                       : COLOR_SWATCHES.find(
                           (c) => c.id === activeTheme.color_theme
                         )?.label || activeTheme.color_theme}
                   </span>
                 </div>
-                <div className="flex items-center justify-between gap-1.5 rounded-2xl bg-stone-100/80 dark:bg-white/5 p-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[var(--storefront-surface)] p-2.5">
                   {COLOR_SWATCHES.map((swatch) => {
                     const active =
                       !activeTheme.custom_colors?.enabled &&
@@ -866,15 +878,15 @@ export function LiveCustomizerDock() {
                         onClick={() => handleUpdateColorSwatch(swatch.id)}
                         title={swatch.label}
                         aria-label={swatch.label}
-                        className={`relative flex h-8 w-8 items-center justify-center rounded-full border-2 transition-transform hover:scale-110 ${
+                        className={`relative flex h-8 w-8 items-center justify-center rounded-full transition-transform hover:scale-110 ${
                           active
-                            ? "border-stone-900 dark:border-white scale-110 shadow-md"
-                            : "border-white/70"
+                            ? "ring-2 ring-[var(--storefront-ink)] scale-110"
+                            : ""
                         }`}
                         style={{ backgroundColor: swatch.hex }}
                       >
                         {active && (
-                          <Check className="h-3.5 w-3.5 text-white stroke-[3]" />
+                          <Check className="h-4 w-4 text-white stroke-[3]" />
                         )}
                       </button>
                     );
@@ -883,10 +895,10 @@ export function LiveCustomizerDock() {
               </div>
 
               {/* Custom Brand Palette Builder */}
-              <div className="space-y-2.5 rounded-2xl border border-stone-200/80 dark:border-white/10 bg-stone-50/70 dark:bg-white/[0.03] p-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-stone-600 dark:text-stone-300">
-                    Kustom Warna Sendiri
+              <div className="space-y-2.5 rounded-2xl bg-[var(--storefront-surface)] p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[var(--storefront-muted)]">
+                    Warna Kustom
                   </span>
                   {activeTheme.custom_colors?.enabled && (
                     <button
@@ -895,10 +907,10 @@ export function LiveCustomizerDock() {
                         setColorDrafts({});
                         updateTheme({ custom_colors: undefined });
                       }}
-                      className="inline-flex items-center gap-1 text-[10px] font-bold text-[var(--storefront-accent)] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--storefront-accent)] hover:underline"
                     >
-                      <RotateCcw className="h-2.5 w-2.5" />
-                      <span>Reset ke Palet Preset</span>
+                      <RotateCcw className="h-3 w-3" />
+                      <span>Reset</span>
                     </button>
                   )}
                 </div>
@@ -906,10 +918,10 @@ export function LiveCustomizerDock() {
                 <div className="grid grid-cols-2 gap-2">
                   {(
                     [
-                      { key: "accent", label: "Warna Utama" },
-                      { key: "bg", label: "Warna Latar" },
-                      { key: "surface", label: "Warna Kartu" },
-                      { key: "ink", label: "Warna Teks" },
+                      { key: "accent", label: "Aksen" },
+                      { key: "bg", label: "Latar" },
+                      { key: "surface", label: "Kartu" },
+                      { key: "ink", label: "Teks" },
                     ] as {
                       key: "accent" | "bg" | "surface" | "ink";
                       label: string;
@@ -919,7 +931,7 @@ export function LiveCustomizerDock() {
                     return (
                       <label
                         key={item.key}
-                        className="flex items-center gap-2 rounded-xl border border-stone-200 dark:border-white/15 bg-white dark:bg-stone-900 p-2 cursor-pointer"
+                        className="flex min-w-0 items-center gap-2 rounded-xl bg-[var(--storefront-background)] p-2 cursor-pointer"
                       >
                         <input
                           type="color"
@@ -929,8 +941,8 @@ export function LiveCustomizerDock() {
                           }
                           className="h-6 w-6 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0"
                         />
-                        <div className="min-w-0">
-                          <p className="text-[10px] font-bold truncate">
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-semibold truncate">
                             {item.label}
                           </p>
                           <input
@@ -941,7 +953,7 @@ export function LiveCustomizerDock() {
                             aria-label={`${item.label} dalam hex`}
                             maxLength={7}
                             spellCheck={false}
-                            className="w-[5.5rem] bg-transparent font-mono text-[10px] uppercase text-stone-500 outline-none focus:text-stone-900 dark:focus:text-white"
+                            className="w-full min-w-0 bg-transparent font-mono text-xs uppercase text-[var(--storefront-muted)] outline-none focus:text-[var(--storefront-ink)]"
                           />
                         </div>
                       </label>
@@ -952,14 +964,14 @@ export function LiveCustomizerDock() {
             </div>
           )}
 
-          {/* TAB 3: MODEL */}
+          {/* TAB 3: MODEL & FONT */}
           {activeTab === "model" && (
-            <div className="space-y-3.5">
+            <div className="space-y-4">
               {/* Catalog Layout Mode */}
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                  <LayoutGrid className="h-3 w-3 text-[var(--storefront-accent)]" />
-                  <span>Model Katalog</span>
+              <div className="space-y-2">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--storefront-muted)]">
+                  <LayoutGrid className="h-3.5 w-3.5 text-[var(--storefront-accent)]" />
+                  <span>Layout</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {SCROLL_MODES.map((mode) => {
@@ -971,10 +983,10 @@ export function LiveCustomizerDock() {
                         key={mode.id}
                         type="button"
                         onClick={() => handleUpdateScrollMode(mode.id, mode.cols)}
-                        className={`rounded-xl px-2.5 py-1.5 text-[11px] font-bold border transition-all ${
+                        className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
                           active
-                            ? "border-[var(--storefront-accent)] bg-[var(--color-surface-tint)] text-[var(--storefront-accent)]"
-                            : "border-stone-200 dark:border-white/10 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-white/5"
+                            ? "bg-[var(--storefront-accent)] text-white"
+                            : "bg-[var(--storefront-surface)] text-[var(--storefront-ink)] hover:brightness-95"
                         }`}
                       >
                         {mode.label}
@@ -985,9 +997,9 @@ export function LiveCustomizerDock() {
               </div>
 
               {/* Card Style */}
-              <div className="space-y-1.5">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                  Model Kartu Produk
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-[var(--storefront-muted)]">
+                  Kartu
                 </p>
                 <div className="grid grid-cols-4 gap-1.5">
                   {CARD_STYLES.map((card) => {
@@ -997,10 +1009,10 @@ export function LiveCustomizerDock() {
                         key={card.id}
                         type="button"
                         onClick={() => updateTheme({ card_style: card.id })}
-                        className={`rounded-xl px-2 py-1.5 text-[11px] font-bold border text-center transition-all ${
+                        className={`rounded-xl px-2 py-2 text-xs font-semibold text-center transition-all ${
                           active
-                            ? "border-[var(--storefront-accent)] bg-stone-900 text-white dark:bg-white dark:text-stone-900"
-                            : "border-stone-200 dark:border-white/15 hover:bg-stone-100 dark:hover:bg-white/5"
+                            ? "bg-[var(--storefront-accent)] text-white"
+                            : "bg-[var(--storefront-surface)] text-[var(--storefront-ink)] hover:brightness-95"
                         }`}
                       >
                         {card.label}
@@ -1011,10 +1023,10 @@ export function LiveCustomizerDock() {
               </div>
 
               {/* Font Heading */}
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                  <Type className="h-3 w-3 text-[var(--storefront-accent)]" />
-                  <span>Font Heading</span>
+              <div className="space-y-2">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--storefront-muted)]">
+                  <Type className="h-3.5 w-3.5 text-[var(--storefront-accent)]" />
+                  <span>Font Judul</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {HEADING_FONTS.map((font) => {
@@ -1024,10 +1036,10 @@ export function LiveCustomizerDock() {
                         key={font.id}
                         type="button"
                         onClick={() => updateTheme({ font_heading: font.id })}
-                        className={`rounded-lg px-2.5 py-1 text-[11px] font-bold border transition-all ${
+                        className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
                           active
-                            ? "border-[var(--storefront-accent)] bg-stone-900 text-white dark:bg-white dark:text-stone-900"
-                            : "border-stone-200 dark:border-white/15 hover:bg-stone-100 dark:hover:bg-white/5"
+                            ? "bg-[var(--storefront-accent)] text-white"
+                            : "bg-[var(--storefront-surface)] text-[var(--storefront-ink)] hover:brightness-95"
                         }`}
                       >
                         {font.label}
@@ -1037,13 +1049,13 @@ export function LiveCustomizerDock() {
                 </div>
               </div>
 
-              {/* Font Body & Typography Scale + Align */}
-              <div className="grid grid-cols-2 gap-2.5">
+              {/* Font Body & Align */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                  <p className="text-xs font-semibold text-[var(--storefront-muted)]">
                     Font Teks
                   </p>
-                  <div className="flex flex-wrap gap-1">
+                  <div className="flex flex-wrap gap-1.5">
                     {BODY_FONTS.map((font) => {
                       const active = activeTheme.font_body === font.id;
                       return (
@@ -1051,10 +1063,10 @@ export function LiveCustomizerDock() {
                           key={font.id}
                           type="button"
                           onClick={() => updateTheme({ font_body: font.id })}
-                          className={`rounded-lg px-2 py-1 text-[10px] font-bold border transition-all ${
+                          className={`rounded-xl px-2.5 py-1.5 text-xs font-semibold transition-all ${
                             active
-                              ? "border-[var(--storefront-accent)] bg-stone-900 text-white dark:bg-white dark:text-stone-900"
-                              : "border-stone-200 dark:border-white/15 hover:bg-stone-100 dark:hover:bg-white/5"
+                              ? "bg-[var(--storefront-accent)] text-white"
+                              : "bg-[var(--storefront-surface)] text-[var(--storefront-ink)] hover:brightness-95"
                           }`}
                         >
                           {font.label}
@@ -1065,10 +1077,10 @@ export function LiveCustomizerDock() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                  <p className="text-xs font-semibold text-[var(--storefront-muted)]">
                     Rata Hero
                   </p>
-                  <div className="grid grid-cols-2 gap-1">
+                  <div className="grid grid-cols-2 gap-1.5">
                     {(
                       [
                         { id: "left", label: "Kiri" },
@@ -1081,10 +1093,10 @@ export function LiveCustomizerDock() {
                           key={al.id}
                           type="button"
                           onClick={() => updateTheme({ hero_align: al.id })}
-                          className={`rounded-lg px-2 py-1 text-[10px] font-bold border transition-all ${
+                          className={`rounded-xl px-2.5 py-1.5 text-xs font-semibold transition-all ${
                             active
-                              ? "border-[var(--storefront-accent)] bg-stone-900 text-white dark:bg-white dark:text-stone-900"
-                              : "border-stone-200 dark:border-white/15 hover:bg-stone-100 dark:hover:bg-white/5"
+                              ? "bg-[var(--storefront-accent)] text-white"
+                              : "bg-[var(--storefront-surface)] text-[var(--storefront-ink)] hover:brightness-95"
                           }`}
                         >
                           {al.label}
@@ -1095,10 +1107,10 @@ export function LiveCustomizerDock() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                    Ukuran Judul
+                  <p className="text-xs font-semibold text-[var(--storefront-muted)]">
+                    Skala Judul
                   </p>
                   <div className="grid grid-cols-4 gap-1">
                     {HEADING_SCALES.map((sc) => {
@@ -1109,10 +1121,10 @@ export function LiveCustomizerDock() {
                           key={sc.id}
                           type="button"
                           onClick={() => updateTheme({ heading_scale: sc.id })}
-                          className={`rounded-lg py-1 text-[10px] font-bold border text-center transition-all ${
+                          className={`rounded-xl py-1.5 text-xs font-semibold text-center transition-all ${
                             active
-                              ? "border-[var(--storefront-accent)] bg-[var(--storefront-accent)] text-white"
-                              : "border-stone-200 dark:border-white/15 hover:bg-stone-100 dark:hover:bg-white/5"
+                              ? "bg-[var(--storefront-accent)] text-white"
+                              : "bg-[var(--storefront-surface)] text-[var(--storefront-ink)] hover:brightness-95"
                           }`}
                         >
                           {sc.label}
@@ -1123,8 +1135,8 @@ export function LiveCustomizerDock() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                    Ukuran Teks
+                  <p className="text-xs font-semibold text-[var(--storefront-muted)]">
+                    Skala Teks
                   </p>
                   <div className="grid grid-cols-3 gap-1">
                     {BODY_SCALES.map((sc) => {
@@ -1134,10 +1146,10 @@ export function LiveCustomizerDock() {
                           key={sc.id}
                           type="button"
                           onClick={() => updateTheme({ body_scale: sc.id })}
-                          className={`rounded-lg py-1 text-[10px] font-bold border text-center transition-all ${
+                          className={`rounded-xl py-1.5 text-xs font-semibold text-center transition-all ${
                             active
-                              ? "border-[var(--storefront-accent)] bg-[var(--storefront-accent)] text-white"
-                              : "border-stone-200 dark:border-white/15 hover:bg-stone-100 dark:hover:bg-white/5"
+                              ? "bg-[var(--storefront-accent)] text-white"
+                              : "bg-[var(--storefront-surface)] text-[var(--storefront-ink)] hover:brightness-95"
                           }`}
                         >
                           {sc.label}
@@ -1149,9 +1161,9 @@ export function LiveCustomizerDock() {
               </div>
 
               {/* Sample Presets */}
-              <div className="space-y-1.5">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                  Sample Industri
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-[var(--storefront-muted)]">
+                  Preset
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {PRESET_OPTIONS.map((preset) => {
@@ -1163,13 +1175,13 @@ export function LiveCustomizerDock() {
                         type="button"
                         disabled={applyingPreset !== null}
                         onClick={() => void handleApplyPreset(preset.id)}
-                        className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold border transition-all ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all ${
                           active
-                            ? "border-[var(--storefront-accent)] bg-[var(--storefront-accent)] text-white shadow-sm"
-                            : "border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-white/5 hover:border-stone-400"
+                            ? "bg-[var(--storefront-accent)] text-white"
+                            : "bg-[var(--storefront-surface)] text-[var(--storefront-ink)] hover:brightness-95"
                         }`}
                       >
-                        {loading && <Loader2 className="h-3 w-3 animate-spin" />}
+                        {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                         <span>{preset.label}</span>
                       </button>
                     );
@@ -1182,8 +1194,8 @@ export function LiveCustomizerDock() {
           {/* TAB 4: BRAND */}
           {activeTab === "brand" && (
             <div className="space-y-3">
-              <div className="space-y-1">
-                <label className="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[var(--storefront-muted)]">
                   Nama Brand
                 </label>
                 <input
@@ -1195,14 +1207,14 @@ export function LiveCustomizerDock() {
                       store_name: e.target.value,
                     })
                   }
-                  placeholder="Catalove"
-                  className="w-full rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-stone-900 px-3 py-2 text-xs font-semibold focus:border-[var(--storefront-accent)] focus:outline-none"
+                  placeholder="Brand Kamu"
+                  className="w-full rounded-xl bg-[var(--storefront-surface)] px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-1 focus:ring-[var(--storefront-accent)]"
                 />
               </div>
 
-              <div className="space-y-1">
-                <label className="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                  Tagline Hero
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[var(--storefront-muted)]">
+                  Judul Hero
                 </label>
                 <textarea
                   rows={2}
@@ -1213,14 +1225,14 @@ export function LiveCustomizerDock() {
                       hero_title: e.target.value,
                     })
                   }
-                  placeholder="Simple yet interesting catalog for your brand."
-                  className="w-full rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-stone-900 px-3 py-2 text-xs font-medium focus:border-[var(--storefront-accent)] focus:outline-none"
+                  placeholder="Katalog produk brandmu."
+                  className="w-full rounded-xl bg-[var(--storefront-surface)] px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-1 focus:ring-[var(--storefront-accent)]"
                 />
               </div>
 
-              <div className="space-y-1">
-                <label className="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                  Subjudul Hero
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[var(--storefront-muted)]">
+                  Subjudul
                 </label>
                 <input
                   type="text"
@@ -1231,29 +1243,29 @@ export function LiveCustomizerDock() {
                       hero_subtitle: e.target.value,
                     })
                   }
-                  placeholder="Pesan Catalove mu untuk brand mu sendiri."
-                  className="w-full rounded-xl border border-stone-200 dark:border-white/15 bg-stone-50 dark:bg-stone-900 px-3 py-2 text-xs focus:border-[var(--storefront-accent)] focus:outline-none"
+                  placeholder="Ubah warna, font, tata letak."
+                  className="w-full rounded-xl bg-[var(--storefront-surface)] px-3 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-[var(--storefront-accent)]"
                 />
               </div>
             </div>
           )}
 
           {/* Footer Shortcuts */}
-          <div className="flex items-center gap-2 pt-2 border-t border-stone-200/70 dark:border-white/10">
+          <div className="flex items-center gap-2 pt-2 border-t border-black/[0.05] dark:border-white/[0.08]">
             <Link
               href="/bio"
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-300 dark:border-white/15 py-2.5 px-3 text-xs font-bold hover:bg-stone-100 dark:hover:bg-white/10 transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--storefront-surface)] py-2.5 px-3.5 text-sm font-semibold hover:brightness-95 transition-all"
             >
-              <QrCode className="h-3.5 w-3.5 text-[var(--storefront-accent)]" />
+              <QrCode className="h-4 w-4 text-[var(--storefront-accent)]" />
               <span>Bio</span>
             </Link>
             <button
               type="button"
               onClick={() => openCataloveWhatsApp()}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--storefront-accent)] py-2.5 px-3 text-xs font-bold text-white shadow-sm hover:opacity-95 transition-opacity"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--storefront-accent)] py-2.5 px-3.5 text-sm font-semibold text-white hover:opacity-95 transition-opacity"
             >
-              <span>Pesan Desain Ini</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <span>Tanya Paket</span>
+              <ArrowRight className="h-4 w-4" />
             </button>
           </div>
         </aside>

@@ -33,20 +33,20 @@ export const Footer: React.FC = () => {
       ];
 
   return (
-    <footer className="border-t border-[#DBD0C5]/40 bg-[#FCFAF6] py-10 text-[#55464B] sm:py-12 dark:border-white/10 dark:bg-[#1A1412] dark:text-[#E8DDD4] transition-colors">
-      <div className="max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-12 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-1">
-          <span className="font-serif text-2xl font-semibold tracking-tight text-[#4D3040] dark:text-[#FAF4EE]">
+    <footer className="border-t border-black/[0.04] dark:border-white/[0.06] bg-[var(--storefront-surface)] py-10 text-[var(--storefront-ink)] sm:py-12 transition-colors">
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-12 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between min-w-0">
+        <div className="min-w-0 space-y-1.5">
+          <span className="font-serif text-2xl font-semibold tracking-tight text-[var(--storefront-ink)]">
             {storeName}
           </span>
-          <p className="text-xs text-[#67575B] dark:text-[#D8CBC0]">
+          <p className="break-words text-sm text-[var(--storefront-muted)]">
             {isTenantStore
               ? settings.store_tagline || `Katalog resmi ${storeName}.`
               : "Katalog produk yang rapi dan mudah dicari."}
           </p>
         </div>
 
-        <nav className="flex flex-wrap items-center gap-6 text-xs font-semibold">
+        <nav className="flex flex-wrap items-center gap-5 sm:gap-6 text-sm font-medium min-w-0">
           {footerLinks.map((link) => (
             <Link key={link.href} href={link.href} className="hover:text-[var(--storefront-accent)] transition-colors">
               {link.label}
@@ -57,14 +57,14 @@ export const Footer: React.FC = () => {
               href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-full bg-[var(--storefront-accent)] px-4 py-2 text-white font-bold hover:opacity-90 transition-opacity"
+              className="rounded-full bg-[var(--storefront-accent)] px-4 py-2 text-sm text-white font-semibold hover:opacity-90 transition-opacity"
             >
-              {isTenantStore ? `WhatsApp ${storeName}` : "Tanya paket Catalove"}
+              {isTenantStore ? `WhatsApp ${storeName}` : "Tanya Paket"}
             </a>
           )}
         </nav>
       </div>
-      <p className="mx-auto mt-6 max-w-[1600px] px-4 text-center text-[11px] text-[#85777A] sm:px-8 lg:px-12 dark:text-[#B9AAA2]">
+      <p className="mx-auto mt-8 max-w-[1600px] px-4 text-center text-xs text-[var(--storefront-muted)] sm:px-8 lg:px-12">
         Powered by Catalove
       </p>
     </footer>

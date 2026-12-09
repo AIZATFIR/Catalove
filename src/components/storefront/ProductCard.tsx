@@ -22,27 +22,27 @@ import { useCart } from "@/context/CartContext";
 const QUICK_SAMPLE_PHOTOS = [
   {
     label: "Apparel",
-    url: "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=1000&q=80",
+    url: "/demo-assets/apparel-sample.svg",
   },
   {
-    label: "Kopi",
-    url: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1000&q=80",
-  },
-  {
-    label: "Parfum",
-    url: "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=1000&q=80",
+    label: "Keramik",
+    url: "/demo-assets/ceramic-sample.svg",
   },
   {
     label: "Tas Kanvas",
-    url: "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=1000&q=80",
+    url: "/demo-assets/carry-sample.svg",
   },
   {
-    label: "Sneakers",
-    url: "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=1000&q=80",
+    label: "Alas Kaki",
+    url: "/demo-assets/footwear-sample.svg",
   },
   {
-    label: "Gift Box",
-    url: "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=1000&q=80",
+    label: "Hampers",
+    url: "/demo-assets/hampers-sample.svg",
+  },
+  {
+    label: "Studio",
+    url: "/demo-assets/studio-preview.svg",
   },
 ];
 
@@ -140,11 +140,11 @@ export function ProductCard({
   const cardContainerClasses: Record<string, string> = {
     clean_flat: "transition-colors",
     minimal_mono:
-      "rounded-none border-b border-[var(--storefront-line)] pb-3 transition-colors",
+      "rounded-none border-b border-black/[0.05] dark:border-white/[0.07] pb-3 transition-colors",
     modern_glass:
       "rounded-xl overflow-hidden bg-[var(--storefront-surface)] transition-colors",
     bordered_clay:
-      "rounded-xl overflow-hidden border border-[var(--storefront-line)] bg-[var(--storefront-background)] transition-colors",
+      "rounded-xl overflow-hidden border border-black/[0.06] dark:border-white/[0.08] bg-[var(--storefront-surface)] transition-colors",
   };
 
   const frameRoundedClass =
@@ -214,7 +214,7 @@ export function ProductCard({
       {isCanvasMode && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="mb-2 flex items-center justify-between gap-1 rounded-xl bg-stone-900 px-1.5 py-1 text-[10px] font-bold text-white shadow-sm"
+          className="mb-2 flex items-center justify-between gap-1 rounded-xl bg-stone-900 px-2 py-1 text-xs font-semibold text-white"
         >
           <div className="flex items-center gap-0.5">
             <button
@@ -305,7 +305,7 @@ export function ProductCard({
             className="absolute inset-0 z-30 flex flex-col justify-between bg-stone-950/90 p-2.5 text-white backdrop-blur-md"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-stone-200">
+              <span className="text-xs font-semibold uppercase tracking-wider text-stone-200">
                 Pilih Foto
               </span>
               <button
@@ -337,7 +337,7 @@ export function ProductCard({
                       alt={preset.label}
                       className="h-11 w-full object-cover"
                     />
-                    <span className="block truncate bg-black/75 px-1 py-0.5 text-[9px] font-semibold">
+                    <span className="block truncate bg-black/75 px-1 py-0.5 text-xs font-semibold">
                       {preset.label}
                     </span>
                   </button>
@@ -357,12 +357,12 @@ export function ProductCard({
                   }
                 }}
                 placeholder="https://url-foto..."
-                className="min-w-0 flex-1 rounded-lg border border-white/20 bg-white/10 px-2 py-1 text-[10px] text-white placeholder:text-stone-400 focus:border-[var(--storefront-accent)] focus:outline-none"
+                className="min-w-0 flex-1 rounded-lg bg-white/15 px-2.5 py-1.5 text-xs text-white placeholder:text-stone-400 focus:outline-none"
               />
               <button
                 type="button"
                 onClick={() => commitPhotoUrl(draftPhotoUrl)}
-                className="shrink-0 rounded-lg bg-[var(--storefront-accent)] px-2 py-1 text-[10px] font-bold text-white hover:opacity-90"
+                className="shrink-0 rounded-lg bg-[var(--storefront-accent)] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
               >
                 Pakai
               </button>
@@ -391,12 +391,12 @@ export function ProductCard({
         {(badgeText || hasDiscount) && (
           <div className="pointer-events-none absolute top-2.5 left-2.5 flex flex-col gap-1 items-start z-10">
             {badgeText && (
-              <span className="rounded-full bg-black/70 px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-white">
+              <span className="rounded-full bg-black/70 px-2.5 py-0.5 text-xs font-semibold tracking-wide text-white">
                 {badgeText}
               </span>
             )}
             {hasDiscount && (
-              <span className="rounded-full bg-rose-600 px-2.5 py-0.5 text-[10px] font-bold text-white">
+              <span className="rounded-full bg-rose-600 px-2.5 py-0.5 text-xs font-bold text-white">
                 -{discountPct}%
               </span>
             )}
@@ -452,7 +452,7 @@ export function ProductCard({
                 e.stopPropagation();
                 addItem(product, undefined, 1);
               }}
-              className="ml-auto flex items-center gap-1 rounded-full bg-[var(--storefront-accent)] px-3 py-1.5 text-[10px] font-bold text-white shadow-md hover:opacity-95 active:scale-95 transition-all"
+              className="ml-auto flex items-center gap-1.5 rounded-full bg-[var(--storefront-accent)] px-3.5 py-1.5 text-xs font-semibold text-white hover:opacity-95 active:scale-95 transition-all"
             >
               <ShoppingBag className="w-3 h-3" />
               <span>+ Bag</span>
@@ -467,7 +467,7 @@ export function ProductCard({
           onClick={(e) => e.stopPropagation()}
           className={`${isFlushCard ? "px-3 pb-3 pt-2.5" : "pt-2.5"} space-y-1.5`}
         >
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 min-w-0">
             <input
               type="text"
               value={draftBadge}
@@ -477,11 +477,11 @@ export function ProductCard({
                 if (e.key === "Enter") e.currentTarget.blur();
               }}
               aria-label="Badge produk"
-              placeholder="Label (mis. Best)"
-              className="w-24 rounded-lg border border-stone-200 dark:border-white/15 bg-white dark:bg-stone-900 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-stone-700 dark:text-stone-200 focus:border-[var(--storefront-accent)] focus:outline-none"
+              placeholder="Label"
+              className="w-20 rounded-lg bg-[var(--storefront-background)] px-2.5 py-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--storefront-ink)] focus:outline-none"
             />
-            <div className="flex flex-1 items-center rounded-lg border border-stone-200 dark:border-white/15 bg-white dark:bg-stone-900 px-2 py-1 focus-within:border-[var(--storefront-accent)]">
-              <span className="mr-1 text-[10px] font-bold text-stone-400">{currency}</span>
+            <div className="flex min-w-0 flex-1 items-center rounded-lg bg-[var(--storefront-background)] px-2.5 py-1.5">
+              <span className="mr-1 text-xs font-semibold opacity-60">{currency}</span>
               <input
                 type="text"
                 inputMode="numeric"
@@ -492,7 +492,7 @@ export function ProductCard({
                   if (e.key === "Enter") e.currentTarget.blur();
                 }}
                 aria-label="Harga produk"
-                className="w-full min-w-0 bg-transparent text-xs font-bold text-[var(--storefront-ink)] focus:outline-none"
+                className="w-full min-w-0 bg-transparent text-xs sm:text-sm font-semibold text-[var(--storefront-ink)] focus:outline-none"
               />
             </div>
           </div>
@@ -507,16 +507,16 @@ export function ProductCard({
             }}
             aria-label="Nama produk"
             placeholder="Nama produk..."
-            className="w-full rounded-lg border border-stone-200 dark:border-white/15 bg-white dark:bg-stone-900 px-2.5 py-1.5 font-serif text-sm font-medium text-[var(--storefront-ink)] focus:border-[var(--storefront-accent)] focus:outline-none"
+            className="w-full rounded-lg bg-[var(--storefront-background)] px-2.5 py-1.5 font-serif text-sm sm:text-base font-medium text-[var(--storefront-ink)] focus:outline-none"
           />
         </div>
       ) : (
         <Link
           href={`/product/${product.slug}`}
-          className={`block ${isFlushCard ? "px-3 pb-3 pt-2.5" : "pt-2.5"}`}
+          className={`block min-w-0 ${isFlushCard ? "px-3 pb-3 pt-2.5" : "pt-2.5"}`}
         >
-          <div className="flex items-baseline justify-between gap-2">
-            <h3 className="font-serif text-sm sm:text-base font-medium leading-snug text-[var(--storefront-ink)] transition-colors group-hover:text-[var(--storefront-accent)] line-clamp-1">
+          <div className="flex items-baseline justify-between gap-2 min-w-0">
+            <h3 className="min-w-0 font-serif text-sm sm:text-base font-medium leading-snug text-[var(--storefront-ink)] transition-colors group-hover:text-[var(--storefront-accent)] line-clamp-1">
               {product.name}
             </h3>
             <span className="shrink-0 text-xs sm:text-sm font-semibold tabular-nums text-[var(--storefront-ink)]">
@@ -524,7 +524,7 @@ export function ProductCard({
             </span>
           </div>
           {hasDiscount && (
-            <p className="text-right text-[10px] text-stone-400 line-through">
+            <p className="text-right text-xs text-stone-400 line-through">
               {formatPrice(product.compare_at_price!, currency)}
             </p>
           )}

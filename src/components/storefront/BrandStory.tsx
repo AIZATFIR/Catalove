@@ -98,17 +98,17 @@ export function BrandStory({ isCanvasMode = false }: BrandStoryProps) {
         </div>
 
         {/* Acquisition CTA */}
-        <div className="max-w-xl space-y-6">
+        <div className="max-w-xl min-w-0 space-y-6">
           {isCanvasMode ? (
             <textarea
               rows={2}
               value={titleText}
               onChange={(e) => updateCtaField("title", e.target.value)}
               aria-label="Edit judul banner CTA"
-              className="w-full resize-none rounded-xl border border-dashed border-[var(--storefront-accent)] bg-white/60 dark:bg-white/5 px-3 py-2 font-serif text-3xl font-medium leading-[1.14] tracking-tight text-[var(--storefront-ink)] sm:text-5xl focus:outline-none"
+              className="w-full resize-none rounded-xl border border-dashed border-[var(--storefront-accent)] bg-white/60 dark:bg-white/5 px-3 py-2 font-serif text-2xl font-medium leading-[1.15] tracking-tight text-[var(--storefront-ink)] sm:text-5xl focus:outline-none"
             />
           ) : (
-            <h2 className="font-serif text-3xl font-medium leading-[1.14] tracking-tight text-[var(--storefront-ink)] sm:text-5xl">
+            <h2 className="break-words font-serif text-2xl font-medium leading-[1.15] tracking-tight text-[var(--storefront-ink)] sm:text-5xl">
               {titleText}
             </h2>
           )}

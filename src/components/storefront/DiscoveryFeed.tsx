@@ -91,8 +91,7 @@ export function DiscoveryFeed({
         variants: [],
         images: [
           {
-            storage_path:
-              "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=1000&q=80",
+            storage_path: "/demo-assets/apparel-sample.svg",
             alt_text: `Sample Produk #${sampleNumber}`,
             is_primary: true,
             display_order: 1,
@@ -224,9 +223,9 @@ export function DiscoveryFeed({
       <div className="mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-12 space-y-6">
         {/* Section Heading + View Mode Bar */}
         {!hideHeader && (
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-3">
-              <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#4D3040] dark:text-[#FAF4EE]">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 min-w-0">
+            <div className="flex flex-wrap items-center gap-3 min-w-0">
+              <h2 className="font-serif text-2xl sm:text-4xl font-medium text-[var(--storefront-ink)] break-words">
                 {title || settings.catalog_title || "Sample"}
               </h2>
               {isCanvasMode && (
@@ -234,52 +233,52 @@ export function DiscoveryFeed({
                   type="button"
                   onClick={handleAddSampleProduct}
                   disabled={isAddingSample}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--storefront-accent)] px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-60 transition-all"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--storefront-accent)] px-4 py-1.5 text-xs sm:text-sm font-semibold text-white hover:opacity-95 disabled:opacity-60 transition-all"
                 >
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>{isAddingSample ? "Menambahkan..." : "Tambah Produk Sample"}</span>
+                  <Plus className="h-4 w-4" />
+                  <span>{isAddingSample ? "Menambahkan..." : "+ Produk"}</span>
                 </button>
               )}
             </div>
 
             {/* View Mode Switcher */}
-            <div className="inline-flex items-center p-1 rounded-full bg-stone-200/70 dark:bg-white/10 backdrop-blur-md border border-stone-300/60 dark:border-white/10 self-start sm:self-auto">
+            <div className="inline-flex items-center p-1 rounded-full bg-[var(--storefront-surface)] self-start sm:self-auto max-w-full">
               <button
                 type="button"
                 onClick={() => setViewMode("pinterest")}
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all ${
+                className={`flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${
                   viewMode === "pinterest"
-                    ? "bg-white dark:bg-stone-900 text-stone-950 dark:text-white shadow-sm"
-                    : "text-stone-600 dark:text-stone-300 hover:text-stone-900"
+                    ? "bg-[var(--storefront-background)] text-[var(--storefront-ink)] shadow-sm"
+                    : "text-[var(--storefront-muted)] hover:text-[var(--storefront-ink)]"
                 }`}
               >
-                <Columns2 className="w-3.5 h-3.5 text-[var(--storefront-accent)]" />
+                <Columns2 className="w-4 h-4 text-[var(--storefront-accent)]" />
                 <span>Waterfall</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setViewMode("tiktok")}
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all ${
+                className={`flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${
                   viewMode === "tiktok"
-                    ? "bg-stone-950 text-white dark:bg-[var(--storefront-accent)] shadow-sm"
-                    : "text-stone-600 dark:text-stone-300 hover:text-stone-900"
+                    ? "bg-[var(--storefront-accent)] text-white shadow-sm"
+                    : "text-[var(--storefront-muted)] hover:text-[var(--storefront-ink)]"
                 }`}
               >
-                <Smartphone className="w-3.5 h-3.5" />
+                <Smartphone className="w-4 h-4" />
                 <span>Snap</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setViewMode("grid")}
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all ${
+                className={`flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${
                   viewMode === "grid"
-                    ? "bg-white dark:bg-stone-900 text-stone-950 dark:text-white shadow-sm"
-                    : "text-stone-600 dark:text-stone-300 hover:text-stone-900"
+                    ? "bg-[var(--storefront-background)] text-[var(--storefront-ink)] shadow-sm"
+                    : "text-[var(--storefront-muted)] hover:text-[var(--storefront-ink)]"
                 }`}
               >
-                <LayoutGrid className="w-3.5 h-3.5" />
+                <LayoutGrid className="w-4 h-4" />
                 <span>Grid</span>
               </button>
             </div>
@@ -289,41 +288,41 @@ export function DiscoveryFeed({
         {/* Quick Mode Bar even when header is hidden */}
         {hideHeader && (
           <div className="flex flex-wrap items-center justify-end gap-3">
-            <div className="inline-flex items-center p-1 rounded-full bg-stone-200/70 dark:bg-white/10 backdrop-blur-md border border-stone-300/60 dark:border-white/10">
+            <div className="inline-flex items-center p-1 rounded-full bg-[var(--storefront-surface)] max-w-full">
               <button
                 type="button"
                 onClick={() => setViewMode("pinterest")}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${
                   viewMode === "pinterest"
-                    ? "bg-white dark:bg-stone-900 text-stone-950 dark:text-white shadow-sm"
-                    : "text-stone-600 dark:text-stone-300"
+                    ? "bg-[var(--storefront-background)] text-[var(--storefront-ink)] shadow-sm"
+                    : "text-[var(--storefront-muted)]"
                 }`}
               >
-                <Columns2 className="w-3.5 h-3.5 text-[var(--storefront-accent)]" />
+                <Columns2 className="w-4 h-4 text-[var(--storefront-accent)]" />
                 <span>Waterfall</span>
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode("tiktok")}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${
                   viewMode === "tiktok"
-                    ? "bg-stone-950 text-white dark:bg-[var(--storefront-accent)] shadow-sm"
-                    : "text-stone-600 dark:text-stone-300"
+                    ? "bg-[var(--storefront-accent)] text-white shadow-sm"
+                    : "text-[var(--storefront-muted)]"
                 }`}
               >
-                <Smartphone className="w-3.5 h-3.5" />
+                <Smartphone className="w-4 h-4" />
                 <span>Snap</span>
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode("grid")}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${
                   viewMode === "grid"
-                    ? "bg-white dark:bg-stone-900 text-stone-950 dark:text-white shadow-sm"
-                    : "text-stone-600 dark:text-stone-300"
+                    ? "bg-[var(--storefront-background)] text-[var(--storefront-ink)] shadow-sm"
+                    : "text-[var(--storefront-muted)]"
                 }`}
               >
-                <LayoutGrid className="w-3.5 h-3.5" />
+                <LayoutGrid className="w-4 h-4" />
                 <span>Grid</span>
               </button>
             </div>
@@ -337,7 +336,7 @@ export function DiscoveryFeed({
             { id: "popular", label: "Unggulan", icon: Flame },
             { id: "promo", label: "Promo", icon: Tag },
             { id: "ready", label: "Ready", icon: Zap },
-            { id: "liked", label: "Tersimpan", icon: Heart },
+            { id: "liked", label: "Simpan", icon: Heart },
           ].map((chip) => {
             const Icon = chip.icon;
             const active = quickFilter === chip.id;
@@ -346,13 +345,13 @@ export function DiscoveryFeed({
                 key={chip.id}
                 type="button"
                 onClick={() => setQuickFilter(chip.id as QuickFilter)}
-                className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold border transition-all active:scale-95 ${
+                className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition-all active:scale-95 ${
                   active
-                    ? "bg-[var(--storefront-accent)] text-white border-[var(--storefront-accent)] shadow-sm"
-                    : "bg-white/75 dark:bg-white/5 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-white/10 hover:border-stone-400"
+                    ? "bg-[var(--storefront-accent)] text-white"
+                    : "bg-[var(--storefront-surface)] text-[var(--storefront-ink)] hover:brightness-95"
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="w-4 h-4" />
                 <span>{chip.label}</span>
               </button>
             );
@@ -368,10 +367,10 @@ export function DiscoveryFeed({
                   onClick={() =>
                     setSelectedCategoryId((prev) => (prev === cat.id ? "all" : cat.id))
                   }
-                  className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold border transition-all ${
+                  className={`shrink-0 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition-all ${
                     active
-                      ? "bg-stone-900 text-white border-stone-900 dark:bg-white dark:text-stone-950"
-                      : "bg-transparent text-stone-600 dark:text-stone-300 border-stone-200 dark:border-white/15 hover:bg-stone-100 dark:hover:bg-white/5"
+                      ? "bg-[var(--storefront-ink)] text-[var(--storefront-background)]"
+                      : "bg-[var(--storefront-surface)] text-[var(--storefront-ink)] hover:brightness-95"
                   }`}
                 >
                   {cat.name}
@@ -382,7 +381,7 @@ export function DiscoveryFeed({
 
         {/* Empty State */}
         {filteredProducts.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-stone-300 dark:border-white/15 py-16 px-4 text-center space-y-3">
+          <div className="rounded-3xl bg-[var(--storefront-surface)] py-16 px-4 text-center space-y-3">
             <p className="font-serif text-xl font-medium">
               Kosong
             </p>
@@ -392,7 +391,7 @@ export function DiscoveryFeed({
                 setQuickFilter("all");
                 setSelectedCategoryId("all");
               }}
-              className="rounded-full bg-[var(--storefront-accent)] px-5 py-2 text-xs font-bold text-white"
+              className="rounded-full bg-[var(--storefront-accent)] px-5 py-2.5 text-sm font-semibold text-white"
             >
               Reset
             </button>
@@ -549,7 +548,7 @@ function TikTokVerticalFeed({
           >
             <ChevronUp className="w-5 h-5" />
           </button>
-          <span className="text-[11px] font-bold text-center text-stone-500">
+          <span className="text-xs font-semibold text-center text-stone-500">
             {activeIndex + 1}/{products.length}
           </span>
           <button
@@ -668,7 +667,7 @@ function TikTokVerticalFeed({
 
                 {/* Top Badge */}
                 <div className="absolute top-6 left-4 z-20 flex flex-wrap gap-1.5 items-center max-w-[75%]">
-                  <span className="inline-flex items-center rounded-full bg-black/55 backdrop-blur-md border border-white/15 px-3 py-1 text-[10px] font-bold text-white">
+                  <span className="inline-flex items-center rounded-full bg-black/55 backdrop-blur-md px-3 py-1 text-xs font-semibold text-white">
                     {product.badge || "Sample"}
                   </span>
                 </div>
@@ -723,7 +722,7 @@ function TikTokVerticalFeed({
                     <div className="w-11 h-11 rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-white flex items-center justify-center hover:bg-black/75 active:scale-90 transition-all">
                       <Info className="w-5 h-5" />
                     </div>
-                    <span className="text-[11px] font-bold text-white drop-shadow">
+                    <span className="text-xs font-semibold text-white drop-shadow">
                       Info
                     </span>
                   </button>
@@ -740,7 +739,7 @@ function TikTokVerticalFeed({
                     <div className="w-11 h-11 rounded-full bg-[var(--storefront-accent)] text-white flex items-center justify-center shadow-lg hover:scale-105 active:scale-90 transition-all">
                       <ShoppingBag className="w-5 h-5" />
                     </div>
-                    <span className="text-[11px] font-bold text-white drop-shadow">
+                    <span className="text-xs font-semibold text-white drop-shadow">
                       + Bag
                     </span>
                   </button>
@@ -761,7 +760,7 @@ function TikTokVerticalFeed({
                         <Share2 className="w-5 h-5" />
                       )}
                     </div>
-                    <span className="text-[11px] font-bold text-white drop-shadow">
+                    <span className="text-xs font-semibold text-white drop-shadow">
                       {copiedId === product.id ? "Disalin" : "Share"}
                     </span>
                   </button>
@@ -769,7 +768,7 @@ function TikTokVerticalFeed({
 
                 {/* Bottom Gradient Product Info & Instant CTA */}
                 <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/95 via-black/70 to-transparent pt-16 pb-5 px-4 pr-16 text-white space-y-2.5">
-                  <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-300">
                     <span>@{settings.store_name?.replace(/\s+/g, "").toLowerCase() || "catalove"}</span>
                     {product.category?.name && (
                       <>
@@ -806,10 +805,10 @@ function TikTokVerticalFeed({
                                 [product.id]: v,
                               }));
                             }}
-                            className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold border transition-all ${
+                            className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-all ${
                               selected
-                                ? "bg-white text-stone-950 border-white"
-                                : "bg-white/10 text-white border-white/25 hover:bg-white/20"
+                                ? "bg-white text-stone-950"
+                                : "bg-white/15 text-white hover:bg-white/25"
                             }`}
                           >
                             {v.name}
@@ -1050,12 +1049,12 @@ function QuickViewModal({
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               {product.category?.name && (
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--storefront-accent)]">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[var(--storefront-accent)]">
                   {product.category.name}
                 </span>
               )}
               {product.badge && (
-                <span className="rounded-full bg-stone-900 dark:bg-white text-white dark:text-stone-900 px-2.5 py-0.5 text-[10px] font-bold">
+                <span className="rounded-full bg-stone-900 dark:bg-white text-white dark:text-stone-900 px-2.5 py-0.5 text-xs font-semibold">
                   {product.badge}
                 </span>
               )}
@@ -1076,14 +1075,14 @@ function QuickViewModal({
               )}
             </div>
 
-            <p className="text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
+            <p className="text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
               {product.description}
             </p>
 
             {/* Variants */}
             {product.variants && product.variants.length > 0 && (
               <div className="space-y-1.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
+                <span className="text-xs font-semibold uppercase tracking-wider text-stone-500">
                   Pilih Varian
                 </span>
                 <div className="flex flex-wrap gap-1.5">
@@ -1092,10 +1091,10 @@ function QuickViewModal({
                       key={v.id}
                       type="button"
                       onClick={() => setSelectedVariant(v)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                         selectedVariant?.id === v.id
-                          ? "border-[var(--storefront-accent)] bg-[var(--storefront-accent)]/15 text-[var(--storefront-accent)]"
-                          : "border-stone-200 dark:border-white/15 text-stone-700 dark:text-stone-300"
+                          ? "bg-[var(--storefront-accent)] text-white"
+                          : "bg-stone-100 dark:bg-white/10 text-stone-700 dark:text-stone-300"
                       }`}
                     >
                       {v.name}
@@ -1109,7 +1108,7 @@ function QuickViewModal({
             {product.specs && product.specs.length > 0 && (
               <div className="rounded-xl bg-stone-100/80 dark:bg-white/5 p-3 space-y-1">
                 {product.specs.map((s, idx) => (
-                  <div key={idx} className="flex justify-between text-[11px]">
+                  <div key={idx} className="flex justify-between text-xs">
                     <span className="text-stone-500 dark:text-stone-400">{s.label}</span>
                     <span className="font-semibold">{s.value}</span>
                   </div>

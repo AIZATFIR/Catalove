@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { getStoreSlugFromPath, isTenantStorefrontPath } from "@/lib/store-routing";
+import { getStoreSlugFromPath, isCanvasSandboxPath, isTenantStorefrontPath } from "@/lib/store-routing";
 
 /** Storefront editing is available only to the authenticated owner of a tenant store. */
 export function useStorefrontEditorAccess() {
@@ -11,7 +11,7 @@ export function useStorefrontEditorAccess() {
 
   useEffect(() => {
     if (!isTenantStorefrontPath(pathname)) {
-      setCanEdit(pathname === "/");
+      setCanEdit(pathname === "/" || isCanvasSandboxPath(pathname));
       return;
     }
 

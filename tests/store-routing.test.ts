@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
-import { getStoreScopedStorageKey, getStoreSlugFromPath, getStorefrontNavigationLinks, getStorefrontPath, isCataloveShowcaseStoreSlug, isTenantStorefrontPath } from "../src/lib/store-routing";
+import { getStoreScopedStorageKey, getStoreSlugFromPath, getStorefrontNavigationLinks, getStorefrontPath, isCanvasSandboxPath, isCataloveShowcaseStoreSlug, isTenantStorefrontPath } from "../src/lib/store-routing";
 import { getAllowedStorefrontSections, getStorefrontSectionOrder } from "../src/lib/storefront-sections";
 
 assert.equal(getStoreSlugFromPath("/"), "catalove");
+assert.equal(getStoreSlugFromPath("/canvas"), "canvas-sandbox");
+assert.equal(isCanvasSandboxPath("/canvas"), true);
+assert.equal(isCanvasSandboxPath("/"), false);
 assert.equal(getStoreSlugFromPath("/s/toko-kue/catalog"), "toko-kue");
 assert.equal(getStoreSlugFromPath("/s/UPPERCASE/product/a"), "catalove");
 assert.equal(getStoreSlugFromPath("/s/../admin"), "catalove");
@@ -44,6 +47,11 @@ assert.deepEqual(
   getAllowedStorefrontSections("/", allSections.map((id) => ({ id }))).map((section) => section.id),
   allSections,
   "Catalove's own homepage must retain its plan comparison section"
+);
+assert.deepEqual(
+  getAllowedStorefrontSections("/canvas", allSections.map((id) => ({ id }))).map((section) => section.id),
+  ["hero", "feed", "collection_index"],
+  "canvas sandbox must stay isolated from Catalove's platform pricing offers"
 );
 assert.equal(getStoreScopedStorageKey("cart", "tenant-a"), "cart:tenant-a");
 assert.notEqual(getStoreScopedStorageKey("cart", "tenant-a"), getStoreScopedStorageKey("cart", "tenant-b"));

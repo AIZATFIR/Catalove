@@ -10,14 +10,14 @@
     --storefront-surface: #F5EBDD;
     --storefront-ink: #33262A;
     --storefront-muted: #67575B;
-    --storefront-line: #DBD0C5;
+    --storefront-line: rgba(51, 38, 42, 0.08);
     --storefront-accent: #B45309;
     --color-orange: #B45309;
     --color-orange-glow: rgba(180, 83, 9, 0.22);
     --color-accent: #B45309;
     --color-accent-glow: rgba(180, 83, 9, 0.22);
     --color-card-bg: rgba(255, 255, 255, 0.85);
-    --color-border: rgba(0, 0, 0, 0.08);
+    --color-border: rgba(0, 0, 0, 0.05);
     --color-surface-tint: rgba(180, 83, 9, 0.08);
     --color-muted: #67575B;
     --color-text: #33262A;
@@ -31,20 +31,22 @@
     --storefront-surface: #2C2421;
     --storefront-ink: #F2E7DC;
     --storefront-muted: #C7B7AB;
-    --storefront-line: rgba(242, 231, 220, .16);
+    --storefront-line: rgba(242, 231, 220, 0.08);
     --storefront-accent: #B45309;
     --color-orange: #B45309;
     --color-orange-glow: rgba(180, 83, 9, 0.28);
     --color-accent: #B45309;
     --color-accent-glow: rgba(180, 83, 9, 0.28);
     --color-card-bg: rgba(37, 30, 28, 0.85);
-    --color-border: rgba(255, 255, 255, 0.12);
+    --color-border: rgba(255, 255, 255, 0.07);
     --color-surface-tint: rgba(180, 83, 9, 0.15);
     --color-muted: #C7B7AB;
     --color-text: #F2E7DC;
   }
 
   html {
+    font-size: 117%;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     background-color: var(--storefront-background);
@@ -53,6 +55,7 @@
 
   body {
     min-height: 100vh;
+    overflow-x: clip;
     background-color: var(--storefront-background);
     color: var(--storefront-ink);
     font-family: var(--font-active-body, var(--font-jakarta, sans-serif));

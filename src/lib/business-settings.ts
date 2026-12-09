@@ -1,11 +1,36 @@
 import { INITIAL_SETTINGS } from "@/lib/data/seed-catalog";
 import type { BusinessSettings } from "@/types/bakery";
 import { createDebouncedWriter } from "@/lib/debounced-writer";
-import { DEFAULT_STORE_SLUG, getCurrentStoreSlug, getStoreScopedStorageKey, withStoreSlug } from "@/lib/store-routing";
+import {
+  CANVAS_SANDBOX_SLUG,
+  DEFAULT_STORE_SLUG,
+  getCurrentStoreSlug,
+  getStoreScopedStorageKey,
+  withStoreSlug,
+} from "@/lib/store-routing";
 import { DEFAULT_TENANT_SECTION_ORDER } from "@/lib/storefront-sections";
 
 function getDefaultSettings(storeSlug: string): BusinessSettings {
   if (storeSlug === DEFAULT_STORE_SLUG) return INITIAL_SETTINGS;
+  if (storeSlug === CANVAS_SANDBOX_SLUG) {
+    return {
+      ...INITIAL_SETTINGS,
+      store_name: "Brand Kamu",
+      store_tagline: "Katalog produk brandmu.",
+      hero_eyebrow: "Katalog Brand",
+      hero_title: "Katalog produk brandmu.",
+      hero_subtitle: "Ubah warna, font, tata letak, dan tambah section di Canvas Mode.",
+      hero_primary_cta: "Pesan Sekarang",
+      hero_secondary_cta: "Sample",
+      theme_config: {
+        ...INITIAL_SETTINGS.theme_config,
+        hero_style: "split_dynamic",
+        section_order: ["hero"],
+        canvas_draft_order: ["hero"],
+        hidden_sections: [],
+      },
+    };
+  }
   return {
     ...INITIAL_SETTINGS,
     store_name: "Toko",
@@ -138,10 +163,28 @@ export function saveBusinessSettings(settings: BusinessSettings) {
     state.memoryOnlySettings = true;
   }
   window.dispatchEvent(new Event("catalove-settings-change"));
+  if (storeSlug === CANVAS_SANDBOX_SLUG) {
+    state.hasUnsyncedLocalSettings = false;
+    window.dispatchEvent(new Event("catalove-settings-sync-ok"));
+    return;
+  }
   window.dispatchEvent(new Event("catalove-settings-sync-saving"));
 
   // Each tenant gets its own serialized writer and captures its store slug.
   getSettingsWriter(storeSlug, state).schedule(settings);
+}
+
+export function hasSavedCanvasSandbox(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return (
+      window.localStorage.getItem(
+        getStoreScopedStorageKey("catalove-business-settings-v3", CANVAS_SANDBOX_SLUG)
+      ) !== null
+    );
+  } catch {
+    return false;
+  }
 }
 
 export async function flushBusinessSettings(): Promise<void> {
@@ -164,7 +207,8 @@ export async function retryBusinessSettingsSync(): Promise<boolean> {
 }
 
 async function fetchBusinessSettingsFor(storeSlug: string): Promise<BusinessSettings> {
-  if (typeof window === "undefined") return INITIAL_SETTINGS;
+  if (typeof window === "undefined") return getDefaultSettings(storeSlug);
+  if (storeSlug === CANVAS_SANDBOX_SLUG) return readBusinessSettingsFor(storeSlug);
   const state = getStoreState(storeSlug);
   const startRevision = state.localEditRevision;
   const localSnapshot = readStoredSettings(storeSlug);

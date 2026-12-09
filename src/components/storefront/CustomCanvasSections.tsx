@@ -87,16 +87,16 @@ export function CustomContentSection({
     <section aria-label="Konten Kustom" className="mx-auto max-w-5xl px-4 sm:px-8 lg:px-12">
       <div className="space-y-5">
         {visibleBlocks.map((block, index) => (
-          <article key={block.id} className="relative overflow-hidden rounded-2xl border border-[var(--storefront-line)] bg-[var(--storefront-surface)] p-5 sm:p-8">
+          <article key={block.id} className="relative min-w-0 overflow-hidden rounded-2xl bg-[var(--storefront-surface)] p-5 sm:p-8">
             {isCanvasMode && (
-              <div className="mb-4 flex items-center justify-between gap-3 border-b border-[var(--storefront-line)] pb-3">
+              <div className="mb-4 flex items-center justify-between gap-3 border-b border-black/[0.05] dark:border-white/[0.08] pb-3">
                 <span className="text-xs font-semibold text-[var(--storefront-accent)]">
-                  {block.type === "text" ? "Blok teks" : block.type === "image" ? "Blok foto" : "Tombol / tautan"} · {index + 1}
+                  {block.type === "text" ? "Teks" : block.type === "image" ? "Foto" : "Link"} · {index + 1}
                 </span>
                 <div className="flex items-center gap-1">
-                  <button type="button" disabled={index === 0} onClick={() => updateOrder(block.id, -1)} aria-label="Pindahkan blok ke atas" className="rounded-lg border border-[var(--storefront-line)] p-1.5 disabled:opacity-30"><ArrowUp className="h-3.5 w-3.5" /></button>
-                  <button type="button" disabled={index === visibleBlocks.length - 1} onClick={() => updateOrder(block.id, 1)} aria-label="Pindahkan blok ke bawah" className="rounded-lg border border-[var(--storefront-line)] p-1.5 disabled:opacity-30"><ArrowDown className="h-3.5 w-3.5" /></button>
-                  <button type="button" onClick={() => removeBlock(block.id)} aria-label="Hapus blok" className="rounded-lg border border-rose-300 p-1.5 text-rose-600"><Trash2 className="h-3.5 w-3.5" /></button>
+                  <button type="button" disabled={index === 0} onClick={() => updateOrder(block.id, -1)} aria-label="Pindahkan blok ke atas" className="rounded-lg bg-[var(--storefront-background)] p-1.5 disabled:opacity-30"><ArrowUp className="h-4 w-4" /></button>
+                  <button type="button" disabled={index === visibleBlocks.length - 1} onClick={() => updateOrder(block.id, 1)} aria-label="Pindahkan blok ke bawah" className="rounded-lg bg-[var(--storefront-background)] p-1.5 disabled:opacity-30"><ArrowDown className="h-4 w-4" /></button>
+                  <button type="button" onClick={() => removeBlock(block.id)} aria-label="Hapus blok" className="rounded-lg bg-rose-500/10 p-1.5 text-rose-600"><Trash2 className="h-4 w-4" /></button>
                 </div>
               </div>
             )}
@@ -154,11 +154,11 @@ export function CustomContentSection({
         ))}
 
         {isCanvasMode && (
-          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-dashed border-[var(--storefront-accent)] p-4">
-            <span className="mr-1 text-xs font-semibold text-[var(--storefront-ink)]">Tambah elemen:</span>
-            <button type="button" onClick={() => addBlock("text")} className="rounded-full bg-[var(--storefront-accent)] px-4 py-2 text-xs font-bold text-white">+ Teks</button>
-            <button type="button" onClick={() => addBlock("image")} className="rounded-full border border-[var(--storefront-line)] px-4 py-2 text-xs font-bold text-[var(--storefront-ink)]">+ Foto</button>
-            <button type="button" onClick={() => addBlock("button")} className="rounded-full border border-[var(--storefront-line)] px-4 py-2 text-xs font-bold text-[var(--storefront-ink)]">+ Tombol / Link</button>
+          <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-[var(--storefront-surface)] p-4">
+            <span className="mr-1 text-xs font-semibold text-[var(--storefront-ink)]">+ Elemen:</span>
+            <button type="button" onClick={() => addBlock("text")} className="rounded-full bg-[var(--storefront-accent)] px-4 py-2 text-xs sm:text-sm font-semibold text-white">+ Teks</button>
+            <button type="button" onClick={() => addBlock("image")} className="rounded-full bg-[var(--storefront-background)] px-4 py-2 text-xs sm:text-sm font-semibold text-[var(--storefront-ink)]">+ Foto</button>
+            <button type="button" onClick={() => addBlock("button")} className="rounded-full bg-[var(--storefront-background)] px-4 py-2 text-xs sm:text-sm font-semibold text-[var(--storefront-ink)]">+ Link</button>
           </div>
         )}
       </div>
@@ -213,11 +213,11 @@ export function FeaturedSplitSection({
           </div>
         </div>
 
-        <div className="lg:col-span-6 space-y-6 max-w-xl">
+        <div className="lg:col-span-6 space-y-6 max-w-xl min-w-0">
           {isCanvasMode && (
             <div className="space-y-1">
-              <label className="block text-[11px] font-bold uppercase tracking-wider opacity-70">
-                Pilih Produk Sorotan
+              <label className="block text-xs font-semibold uppercase tracking-wider opacity-70">
+                Produk Sorotan
               </label>
               <select
                 value={selected.id}
@@ -298,9 +298,9 @@ export function FeaturedSplitSection({
 
             <Link
               href={`/product/${selected.slug}`}
-              className="touch-target inline-flex items-center rounded-full border border-[var(--storefront-line)] px-6 py-3.5 text-sm font-semibold text-[var(--storefront-ink)] hover:border-[var(--storefront-accent)] transition-colors"
+              className="touch-target inline-flex items-center rounded-full bg-[var(--storefront-surface)] px-6 py-3.5 text-sm font-semibold text-[var(--storefront-ink)] hover:brightness-95 transition-all"
             >
-              Detail Produk
+              Detail
             </Link>
           </div>
         </div>
@@ -364,7 +364,7 @@ export function CollectionIndexSection({
           )}
         </div>
 
-        <dl className="divide-y divide-[var(--storefront-line)] border-y border-[var(--storefront-line)]">
+        <dl className="divide-y divide-black/[0.05] dark:divide-white/[0.07] border-y border-black/[0.05] dark:border-white/[0.07]">
           {activeProducts.map((product) => (
             <div
               key={product.id}
@@ -594,7 +594,7 @@ export function FaqMinimalSection({
         </div>
 
         <div className="lg:col-span-7 space-y-4">
-          <dl className="divide-y divide-[var(--storefront-line)] border-y border-[var(--storefront-line)]">
+          <dl className="divide-y divide-black/[0.05] dark:divide-white/[0.07] border-y border-black/[0.05] dark:border-white/[0.07]">
             {items.map((item, idx) => (
               <div key={idx} className="py-4">
                 {isCanvasMode ? (
@@ -774,7 +774,7 @@ export function ProcessStepsSection({
         </div>
 
         <div className="lg:col-span-7 space-y-4">
-          <ol className="divide-y divide-[var(--storefront-line)] border-y border-[var(--storefront-line)]">
+          <ol className="divide-y divide-black/[0.05] dark:divide-white/[0.07] border-y border-black/[0.05] dark:border-white/[0.07]">
             {items.map((item, idx) => {
               const num = String(idx + 1).padStart(2, "0");
               return (
@@ -949,7 +949,7 @@ export function FeatureComparisonSection({
         </div>
 
         <div className="lg:col-span-7 space-y-4">
-          <ul className="divide-y divide-[var(--storefront-line)] border-y border-[var(--storefront-line)]">
+          <ul className="divide-y divide-black/[0.05] dark:divide-white/[0.07] border-y border-black/[0.05] dark:border-white/[0.07]">
             {items.map((item, idx) => (
               <li key={idx} className="py-4 flex items-start gap-4">
                 <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-surface-tint)] text-[var(--storefront-accent)]">
@@ -1039,18 +1039,18 @@ export function SponsorSlotSection({
   return (
     <section aria-label={titleText}>
       <div className="mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-12">
-        <div className="border-y border-[var(--storefront-line)] py-8 sm:py-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-2xl space-y-2 flex-1">
+        <div className="border-y border-black/[0.05] dark:border-white/[0.07] py-8 sm:py-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between min-w-0">
+          <div className="max-w-2xl min-w-0 space-y-2 flex-1">
             {isCanvasMode ? (
               <input
                 type="text"
                 value={eyebrowText}
                 onChange={(e) => updateConfig({ eyebrow: e.target.value })}
                 aria-label="Edit label sponsor atau promo"
-                className="w-full max-w-xs rounded-lg border border-dashed border-[var(--storefront-accent)] bg-white/60 dark:bg-white/5 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--storefront-accent)] focus:outline-none"
+                className="w-full max-w-xs rounded-lg border border-dashed border-[var(--storefront-accent)] bg-white/60 dark:bg-white/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--storefront-accent)] focus:outline-none"
               />
             ) : (
-              <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--storefront-accent)]">
+              <span className="inline-block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--storefront-accent)]">
                 {eyebrowText}
               </span>
             )}
@@ -1111,7 +1111,7 @@ export function SponsorSlotSection({
                 rel={safeHref.startsWith("http") ? "noopener noreferrer" : undefined}
                 className="touch-target inline-flex items-center gap-2 rounded-full bg-[var(--storefront-accent)] px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
               >
-                <span>{ctaText}</span>
+                <span>{ctaText === "Kunjungi Tautan" ? "Buka Link" : ctaText}</span>
                 <ArrowUpRight className="h-4 w-4" />
               </a>
             )}

@@ -155,7 +155,7 @@ function DynamicThemeBridge() {
       root.style.setProperty("--storefront-ink", c.ink);
       root.style.setProperty("--foreground", c.ink);
       root.style.setProperty("--storefront-muted", hexToRgba(c.ink, 0.72));
-      root.style.setProperty("--storefront-line", hexToRgba(c.ink, 0.16));
+      root.style.setProperty("--storefront-line", hexToRgba(c.ink, 0.08));
     };
 
     applyColors(root.classList.contains("dark"));
