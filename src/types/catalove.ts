@@ -103,7 +103,29 @@ export interface SectionCustomConfig {
   content_blocks?: CustomContentBlock[];
 }
 
-/** Versioned, stable-identity representation of catalog sections in settings JSON. */
+/** Design fields stored with the canonical versioned catalog document. */
+export interface CatalogDocumentTheme {
+  font_heading: FontHeadingOption;
+  font_body: FontBodyOption;
+  color_theme: ColorThemeOption;
+  card_style: CardStyleOption;
+  hero_style: HeroStyleOption;
+  catalog_layout?: CatalogLayoutOption;
+  catalog_columns_desktop: 2 | 3 | 4;
+  catalog_columns_mobile: 1 | 2;
+  heading_scale?: HeadingScaleOption;
+  body_scale?: BodyScaleOption;
+  hero_align?: "left" | "center";
+  custom_colors?: CustomColorPalette;
+}
+
+/** Version 1 section-only document, accepted for backward compatibility. */
+export interface CatalogDocumentV1 {
+  version: 1;
+  sections: CatalogDocumentSection[];
+}
+
+/** Version 2 canonical catalog design and stable-identity section records. */
 export interface CatalogDocumentSection {
   id: string;
   type: CanvasSectionId;
@@ -111,10 +133,13 @@ export interface CatalogDocumentSection {
   config: SectionCustomConfig;
 }
 
-export interface CatalogDocumentV1 {
-  version: 1;
+export interface CatalogDocumentV2 {
+  version: 2;
+  theme: CatalogDocumentTheme;
   sections: CatalogDocumentSection[];
 }
+
+export type CatalogDocument = CatalogDocumentV1 | CatalogDocumentV2;
 
 export interface CustomColorPalette {
   enabled: boolean;
@@ -142,7 +167,7 @@ export interface ThemeConfig {
   hidden_sections?: CanvasSectionId[];
   section_configs?: Partial<Record<CanvasSectionId, SectionCustomConfig>>;
   /** Canonical versioned section document; legacy arrays remain as a compatibility mirror. */
-  catalog_document?: CatalogDocumentV1;
+  catalog_document?: CatalogDocument;
 }
 
 export interface MarqueeAnnouncement {

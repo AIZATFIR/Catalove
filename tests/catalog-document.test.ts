@@ -33,7 +33,8 @@ assert.equal(document.sections[1].visible, false);
 assert.equal(document.sections[2].config.content_blocks?.[0]?.id, "block-stable-7");
 
 const saved = themeWithCatalogDocumentFromLegacy(legacy, ["hero"]);
-assert.equal(saved.catalog_document?.version, 1);
+assert.equal(saved.catalog_document?.version, 2);
+assert.equal(saved.catalog_document?.theme.color_theme, legacy.color_theme);
 const hydrated = hydrateThemeFromCatalogDocument(
   { ...legacy, canvas_draft_order: ["cta"], catalog_document: document },
   ["hero"],
@@ -41,10 +42,18 @@ const hydrated = hydrateThemeFromCatalogDocument(
 assert.deepEqual(hydrated.canvas_draft_order, ["hero", "feed", "custom_content"]);
 assert.deepEqual(hydrated.hidden_sections, ["feed"]);
 assert.equal(hydrated.section_configs?.hero?.title, "Etalase A");
+assert.equal(hydrated.color_theme, document.theme.color_theme);
 
-assert.equal(parseCatalogDocument({ version: 2, sections: [] }), null);
+const migratedV1 = hydrateThemeFromCatalogDocument(
+  { ...legacy, color_theme: "minimal_slate", catalog_document: { version: 1, sections: document.sections } },
+  ["hero"],
+);
+assert.equal(migratedV1.catalog_document?.version, 2);
+assert.equal(migratedV1.color_theme, "minimal_slate", "v1 migration keeps the legacy theme selection");
+
+assert.equal(parseCatalogDocument({ version: 3, sections: [] }), null);
 assert.equal(
-  parseCatalogDocument({ version: 1, sections: [{ id: "bad", type: "not-a-section", visible: true, config: {} }] }),
+  parseCatalogDocument({ version: 2, theme: document.theme, sections: [{ id: "bad", type: "not-a-section", visible: true, config: {} }] }),
   null,
 );
 console.log("✅ Versioned catalog documents migrate legacy order/config safely and keep stable section/block IDs");

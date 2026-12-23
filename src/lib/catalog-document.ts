@@ -1,8 +1,11 @@
 import { z } from "zod";
 import type {
+  CatalogDocument,
   CanvasSectionId,
   CatalogDocumentSection,
+  CatalogDocumentTheme,
   CatalogDocumentV1,
+  CatalogDocumentV2,
   ThemeConfig,
 } from "@/types/catalove";
 
@@ -56,25 +59,58 @@ const documentSectionSchema = z.object({
   config: sectionConfigSchema,
 }).strict();
 
-const catalogDocumentSchema = z.object({
+const documentSectionsSchema = z.array(documentSectionSchema).min(1).max(30);
+const catalogDocumentV1Schema = z.object({
   version: z.literal(1),
-  sections: z.array(documentSectionSchema).min(1).max(30),
+  sections: documentSectionsSchema,
+}).strict();
+const catalogThemeSchema = z.object({
+  font_heading: z.enum(["playfair", "cormorant", "outfit", "syne", "inter", "space_grotesk", "jakarta"]),
+  font_body: z.enum(["jakarta", "inter", "outfit"]),
+  color_theme: z.enum(["noir_gold", "warm_oat", "matcha_sage", "rose_velvet", "minimal_slate", "sunset_terracotta", "cyber_neo"]),
+  card_style: z.enum(["modern_glass", "clean_flat", "bordered_clay", "minimal_mono"]),
+  hero_style: z.enum(["split_dynamic", "split_reverse", "bento_grid", "minimal_center", "rotating_showcase"]),
+  catalog_layout: z.enum(["pinterest_masonry", "tiktok_feed", "grid_2", "grid_3", "grid_4", "masonry"]).optional(),
+  catalog_columns_desktop: z.union([z.literal(2), z.literal(3), z.literal(4)]),
+  catalog_columns_mobile: z.union([z.literal(1), z.literal(2)]),
+  heading_scale: z.enum(["sm", "md", "lg", "xl"]).optional(),
+  body_scale: z.enum(["sm", "md", "lg"]).optional(),
+  hero_align: z.enum(["left", "center"]).optional(),
+  custom_colors: z.object({
+    enabled: z.boolean(),
+    accent: z.string().max(40),
+    bg: z.string().max(40),
+    surface: z.string().max(40),
+    ink: z.string().max(40),
+  }).strict().optional(),
+}).strict();
+const catalogDocumentV2Schema = z.object({
+  version: z.literal(2),
+  theme: catalogThemeSchema,
+  sections: documentSectionsSchema,
 }).strict();
 
-export function parseCatalogDocument(value: unknown): CatalogDocumentV1 | null {
-  const parsed = catalogDocumentSchema.safeParse(value);
-  if (!parsed.success) return null;
+function uniqueSections(sections: CatalogDocumentSection[]): CatalogDocumentSection[] {
   const seenIds = new Set<string>();
   const seenSingletons = new Set<CanvasSectionId>();
-  const sections = parsed.data.sections.filter((section) => {
+  return sections.filter((section) => {
     if (seenIds.has(section.id) || seenSingletons.has(section.type)) return false;
     seenIds.add(section.id);
     seenSingletons.add(section.type);
     return true;
   });
-  return sections.length
-    ? { version: 1, sections: sections as CatalogDocumentSection[] }
-    : null;
+}
+
+export function parseCatalogDocument(value: unknown): CatalogDocument | null {
+  const parsedV2 = catalogDocumentV2Schema.safeParse(value);
+  if (parsedV2.success) {
+    const sections = uniqueSections(parsedV2.data.sections as CatalogDocumentSection[]);
+    return sections.length ? { ...parsedV2.data, sections } as CatalogDocumentV2 : null;
+  }
+  const parsedV1 = catalogDocumentV1Schema.safeParse(value);
+  if (!parsedV1.success) return null;
+  const sections = uniqueSections(parsedV1.data.sections as CatalogDocumentSection[]);
+  return sections.length ? { ...parsedV1.data, sections } as CatalogDocumentV1 : null;
 }
 
 function uniqueKnownSections(values: unknown): CanvasSectionId[] {
@@ -88,7 +124,7 @@ function uniqueKnownSections(values: unknown): CanvasSectionId[] {
 export function createCatalogDocumentFromLegacyTheme(
   theme: ThemeConfig,
   fallback: readonly CanvasSectionId[],
-): CatalogDocumentV1 {
+): CatalogDocumentV2 {
   const order = uniqueKnownSections(
     theme.canvas_draft_order?.length
       ? theme.canvas_draft_order
@@ -107,7 +143,24 @@ export function createCatalogDocumentFromLegacyTheme(
       config: configResult.success ? configResult.data : {},
     } satisfies CatalogDocumentSection;
   });
-  return { version: 1, sections };
+  return { version: 2, theme: extractDocumentTheme(theme), sections };
+}
+
+function extractDocumentTheme(theme: ThemeConfig): CatalogDocumentTheme {
+  return {
+    font_heading: theme.font_heading,
+    font_body: theme.font_body,
+    color_theme: theme.color_theme,
+    card_style: theme.card_style,
+    hero_style: theme.hero_style,
+    catalog_layout: theme.catalog_layout,
+    catalog_columns_desktop: theme.catalog_columns_desktop,
+    catalog_columns_mobile: theme.catalog_columns_mobile,
+    heading_scale: theme.heading_scale,
+    body_scale: theme.body_scale,
+    hero_align: theme.hero_align,
+    custom_colors: theme.custom_colors,
+  };
 }
 
 export function themeWithCatalogDocumentFromLegacy(
@@ -127,14 +180,18 @@ export function hydrateThemeFromCatalogDocument(
   const document = parseCatalogDocument(theme.catalog_document);
   if (!document) return themeWithCatalogDocumentFromLegacy(theme, fallback);
 
+  const migratedDocument: CatalogDocumentV2 = document.version === 2
+    ? document
+    : { version: 2, theme: extractDocumentTheme(theme), sections: document.sections };
   const sectionConfigs = { ...(theme.section_configs || {}) };
-  for (const section of document.sections) sectionConfigs[section.type] = section.config;
-  const order = document.sections.map((section) => section.type);
+  for (const section of migratedDocument.sections) sectionConfigs[section.type] = section.config;
+  const order = migratedDocument.sections.map((section) => section.type);
   return {
     ...theme,
+    ...migratedDocument.theme,
     canvas_draft_order: order.length ? order : [...fallback],
-    hidden_sections: document.sections.filter((section) => !section.visible).map((section) => section.type),
+    hidden_sections: migratedDocument.sections.filter((section) => !section.visible).map((section) => section.type),
     section_configs: sectionConfigs,
-    catalog_document: document,
+    catalog_document: migratedDocument,
   };
 }
