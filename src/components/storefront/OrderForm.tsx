@@ -19,6 +19,7 @@ import {
 } from "@/lib/utils/store-whatsapp";
 import { PUBLIC_SIGNUP_ENABLED } from "@/lib/auth/signup-policy";
 import { getProductOrderPath } from "@/lib/order-paths";
+import { getProductRequestFields, hasRequiredProductAnswers } from "@/lib/product-request-fields";
 
 interface OrderFormProps {
   product: Product;
@@ -65,6 +66,9 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
   const [cakeInscription, setCakeInscription] = useState<string>("");
   const [candleCount, setCandleCount] = useState<number>(1);
   const [customerNotes, setCustomerNotes] = useState<string>("");
+  const [requestAnswers, setRequestAnswers] = useState<Record<string, string>>({});
+  const requestFields = getProductRequestFields(settings, product.id);
+  const hasAllRequiredAnswers = hasRequiredProductAnswers(requestFields, requestAnswers);
 
   // Submission State
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -76,11 +80,21 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
   const subtotal = unitPrice * quantity;
 
   const handleAddToCart = () => {
+    if (!hasAllRequiredAnswers) {
+      setErrorMessage("Isi pertanyaan wajib sebelum menambahkan produk ke keranjang.");
+      return;
+    }
+    const requestNote = requestFields
+      .map((field) => ({ label: field.label.trim(), value: (requestAnswers[field.id] || "").trim() }))
+      .filter((answer) => answer.label && answer.value)
+      .map((answer) => `${answer.label}: ${answer.value}`)
+      .join("\n");
+    const notes = [customerNotes.trim(), cakeInscription.trim(), requestNote].filter(Boolean).join("\n");
     addItem(
       product,
       selectedVariant,
       quantity,
-      customerNotes.trim() || cakeInscription.trim() || undefined
+      notes || undefined
     );
     openCart();
   };
@@ -107,6 +121,7 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
       fulfillmentMethod: isInquiryMode ? undefined : fulfillmentMethod,
       priceLabel: formatPrice(subtotal, currency),
       notes: customerNotes.trim() || cakeInscription.trim() || undefined,
+      customAnswers: requestFields.map((field) => ({ label: field.label, value: requestAnswers[field.id] || "" })),
     });
 
     const primaryCtaLabel = isInquiryMode
@@ -125,6 +140,48 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
             Pesanan online belum dibuka — data pemesan tidak dikirim atau disimpan. Pilih detail produk di bawah untuk menyiapkan draft pesan ke penjual.
           </p>
         </div>
+
+        {requestFields.map((field) => (
+          <div key={field.id} className="space-y-1.5">
+            <label htmlFor={`buyer-request-${field.id}`} className="block text-xs font-semibold opacity-85">
+              {field.label}{field.required ? " *" : ""}
+            </label>
+            {field.type === "choice" ? (
+              <select
+                id={`buyer-request-${field.id}`}
+                value={requestAnswers[field.id] || ""}
+                onChange={(event) => setRequestAnswers((current) => ({ ...current, [field.id]: event.target.value }))}
+                className="min-h-11 w-full rounded-xl border border-[var(--storefront-line)] bg-[var(--storefront-background)] px-3 text-sm"
+              >
+                <option value="">Pilih {field.label.toLowerCase()}</option>
+                {(field.options || []).map((option) => <option key={option} value={option}>{option}</option>)}
+              </select>
+            ) : field.type === "date" ? (
+              <input
+                id={`buyer-request-${field.id}`}
+                type="date"
+                value={requestAnswers[field.id] || ""}
+                onChange={(event) => setRequestAnswers((current) => ({ ...current, [field.id]: event.target.value }))}
+                className="min-h-11 w-full rounded-xl border border-[var(--storefront-line)] bg-[var(--storefront-background)] px-3 text-sm"
+              />
+            ) : field.type === "note" ? (
+              <textarea
+                id={`buyer-request-${field.id}`}
+                rows={3}
+                value={requestAnswers[field.id] || ""}
+                onChange={(event) => setRequestAnswers((current) => ({ ...current, [field.id]: event.target.value }))}
+                className="w-full rounded-xl border border-[var(--storefront-line)] bg-[var(--storefront-background)] p-3 text-sm"
+              />
+            ) : (
+              <input
+                id={`buyer-request-${field.id}`}
+                value={requestAnswers[field.id] || ""}
+                onChange={(event) => setRequestAnswers((current) => ({ ...current, [field.id]: event.target.value }))}
+                className="min-h-11 w-full rounded-xl border border-[var(--storefront-line)] bg-[var(--storefront-background)] px-3 text-sm"
+              />
+            )}
+          </div>
+        ))}
 
         {product.variants && product.variants.length > 0 && (
           <div className="space-y-2">
@@ -253,7 +310,7 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
           />
         </div>
 
-        {handoffUrl ? (
+        {handoffUrl && hasAllRequiredAnswers ? (
           <a
             href={handoffUrl}
             target="_blank"
@@ -274,7 +331,9 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
               <span>{primaryCtaLabel}</span>
             </button>
             <p className="text-xs text-amber-800 dark:text-amber-200">
-              Nomor WhatsApp toko belum diatur atau tidak valid. Pengelola dapat mengaturnya di Pengaturan Toko.
+              {!hasAllRequiredAnswers
+                ? "Isi pertanyaan wajib untuk menyiapkan pesan. Jawaban belum dikirim atau disimpan."
+                : "Nomor WhatsApp toko belum diatur atau tidak valid. Pengelola dapat mengaturnya di Pengaturan Toko."}
             </p>
           </div>
         )}
@@ -287,10 +346,11 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
           <button
             type="button"
             onClick={handleAddToCart}
+            disabled={!hasAllRequiredAnswers}
             className="touch-target inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--storefront-accent)] underline underline-offset-4"
           >
             <ShoppingBag className="w-3.5 h-3.5" />
-            <span>Atau simpan ke keranjang dulu</span>
+            <span>{hasAllRequiredAnswers ? "Atau simpan ke keranjang dulu" : "Isi pertanyaan wajib untuk lanjut"}</span>
           </button>
         )}
       </section>

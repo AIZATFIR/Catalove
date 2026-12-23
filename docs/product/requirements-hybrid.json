@@ -121,7 +121,15 @@
       "scenario": "Uji varian, tanggal, PO tutup, WA dan checkout digital",
       "expected": "Satu aksi utama sesuai produk. Tidak ada konfirmasi palsu atau tujuan milik demo",
       "priority_proposed": "P0",
-      "verification": "belum_diuji"
+      "verification": "whatsapp_url_tests_passed; request_field_sanitization_and_required_answer_tests_passed; merchant_ui_and_live_buyer_browser_flow_pending"
+    },
+    {
+      "id": "HY-BUY-FIELDS",
+      "area": "Pertanyaan per produk",
+      "scenario": "Pemilik membuat atau mengubah pertanyaan teks, pilihan, tanggal, dan catatan; pembeli mengisi field sebelum membuka WhatsApp",
+      "expected": "Maksimal delapan field yang disanitasi tersimpan dalam JSON settings tenant. Jawaban wajib divalidasi; jawaban masuk hanya ke draft pesan WhatsApp atau keranjang lokal, tidak disimpan server oleh Catalove. Form produksi tetap tidak mengklaim dukungan field sampai endpoint order menerima dan memvalidasi skema yang sama.",
+      "priority_proposed": "P1",
+      "verification": "unit_tests_passed; full_admin_to_buyer_browser_flow_pending; production_order_intake_remains_disabled"
     },
     {
       "id": "HY-CUSTOM",

@@ -24,6 +24,7 @@ import { productDraftKey, readProductDraft, removeProductDraft, saveProductDraft
 import { withStoreSlug } from "@/lib/store-routing";
 import { discardUnattachedStoreImage } from "@/lib/services/store-media-client";
 import { ExternalCheckoutUrlField } from "@/components/admin/ExternalCheckoutUrlField";
+import { ProductRequestFieldsEditor } from "@/components/admin/ProductRequestFieldsEditor";
 import {
   buildProductEditPayload,
   PRODUCT_ORDER_PATH_OPTIONS,
@@ -31,7 +32,8 @@ import {
 } from "@/lib/admin/product-edit";
 import { fetchBusinessSettings, flushBusinessSettings, readBusinessSettings, saveBusinessSettings } from "@/lib/business-settings";
 import { assignProductOrderPath, getEnabledOrderPaths, getProductOrderPath, toggleEnabledOrderPath } from "@/lib/order-paths";
-import type { WorkflowMode } from "@/types/catalove";
+import type { ProductRequestField, WorkflowMode } from "@/types/catalove";
+import { assignProductRequestFields, getProductRequestFields } from "@/lib/product-request-fields";
 
 interface EditImageItem {
   id: string;
@@ -81,9 +83,10 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
   const [isFeatured, setIsFeatured] = useState(false);
   const [images, setImages] = useState<EditImageItem[]>([]);
   const [variants, setVariants] = useState<{ id?: string; name: string; price: number; is_default: boolean }[]>([]);
+  const [requestFields, setRequestFields] = useState<ProductRequestField[]>([]);
 
   const getDraftSnapshot = () => ({
-    baseVersion, name, categoryId, description, tagline, badge, basePrice, compareAtPrice, specs, orderPath, externalCheckoutUrl, leadTime, flavorNotesStr, isActive, isFeatured, variants,
+    baseVersion, name, categoryId, description, tagline, badge, basePrice, compareAtPrice, specs, orderPath, externalCheckoutUrl, leadTime, flavorNotesStr, isActive, isFeatured, variants, requestFields,
     images: images.map((img) => img.file ? { ...img, previewUrl: undefined, storage_path: "" } : img),
   });
 
@@ -126,6 +129,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
         setSpecs((prod.specs || []).map((spec) => ({ ...spec })));
         setEnabledOrderPaths(getEnabledOrderPaths(businessSettings));
         setOrderPath(getProductOrderPath(businessSettings, prod.id));
+        setRequestFields(getProductRequestFields(businessSettings, prod.id));
         setExternalCheckoutUrl(prod.external_checkout_url || "");
         setLeadTime(prod.minimum_lead_time_days);
         setFlavorNotesStr((prod.flavor_notes || []).join(", "));
@@ -169,6 +173,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
           setIsActive(draft.isActive);
           setIsFeatured(draft.isFeatured);
           setVariants(draft.variants);
+          setRequestFields(draft.requestFields || []);
           setImages(draft.images.map((img) => {
             if (!img.file) return img;
             const previewUrl = URL.createObjectURL(img.file);
@@ -398,7 +403,11 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
         setImages(images.map((img, idx) => ({ ...img, file: undefined, previewUrl: undefined, storage_path: readyImages[idx], status: "saved" })));
         await removeProductDraft(productDraftKey(productId)).catch(() => undefined);
         const latestSettings = readBusinessSettings();
-        saveBusinessSettings(assignProductOrderPath(latestSettings, productId, orderPath));
+        saveBusinessSettings(assignProductRequestFields(
+          assignProductOrderPath(latestSettings, productId, orderPath),
+          productId,
+          requestFields
+        ));
         if (!(await flushBusinessSettings())) {
           setFeedback({ text: "Produk diperbarui. Alur pembelian belum tersimpan. Coba simpan lagi.", type: "error" });
           return;
@@ -970,6 +979,10 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
               ))}
             </div>
           )}
+        </section>
+
+        <section className="space-y-3 border-t border-[#DBD0C5] pt-5 dark:border-white/10">
+          <ProductRequestFieldsEditor fields={requestFields} onChange={setRequestFields} />
         </section>
 
         {/* Sticky Action Footer */}

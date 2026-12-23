@@ -27,6 +27,7 @@ import { productDraftKey, readProductDraft, removeProductDraft, saveProductDraft
 import { withStoreSlug } from "@/lib/store-routing";
 import { discardUnattachedStoreImage } from "@/lib/services/store-media-client";
 import { ExternalCheckoutUrlField } from "@/components/admin/ExternalCheckoutUrlField";
+import { ProductRequestFieldsEditor } from "@/components/admin/ProductRequestFieldsEditor";
 import {
   buildProductEditPayload,
   getProductImageCapacity,
@@ -41,7 +42,8 @@ import { usePathname } from "next/navigation";
 import { isCanvasSandboxPath } from "@/lib/store-routing";
 import { deleteLocalCatalogMedia, saveLocalCatalogMedia } from "@/lib/admin/local-catalog-media";
 import { prepareCatalogImage } from "@/lib/prepare-catalog-image";
-import type { WorkflowMode } from "@/types/catalove";
+import type { ProductRequestField, WorkflowMode } from "@/types/catalove";
+import { assignProductRequestFields, getProductRequestFields } from "@/lib/product-request-fields";
 
 interface UploadedImageItem {
   id: string;
@@ -83,6 +85,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
   const [flavorNotesStr, setFlavorNotesStr] = useState("");
   const [specs, setSpecs] = useState<{ label: string; value: string }[]>([]);
   const [variants, setVariants] = useState<{ name: string; price: number }[]>([]);
+  const [requestFields, setRequestFields] = useState<ProductRequestField[]>([]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState("");
@@ -117,6 +120,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
           setSpecs(product.specs || []);
           setVariants((product.variants || []).map((variant) => ({ name: variant.name, price: variant.price })));
           setOrderPath(getProductOrderPath(readBusinessSettings(), productId));
+          setRequestFields(getProductRequestFields(readBusinessSettings(), productId));
           setImages((product.images || []).map((image) => ({
             id: image.id,
             previewUrl: image.storage_path,
@@ -291,7 +295,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
 
   const getDraftSnapshot = () => ({
     requestId: publishRequestId.current,
-    name, tagline, badge, categoryId, description, basePrice, compareAtPrice, orderPath, externalCheckoutUrl, leadTime, flavorNotesStr, specs, variants,
+    name, tagline, badge, categoryId, description, basePrice, compareAtPrice, orderPath, externalCheckoutUrl, leadTime, flavorNotesStr, specs, variants, requestFields,
     images: images.map((image) => ({ ...image, previewUrl: image.file ? "" : image.previewUrl })),
   });
 
@@ -315,6 +319,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
       setFlavorNotesStr(draft.flavorNotesStr);
       setSpecs(draft.specs);
       setVariants(draft.variants);
+      setRequestFields(draft.requestFields || []);
       setHasChosenOrderPath(true);
       setImages(draft.images.map((image) => {
         if (!image.file) return image;
@@ -441,7 +446,11 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
       await Promise.allSettled(uploaded.filter((url) => !savedImages.has(url)).map(discardUnattachedStoreImage));
       if (createdId) {
         const latestSettings = readBusinessSettings();
-        saveBusinessSettings(assignProductOrderPath(latestSettings, created.id, orderPath));
+        saveBusinessSettings(assignProductRequestFields(
+          assignProductOrderPath(latestSettings, created.id, orderPath),
+          created.id,
+          requestFields
+        ));
         const synced = await flushBusinessSettings();
         if (!synced) {
           if (!productId) await removeProductDraft(productDraftKey()).catch(() => undefined);
@@ -959,6 +968,8 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
               </div>
             ))}
           </div>
+
+        <ProductRequestFieldsEditor fields={requestFields} onChange={setRequestFields} />
         </div>
           </div>
         </details>

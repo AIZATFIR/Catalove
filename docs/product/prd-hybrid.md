@@ -103,6 +103,12 @@ Tema fashion, florist dan bakery menjadi kandidat awal. Furniture, hampers dan p
 
 Server menyimpan versi terbit beserta media yang digunakannya selama Pro aktif. Draft produk dan desain, termasuk foto yang belum diterbitkan, tetap di browser. Dari perangkat lain, penjual dapat mulai mengedit versi terbit yang tersedia. Beri tahu pengguna bahwa perubahan lokal belum ikut pindah. Jika penerbitan gagal, pembeli tetap melihat versi sebelumnya dan pemilik bisa mencoba ulang dari draft yang sama.
 
+### Pertanyaan pemesanan per produk
+
+Penjual dapat menambahkan sampai delapan pertanyaan ke sebuah produk: teks, pilihan, tanggal atau catatan. Ini menangkap detail yang biasanya ditanyakan ulang lewat WhatsApp, misalnya ukuran, tanggal acara, tulisan kartu atau warna. Label dan pilihan dibersihkan di client dan server, pertanyaan wajib divalidasi sebelum menyiapkan pesan. Konfigurasi menjadi bagian dari JSON settings toko. Jawaban pembeli hanya berada di halaman saat itu sampai tombol WhatsApp membuka pesan; Catalove tidak mengirim atau menyimpan jawaban tersebut. Di keranjang lokal, jawaban ikut catatan baris produk agar setiap varian khusus tetap terpisah.
+
+Saat ini kontrak form ini mendukung jalur WhatsApp dan keranjang browser. Jalur intake pesanan server tetap tertutup oleh kebijakan launch; jangan menganggap pertanyaan custom tercatat di database atau tersedia pada order terkelola sebelum endpoint dan skema order divalidasi end-to-end. Unit test mencakup sanitasi field, batas dan validasi wajib. Uji form seller Pro yang benar-benar tersimpan, sesi pembeli di perangkat lain dan WhatsApp nyata masih diperlukan pada tenant yang memiliki akses Pro.
+
 ## Materi pelaksanaan
 
 Gunakan [audit dan rancangan](rancangan-hybrid.md), [kriteria penerimaan](requirements-hybrid.json) dan [brief](rencana-pilot-catalove.md) bersama. Ketentuan fitur lama tetap dirujuk lewat [PRD editor](../superpowers/specs/2026-12-08-catalove-catalog-creator-prd.md). Status preview lama berlaku sampai jalur berbayar terverifikasi.

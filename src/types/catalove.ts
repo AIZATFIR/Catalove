@@ -169,6 +169,16 @@ export interface ProductSpec {
   value: string;
 }
 
+export type ProductRequestFieldType = "text" | "choice" | "date" | "note";
+
+export interface ProductRequestField {
+  id: string;
+  type: ProductRequestFieldType;
+  label: string;
+  required: boolean;
+  options?: string[];
+}
+
 export interface Product {
   id: string;
   store_id?: string;
@@ -250,6 +260,8 @@ export interface BusinessSettings {
   enabled_order_paths?: WorkflowMode[];
   /** Per-product process overrides, stored in this tenant's business settings JSON. */
   product_order_paths?: Record<string, WorkflowMode>;
+  /** Typed buyer prompts, stored with this tenant's catalog settings; answers stay in the buyer's browser until WhatsApp opens. */
+  product_request_fields?: Record<string, ProductRequestField[]>;
   catalog_layout?: CatalogLayoutOption;
   enable_preloader?: boolean;
   story_image_url?: string;

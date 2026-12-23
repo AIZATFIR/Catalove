@@ -9,6 +9,7 @@ import { DEFAULT_TENANT_SECTION_ORDER } from "@/lib/storefront-sections";
 import { getTenantTextSettingFallback } from "@/lib/tenant-settings-defaults";
 import { sanitizeMarqueeAnnouncement } from "@/lib/custom-content";
 import { getEnabledOrderPaths, normalizeWorkflowMode, sanitizeProductOrderPaths } from "@/lib/order-paths";
+import { sanitizeProductRequestFieldsByProduct } from "@/lib/product-request-fields";
 import { sanitizeExternalAudioConfig } from "@/lib/utils/external-audio";
 
 const TEXT_KEYS = [
@@ -154,6 +155,7 @@ export async function GET(req: NextRequest) {
           enabled_order_paths: content.enabled_order_paths,
         }),
         product_order_paths: sanitizeProductOrderPaths(content.product_order_paths),
+        product_request_fields: sanitizeProductRequestFieldsByProduct(content.product_request_fields),
         catalog_layout: content.catalog_layout || INITIAL_SETTINGS.catalog_layout,
         enable_preloader:
           content.enable_preloader !== undefined
@@ -224,6 +226,9 @@ export async function POST(req: NextRequest) {
     }
     if (body.product_order_paths !== undefined) {
       contentConfig.product_order_paths = sanitizeProductOrderPaths(body.product_order_paths);
+    }
+    if (body.product_request_fields !== undefined) {
+      contentConfig.product_request_fields = sanitizeProductRequestFieldsByProduct(body.product_request_fields);
     }
     if (body.catalog_layout) contentConfig.catalog_layout = body.catalog_layout;
     if (body.enable_preloader !== undefined) contentConfig.enable_preloader = body.enable_preloader;
