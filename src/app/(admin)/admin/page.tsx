@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
-  ShoppingBag,
   Clock,
   CheckCircle2,
   Calendar,
@@ -93,28 +92,23 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Welcome Banner */}
-      <div className="p-6 rounded-3xl bg-gradient-to-r from-butter-100 via-vanilla-100 to-white border border-caramel-200/80 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4 dark:from-[#261F1C] dark:via-[#211B19] dark:to-[#1A1412] dark:border-white/10">
+      {/* Main seller action */}
+      <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-butter-100 via-vanilla-100 to-white border border-caramel-200/80 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4 dark:from-[#261F1C] dark:via-[#211B19] dark:to-[#1A1412] dark:border-white/10">
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-caramel-700 dark:text-[#D1A686]">
-            Halo Pengelola {storeName}
+            {storeName}
           </span>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-cocoa-950 dark:text-[#FAF4EE] mt-0.5">
-            Ringkasan Toko &amp; Operasional
+            Kelola toko
           </h1>
           <p className="text-xs text-cocoa-600 dark:text-[#D8CBC0] mt-1">
-            Pantau permintaan pesanan baru, kelola katalog produk, dan atur desain storefront {storeName}.
+            Produk, pesanan, dan katalog dalam satu tempat.
           </p>
         </div>
 
-        <Link href="/admin/availability" className="p-3 rounded-2xl bg-white dark:bg-[#2A221F] border border-caramel-200 dark:border-white/10 shadow-sm flex items-center justify-between gap-4 hover:border-caramel-400">
-          <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-caramel-600 dark:text-[#D1A686]" />
-            <span className="text-xs font-semibold text-cocoa-900 dark:text-[#FAF4EE]">
-              Atur ketersediaan &amp; tanggal
-            </span>
-          </div>
-          <span className="text-xs font-semibold text-caramel-700 dark:text-[#D1A686]">Kelola →</span>
+        <Link href="/admin/products/new" className="touch-target inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-caramel-700 px-5 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-caramel-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-caramel-700 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#211B19]">
+          <Plus className="h-5 w-5" aria-hidden="true" />
+          <span>Tambah produk</span>
         </Link>
       </div>
 

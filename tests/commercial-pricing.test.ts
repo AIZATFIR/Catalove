@@ -35,6 +35,7 @@ assert.match(newProduct, /Nama produk[\s\S]*Harga \(\{currencySymbol\}\)[\s\S]*P
 assert.match(newProduct, /aria-pressed=\{isSelected\}/, "order path choices must expose their selected state to assistive technology");
 assert.match(newProduct, /PRODUCT_ORDER_PATH_OPTIONS\.map/, "all supported order paths must remain available in the product form");
 assert.match(newProduct, /Foto produk \*[\s\S]*Wajib · pilih satu foto utama/);
+assert.match(adminDashboard, /Kelola toko[\s\S]*href="\/admin\/products\/new"[\s\S]*Tambah produk/);
 assert.match(source, /Business/);
 assert.match(source, /Enterprise/);
 assert.match(source, /Harga mulai untuk setup satu kali; bukan total akhir atau biaya bulanan server/);
@@ -84,6 +85,6 @@ assert.match(privacy, /koneksi Supabase.*belum dikonfigurasi pada deployment ini
 assert.doesNotMatch(privacy, /project Supabase Catalove untuk preview berada di Singapura/i);
 assert.doesNotMatch(privacy, /paket Free/i);
 assert.doesNotMatch(privacy, /variasi, stok, foto/i);
-assert.match(adminDashboard, /Atur ketersediaan &amp; tanggal/);
+assert.match(adminDashboard, /Jadwal &amp; Kuota Harian/, "availability controls remain available from the dashboard");
 
 console.log("✅ Commercial pricing copy matches local preview, Pro, and WhatsApp quotes");
