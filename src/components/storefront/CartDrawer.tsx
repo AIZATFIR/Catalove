@@ -26,6 +26,13 @@ import { getProductOrderPath } from "@/lib/order-paths";
 import type { FulfillmentMethod, Product } from "@/types/catalove";
 import { getStoreSlugFromPath, isCataloveShowcaseStoreSlug } from "@/lib/store-routing";
 import { PUBLIC_SIGNUP_ENABLED } from "@/lib/auth/signup-policy";
+import { useCatalogImageSource } from "@/hooks/useCatalogImageSource";
+
+function CartThumbnail({ src, alt }: { src?: string; alt: string }) {
+  const imageSource = useCatalogImageSource(src);
+  if (!imageSource) return <div className="h-full w-full bg-stone-100 dark:bg-white/5" aria-label={`${alt}, foto belum tersedia`} />;
+  return <img src={imageSource} alt={alt} className="h-full w-full object-cover" />;
+}
 
 export function CartDrawer() {
   const pathname = usePathname() || "/";
@@ -328,13 +335,7 @@ export function CartDrawer() {
                         className="flex gap-3 p-3 rounded-2xl bg-white dark:bg-white/5 border border-stone-200/80 dark:border-white/10"
                       >
                         <div className="w-16 h-20 rounded-xl overflow-hidden bg-stone-100 shrink-0">
-                          {thumb && (
-                            <img
-                              src={thumb}
-                              alt={item.product.name}
-                              className="w-full h-full object-cover"
-                            />
-                          )}
+                          <CartThumbnail src={thumb} alt={item.product.name} />
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-start justify-between gap-2">

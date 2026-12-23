@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   ChevronDown,
   ChevronLeft,
@@ -34,6 +34,7 @@ import { formatPrice } from "@/lib/utils/formatters";
 import { buildProductInquiryWhatsAppUrl } from "@/lib/utils/store-whatsapp";
 import { safeExternalCheckoutUrl } from "@/lib/utils/external-checkout";
 import { getStoreSlugFromPath, isCataloveShowcaseStoreSlug } from "@/lib/store-routing";
+import { getProductCreatePath } from "@/lib/services/catalog-mode";
 import { getProductOrderPath } from "@/lib/order-paths";
 import { ProductCard, type CanvasProductPatch } from "@/components/storefront/ProductCard";
 import { ProductImage } from "@/components/storefront/ProductImage";
@@ -65,44 +66,12 @@ export function DiscoveryFeed({
   isCanvasMode = false,
 }: DiscoveryFeedProps) {
   const pathname = usePathname() || "/";
+  const router = useRouter();
   const isLandingPage = pathname === "/";
   const settings = useBusinessSettings();
   const { addItem, openCart, toggleLike, isLiked, getLikeCount, savedIds } = useCart();
-  const [isAddingSample, setIsAddingSample] = useState(false);
-
-  const handleAddSampleProduct = async () => {
-    if (isAddingSample) return;
-    setIsAddingSample(true);
-    try {
-      const sampleNumber = products.length + 1;
-      await cakeService.createProduct({
-        name: `Sample Produk #${sampleNumber}`,
-        category_id:
-          selectedCategoryId !== "all"
-            ? selectedCategoryId
-            : categories[0]?.id || undefined,
-        badge: "Sample",
-        description:
-          "Template produk siap pakai — klik di Mode Kanvas untuk ubah foto, nama, dan harga.",
-        flavor_notes: [],
-        specs: [],
-        base_price: 125000,
-        minimum_lead_time_days: 1,
-        is_active: true,
-        is_featured: true,
-        variants: [],
-        images: [
-          {
-            storage_path: "/demo-assets/apparel-sample.svg",
-            alt_text: `Sample Produk #${sampleNumber}`,
-            is_primary: true,
-            display_order: 1,
-          },
-        ],
-      });
-    } finally {
-      setIsAddingSample(false);
-    }
+  const handleAddProduct = () => {
+    router.push(getProductCreatePath(pathname));
   };
 
   const handleUpdateProduct = async (
@@ -240,12 +209,11 @@ export function DiscoveryFeed({
               {isCanvasMode && (
                 <button
                   type="button"
-                  onClick={handleAddSampleProduct}
-                  disabled={isAddingSample}
+                  onClick={handleAddProduct}
                   className="inline-flex items-center gap-1.5 rounded-full bg-[var(--storefront-accent)] px-4 py-1.5 text-xs sm:text-sm font-semibold text-white hover:opacity-95 disabled:opacity-60 transition-all"
                 >
                   <Plus className="h-4 w-4" />
-                  <span>{isAddingSample ? "Menambahkan..." : "+ Produk"}</span>
+                  <span>Tambah produk</span>
                 </button>
               )}
             </div>

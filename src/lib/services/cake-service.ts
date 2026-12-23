@@ -101,7 +101,7 @@ function writeBrowserStorage(categories: Category[], products: Product[], forceL
     }
     dispatchCatalogUpdate();
   } catch {
-    // ignore storage quota errors
+    throw new Error("Katalog belum tersimpan di perangkat. Kosongkan ruang browser lalu coba lagi.");
   }
 }
 
@@ -118,6 +118,13 @@ function isBrowserLocalOverrideActive(): boolean {
 }
 
 export class CakeService {
+  async enableLocalPreviewMode(): Promise<void> {
+    if (typeof window === "undefined") return;
+    window.localStorage.setItem(catalogStorageKey(STORAGE_KEYS.LOCAL_MODE), "1");
+    const catalog = await this.ensureMarketingDemoCatalog();
+    writeBrowserStorage(catalog.categories, catalog.products, true);
+  }
+
   async ensureMarketingDemoCatalog(): Promise<{ categories: Category[]; products: Product[] }> {
     if (typeof window === "undefined") {
       return { categories: [...INITIAL_CATEGORIES], products: [...INITIAL_PRODUCTS] };

@@ -11,7 +11,7 @@ const cart = readFileSync(join(process.cwd(), "src/components/storefront/CartDra
 const orderForm = readFileSync(join(process.cwd(), "src/components/storefront/OrderForm.tsx"), "utf8");
 const privacy = readFileSync(join(process.cwd(), "src/app/(storefront)/privacy/page.tsx"), "utf8");
 const adminDashboard = readFileSync(join(process.cwd(), "src/app/(admin)/admin/page.tsx"), "utf8");
-const newProduct = readFileSync(join(process.cwd(), "src/app/(admin)/admin/products/new/page.tsx"), "utf8");
+const newProduct = readFileSync(join(process.cwd(), "src/components/admin/NewProductDraftForm.tsx"), "utf8");
 
 assert.match(source, /href="\/canvas"/);
 assert.match(source, /href="\/admin\/checkout"/);

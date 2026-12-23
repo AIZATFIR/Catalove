@@ -1,6 +1,5 @@
 import { getCurrentStoreSlug } from "@/lib/store-routing";
-
-const STORE_NAME = "product-drafts";
+import { LOCAL_PRODUCT_DRAFTS_STORE, openLocalCatalogDatabase } from "@/lib/admin/local-catalog-storage";
 
 export function productDraftKey(productId = "new") {
   return JSON.stringify([getCurrentStoreSlug(), productId]);
@@ -11,14 +10,10 @@ function draftTransaction<T>(
   run: (store: IDBObjectStore) => IDBRequest<T>
 ): Promise<T> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open("catalove-local-catalog", 1);
-    request.onupgradeneeded = () => request.result.createObjectStore(STORE_NAME);
-    request.onerror = () => reject(request.error);
-    request.onsuccess = () => {
-      const db = request.result;
+    void openLocalCatalogDatabase().then((db) => {
       try {
-        const transaction = db.transaction(STORE_NAME, mode);
-        const result = run(transaction.objectStore(STORE_NAME));
+        const transaction = db.transaction(LOCAL_PRODUCT_DRAFTS_STORE, mode);
+        const result = run(transaction.objectStore(LOCAL_PRODUCT_DRAFTS_STORE));
         transaction.oncomplete = () => {
           db.close();
           resolve(result.result);
@@ -31,7 +26,7 @@ function draftTransaction<T>(
         db.close();
         reject(error);
       }
-    };
+    }).catch(reject);
   });
 }
 

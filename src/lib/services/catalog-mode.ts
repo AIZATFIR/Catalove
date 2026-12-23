@@ -10,3 +10,9 @@ export function shouldInitializeDemoCatalog(savedProductCount: number): boolean 
   // by tenant storefronts, where a deliberately empty catalog must stay empty.
   return savedProductCount === 0;
 }
+
+export function getProductCreatePath(pathname: string): string {
+  return pathname === "/" || pathname === "/canvas" || pathname.startsWith("/canvas/")
+    ? "/canvas/products/new"
+    : "/admin/products/new";
+}

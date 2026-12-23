@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { shouldInitializeDemoCatalog, shouldUseLocalCatalogOverride } from "../src/lib/services/catalog-mode";
+import { getProductCreatePath, shouldInitializeDemoCatalog, shouldUseLocalCatalogOverride } from "../src/lib/services/catalog-mode";
 import { INDUSTRY_PRESETS } from "../src/lib/data/universal-presets";
 const storefrontHome = fs.readFileSync(path.join(process.cwd(), "src/app/(storefront)/page.tsx"), "utf8");
 
@@ -39,6 +39,10 @@ assert.equal(
   true,
   "the Catalove marketing homepage must restore its sample catalog even after a prior empty local preview"
 );
+assert.equal(getProductCreatePath("/"), "/canvas/products/new", "homepage preview product creation stays local");
+assert.equal(getProductCreatePath("/canvas"), "/canvas/products/new", "canvas preview uses the no-account product builder");
+assert.equal(getProductCreatePath("/canvas/products/new"), "/canvas/products/new", "nested canvas preview stays local");
+assert.equal(getProductCreatePath("/s/toko-a"), "/admin/products/new", "tenant product creation stays on the authenticated admin path");
 
 console.log("✅ Catalog persistence mode tests passed!");
 

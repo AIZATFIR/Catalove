@@ -1,8 +1,8 @@
-# Catalove Editor and Buyer Flow Implementation Plan
+# Catalove Complete Catalog Build Plan
 
 > **For agentic workers:** Execute inline in the existing Catalove checkout. Do not delegate or deploy. Steps use checkbox syntax for tracking.
 
-**Goal:** Make Catalove a dependable, self-service product catalog where each seller can customize the page and choose an appropriate buyer path per product.
+**Goal:** Complete Catalove's owner-approved social catalog, custom quote and import product contract; verify the real product flows; then push the Catalove branch and check its Vercel preview. Do not stop after a plan, passing unit tests, or a successful build.
 
 **Architecture:** Keep the existing Next.js and Supabase tenant-aware app. Stabilize legacy settings and product persistence first, then introduce typed, backward-compatible path configuration and structured editor operations. Use supported sections and blocks with stable IDs; preserve explicit draft/public semantics and existing order-intake gates.
 
@@ -11,7 +11,7 @@
 ## Global Constraints
 
 - Work only in the Catalove repository; do not modify SofizCake.
-- Do not deploy, change remote Supabase state, enable public signup, or enable production orders in this plan.
+- GitHub push and Vercel preview deployment are authorized by the owner after implementation and verification. This does not authorize remote Supabase migration, paid plans, public signup, client onboarding, or production-order activation.
 - Preserve tenant scoping, existing auth checks, current RLS, and legacy product/settings values.
 - A product has one prominent primary action. Store owners may enable several reusable paths and contact destinations.
 - WhatsApp opens a draft only; Catalove does not claim to send or confirm an order.
@@ -45,7 +45,8 @@
 - [x] Trace the relevant empty local override branch in the homepage initializer; record the actual state without printing catalog contents.
 - [x] Add a focused regression case for the confirmed local override boundary. Test the named behavior, not implementation details.
 - [x] Fix only the responsible initialization/hydration branch while preserving an intentionally empty seller catalog where applicable (`ensureMarketingDemoCatalog()` now counts active products so stale inactive items reseed on marketing `/`, while tenant storefronts remain empty).
-- [ ] Load the local homepage and confirm demo cards render; verify a deliberately empty seller catalog remains empty if it is a separate supported state *(SSR `/` -> `200` and `/api/settings` -> `200` verified; interactive Chrome browser verification blocked by `Chrome DevToolsActivePort ENOENT`)*.
+- [x] Load the local homepage and confirm the six sample product cards render on a clean browser; root demo and `/canvas` preview load in the CUA browser.
+- [ ] Verify a deliberately empty tenant catalog remains empty and a saved Local Draft restores on reload; capture the editor controls at phone width.
 
 ## Task 2: Make section draft operations recoverable and clear
 
@@ -125,14 +126,16 @@
 
 - [x] Run focused tests for each changed domain behavior, the full existing `npm test` suite (all 41 scripts exit 0), `npx tsc --noEmit` (exit 0), and `npm run lint` (exit 0, 0 warnings in edited product pages).
 - [x] Run `npm run build` after unit/lint checks (exit 0, 29/29 static pages built).
-- [ ] Inspect desktop and 360px browser views: add/edit/reorder/remove/re-add/publish, product path handoff, save failure, and empty states *(blocked: Chrome DevTools remote debugging unavailable — `DevToolsActivePort ENOENT`; local standalone SSR HTTP `200` checks ran against `127.0.0.1:3001`)*.
+- [ ] Inspect desktop and 360px browser views: add/edit/reorder/remove/re-add/publish, product path handoff, save failure, and empty states. CUA verified the current demo cards and editor surface; interaction, mobile and persistence evidence remains open.
 - [x] Confirm `git status` contains intended changes only; zero changes in SofizCake; no environment variable values printed.
 - [x] Keep production readiness as blocked until live auth, migrations/RLS, backup/recovery, media limits, monitoring, terms, and a real buyer round trip have been verified.
 
 ---
 
-## Out of scope until the catalog build is complete
+## Next accepted work after Release A
 
 - Security audit and endpoint-wide rate limit rollout (deferred by product owner; preserve existing checks).
-- Deploy, remote database writes, paid hosting changes, client onboarding, billing, or production order enablement.
-- Payment processing, automatic stock decrement, ad monetization, custom domains, arbitrary HTML/CSS/JS, and uploaded audio storage.
+- Release B billing cannot be activated until the owner has set up verified Google OAuth/QRIS/Supabase/Vercel configuration; implement safe code and tests without making up credentials.
+- Implement Release C typed quotes and reviewed CSV/XLSX import after the Release A editor and buyer paths pass browser verification.
+- Implement Release D analytics, domain, themes marketplace, and reseller capabilities only after cost/permission requirements and product evidence are handled.
+- Keep buyer payment processing, automatic stock decrement, ad monetization, arbitrary HTML/CSS/JS, and uploaded audio storage out of scope unless the owner changes the contract.

@@ -2,12 +2,21 @@
 
 Product goal and owner intent: [Product Vision](PRODUCT_VISION.md).
 
-**Status:** Active direction; implementation and live-readiness audit in progress (updated 2026-12-23)
+**Status:** PRD aligned; full catalog build and verification in progress (updated 2026-12-23)
 **Companion PRD:** [Catalog Creator PRD](../superpowers/specs/2026-12-08-catalove-catalog-creator-prd.md)  
 **Requirement IDs:** [Structured requirements](catalog-creator-requirements.json)
 **Project guide:** [Catalove Project Guide](../../PROJECT_GUIDE.md)
 
-This roadmap orders work so the editor becomes dependable before it gains more controls. It is intentionally staged: a polished editor that loses changes is not useful, and a beautiful storefront that sends an incomplete WhatsApp message does not solve the seller's job.
+This roadmap orders work so the editor becomes dependable before it gains more controls. The owner asked to continue beyond the initial preview slice and finish the remaining features, then push the branch and verify Vercel. Do not treat the previous build/deploy as completion. Use the current PRD's releases A through D as the product scope; use this document for implementation evidence and exact exit checks.
+
+## Release sequence from the approved product direction
+
+1. **Release A — dependable catalog creator:** private no-account preview/draft, easy product setup/edit, section operations, theme customization, mobile/desktop preview, manual availability, WhatsApp product/cart handoff, external checkout and clear publish state.
+2. **Release B — paid pilot readiness:** Google OAuth, Pro billing at Rp47.000/month, verified QRIS callbacks, server-published catalog/media only, live database migrations/RLS, quotas, backup/restore, expiry/deletion lifecycle, monitoring and end-to-end checks. Code-only completion does not close this release.
+3. **Release C — custom quote and catalog import:** typed price inputs/rules for custom products and reviewed CSV/XLSX import. PDF/image extraction stays out until source accuracy and human review are demonstrably reliable.
+4. **Release D — growth capabilities:** aggregate analytics, premium themes, custom domains and reseller/distributor catalogs. Build only after seller evidence and operating cost/permissions are clear.
+
+The owner's opportunity note is recorded in the PRD appendix. Interactive quotation and catalog import follow the catalog foundation; they are not evidence of demand. The agreed setup prices remain “mulai Rp299rb” and “mulai Rp799rb”; no recurring Business/white-label price is committed.
 
 ## Current product simplification — make the next action obvious
 
@@ -54,7 +63,7 @@ The first seller task should foreground **photo → product name → price → h
 
 ### Current status
 
-**Previous preview build locally verified; interactive browser & live production gates open.** Core catalog creator, product path parity, WhatsApp buyer handoff, and audio-removal changes had passed automated local checks. This turn explicitly authorizes GitHub push and Vercel deployment after the current feature work is complete. Interactive desktop/360px walkthrough and the current full test/build suite still need rerunning. Live Supabase migrations/RLS verification, tenant DB checks, and production payment/order readiness remain separate gates.
+**Current evidence (2026-12-23):** after clean local browser storage, landing rendered six demo products. On `/canvas`, adding the Katalog section brought the six products into the page and the section survived reload. The local product form now creates a named, priced product with its uploaded photo in browser storage; the saved product appeared on the canvas and remained after navigation/reload. Product images are resized and compressed before being persisted in IndexedDB; product records and section/theme drafts remain local to the same browser. Full automated tests pass after the route/component split. Desktop flow was observed; mobile viewport, remove/re-add of sections, quota exhaustion, cart-to-WhatsApp live handoff, and production server persistence still need their own checks. Lint has 75 warnings and 0 errors. The clean production build is being rerun after an initial build overlapped the dev server and failed during page collection. Live Supabase/payment gates remain separate.
 
 **2026-12-23 release correction:** free use is a private sample-only preview with local draft; real products and sharing require active Pro at Rp47.000/month. Do not replace this with a free public 10-product plan. Public client catalogs cannot be claimed live while Supabase is inactive or QRIS merchant/webhook configuration is incomplete.
 

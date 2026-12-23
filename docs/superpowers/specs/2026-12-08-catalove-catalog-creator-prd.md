@@ -1,278 +1,221 @@
-# Catalove Catalog Creator — PRD
+---
+title: Catalove social catalog and quote builder
+status: final
+created: 2026-12-08
+updated: 2026-12-23
+---
 
-**Status:** Active product direction; implementation and live readiness still being verified
-**Date:** 23 December 2026
-**Scope:** Make the existing Catalove storefront editor and product setup a dependable, self-serve catalog creator. This is a product specification, not a claim that production hosting or live order intake is ready.
+# PRD: Catalove social catalog and quote builder
 
-## 1. Product intent
+## 0. Purpose and current release truth
 
-Catalove gives social sellers one catalog link they can keep current themselves. A seller can share it in an Instagram/TikTok bio, WhatsApp, or another channel; buyers browse real products and move into the seller's chosen order path with useful details already selected. The seller can add products and change photos, prices, variants or availability from a phone without asking a developer to edit a website or regenerate a PDF.
+This PRD is the product source of truth for Catalove's seller workflow, buyer handoff, operating model, and sequence from a private preview to a dependable paid catalog service. It combines the owner's direction in [Product Vision](../../product/PRODUCT_VISION.md), the product opportunity notes supplied in the conversation, and the current repository plan. Implementation status lives in the [MVP roadmap](../../product/catalog-creator-mvp-roadmap.md); requirements IDs live in [catalog-creator-requirements.json](../../product/catalog-creator-requirements.json). Code and local tests do not prove live database, payment, or production readiness.
 
-Catalove does not promise to generate traffic. The initial value is reducing friction and stale information for people who have already discovered the seller. WhatsApp remains the default handoff because many custom and preorder purchases need a conversation; other flows can be enabled when a seller uses them.
+The project has two product layers: a **private local preview** that anyone can try without an account, and a **published seller catalog** backed by a signed-in Pro account. The preview cannot be shared as a real seller catalog. Draft changes remain on the device. Only a published Pro catalog and the media it references are stored by Catalove. A payment flow may activate Pro only after an authenticated provider notification is verified against a server-created invoice. Until provider credentials and a live database are configured and exercised, signup, payment, publishing, and production buyer orders must remain clearly unavailable.
+
+## 1. Vision
+
+Catalove gives social sellers one stable, professional catalog link they can put in a bio, send in WhatsApp, and keep current themselves. A seller can add products from a phone, show clear choices and availability, arrange the page, and choose how buyers continue. Buyers can browse a multi-product catalog, select variants or a small cart, then continue to WhatsApp or the seller's existing checkout with the relevant details already included.
+
+Catalove is useful for products and services that do not fit a plain marketplace checkout: made-to-order work, custom print and apparel, florist requests, hampers, catering, local pickup, and catalogs whose price depends on material, quantity, or deadline. It replaces stale PDFs and repeated copying of details. It does not create social traffic, promise sales, dispatch couriers, take a cut from seller transactions, or claim that a WhatsApp draft is an accepted order.
+
+Longer term, the product may include interactive quotations, catalog import, distributor/reseller networks, analytics, custom domains, and premium templates. These are separate capabilities with explicit gates; they must not make the simple catalog harder to set up.
 
 ### Product principles
 
-1. **A catalog is not a promise of demand.** State plainly that sellers bring visitors from their own channels.
-2. **The buyer's next step is obvious.** Product, options, timing, fulfillment, and custom details determine the message or checkout handoff.
-3. **Seller control without developer dependence.** Common changes must be editable and reversible from a phone.
-4. **The editor protects the published catalog.** Unsaved edits, saving state, errors, undo, and preview/published state must be visible.
-5. **Flexible structure, constrained layout.** Sellers can add, reorder, hide, edit, and remove content blocks; responsive rules prevent arbitrary positioning from breaking mobile layouts.
-6. **Costs and responsibility are explicit.** Storage, external media, order persistence, uptime, and licensing are not represented as unlimited or automatically solved.
-7. **First use is fast and obvious.** Use large, familiar controls with short labels. Ask for the few details needed to publish first; keep optional product fields and brand controls one tap away.
-8. **Catalove is not a marketplace or courier.** Sellers may agree local pickup, delivery, courier cost, custom work or payment directly with a buyer. Catalove does not add marketplace commission or promise delivery coverage.
+1. Start with a useful catalog, not a tour of settings.
+2. Large touch targets, familiar icons, short labels, and progressive disclosure make core tasks obvious on a phone.
+3. Give sellers control over routine edits while protecting published content from accidental loss.
+4. Keep the buyer's next step unambiguous and label manual availability, estimated quotes, external checkout, and WhatsApp handoff honestly.
+5. Separate private device drafts from published Pro data and make save/publish states visible.
+6. Preserve tenant ownership, accessible interaction, data portability, and service-cost integrity.
+7. Use purposeful visual design; samples, motion, and optional audio must not compete with the product or obscure actions.
 
-## 2. Users and jobs
+## 2. Target users and jobs
 
-### Primary user
+### 2.1 Primary users
 
-An owner/operator of a small business who sells through social channels and handles at least some inquiries or orders personally. They may manage the catalog on a phone, have little time for setup, and may not want a full ecommerce system.
+- **Social seller / owner-operator:** edits products and availability on a phone, shares catalog links in existing channels, and personally confirms custom or local orders.
+- **Buyer:** arrives from the seller's social post or referral, compares products, selects relevant options, and starts a clear inquiry or checkout.
+- **Catalove operator / setup partner:** helps a business prepare a catalog or brand adaptation under a written one-time scope; does not silently take ownership of client data or promise ongoing infrastructure.
 
-### Initial use cases
+### 2.2 Jobs to be done
 
-- Custom cakes and bakery: choose size/flavour, inscription, requested date, pickup/delivery, then confirm through WhatsApp.
-- Florist or gift seller: choose a design or request a custom arrangement, provide colour/budget/card message, date and fulfillment.
-- Hampers, catering and snack boxes: choose a package/quantity, preorder or delivery date, possibly state a daily or batch limit, then contact the seller.
-- Digital/physical catalog sellers: show products and direct a buyer to an existing external checkout when that is already their process.
+- Update a product photo, price, variant, or availability once while keeping the same public link.
+- Let a buyer choose several products and send an accurate WhatsApp summary instead of manually copying product names.
+- Collect the details needed to quote a custom order and show an estimate from seller-defined rules when those rules are configured.
+- Bring an existing product list into Catalove without retyping everything, while requiring human review before publishing.
+- Make a storefront feel like the seller's own brand without a developer editing every revision.
 
-These examples are product patterns, not a claim that every UMKM has the same needs. The first validation cohort should include actual sellers and observe whether they use the controls without coaching.
+### 2.3 Non-users and non-goals for first launch
 
-### Jobs to be done
+Catalove v1 is not an open marketplace, courier network, payment processor for seller transactions, ERP, automatic inventory reservation system, or arbitrary website/CSS builder. Buyers do not need a Catalove account. Sellers do need an account and active Pro before using real products in a published, shareable catalog.
 
-- When a price, photo, availability, or preorder status changes, update the shared catalog from a phone without changing the public link.
-- When a buyer is interested, let them find a product and send a complete first inquiry without copying product details manually.
-- When a product needs custom discussion, collect the relevant prompts before opening WhatsApp.
-- When a product is unavailable, mark it clearly without deleting its history or hiding the whole catalog.
+## 3. Key user journeys
 
-## 3. Positioning and boundaries
+### UJ-1: Nisa builds a local catalog draft on her phone
 
-**Position:** a self-serve social-selling catalog link with clear product choices and flexible order handoffs, more useful than a link list or PDF and lighter than marketplace onboarding or a full commerce/fulfillment suite.
+Nisa sells custom printed shirts through Instagram and WhatsApp. She opens Catalove, tries the private editor without account creation, adds a photo, name, and starting price, selects available size/material fields, chooses a WhatsApp inquiry path, and previews the result. A clear preview notice tells her the draft lives in this browser and the link cannot be shared. If she leaves, the local draft is restored on that device; she can export it for backup.
 
-**Not in the first creator MVP:** traffic generation, ads, payment processing for a seller's buyers, automatic stock decrement, a full order-management/fulfillment board, area-based marketplace discovery, courier dispatch, custom domain provisioning, arbitrary code/CSS, pixel-perfect free positioning, or guaranteed production uptime. Area-based discovery may be researched after the catalog and seller workflow are reliable.
+### UJ-2: Nisa upgrades and publishes a stable link
 
-## 3.1 Seller setup and product entry UX
+When Nisa is ready to use real products, Catalove asks her to sign in with Google, explains Pro at Rp47.000/month and what Catalove stores, then creates a server-priced invoice. The QRIS page shows a real expiry and payment status. Catalove activates Pro only after a valid provider notification or safe reconciliation proves payment. Nisa publishes the reviewed catalog, copies one stable link, and can change product data without changing that link. Failed payment or publishing never appears successful.
 
-The seller's first useful task is to make a product card, not learn a website builder. The setup path should:
+### UJ-3: Dimas chooses several items and continues in WhatsApp
 
-1. Start from a clear **Tambah produk** action with a large photo-picker target that works with a phone gallery or camera.
-2. Ask for **photo, product name and price** first. These are enough to make a useful preview card.
-3. Offer an obvious buyer path: **Chat WhatsApp**, **Pre-order/custom**, **Pilih beberapa produk**, or **Checkout yang sudah dipakai**. The seller can select more than one store path and choose the primary one per product.
-4. Keep category, variants, preparation time, pickup/delivery notes, custom questions, tags and extra specifications under **Rincian produk**. Reveal only fields relevant to the chosen path where practical.
-5. Save and show the preview immediately, then lead into adding the next product or choosing a catalog style. Explain that changes stay in the private draft until the seller publishes.
-6. Use consistent large buttons and short text. Every icon-only control needs an accessible name and a tooltip/help label; destructive actions require clear recovery/confirmation.
+Dimas follows a seller's bio link, opens a product, chooses options and quantities, adds products that support the same WhatsApp path to cart, reviews the total as an estimate, then taps one primary action. WhatsApp opens with a draft that identifies the store, each item, chosen option, quantity, price wording, requested date, and fulfillment preference. Dimas still sends the message himself; the seller confirms stock, final price, payment, and delivery.
 
-Do not promise a “3 minute setup” until observed timing with independent sellers supports that claim. Track the task separately for a first product and for a populated catalog.
+### UJ-4: Rani requests a custom quotation
 
-WhatsApp is a handoff to the seller's own account. Catalove should not say it processes or confirms a sale when it only pre-fills and opens a message. A buyer's handoff must explain what will happen next.
+Rani needs 150 printed shirts by a date. She selects material, print sides, sizes, quantity, and deadline. The seller's configured rules produce a clearly labeled estimate (or a request-for-quote when no rule applies). Rani reviews the assumptions and asks the seller to confirm via WhatsApp. Catalove never represents the estimate as a binding offer or payment.
 
-## 4. Evidence and assumptions
+### UJ-5: Bima imports an existing catalog
 
-The examined Indonesian product examples expose combinations of variants/prices, preorder dates or sessions, capacity/quota, custom request details, pickup/delivery, and WhatsApp confirmation. Examples include [Open Order](https://openorder.id/), [Kolivo's catalog and order flows](https://kolivo.ai/toko-online), and [MKFlo's florist order form](https://mkflo.com/order-form.html). These are feature observations from live product pages, not independent prevalence research or proof of willingness to pay. Catalove should validate the proposed editor with sellers before making market-size claims.
+Bima uploads a supported CSV or spreadsheet and optionally maps a folder of photos. Catalove previews field mapping, reports invalid rows and duplicate slugs, and lets Bima correct or skip records. Nothing publishes automatically. A full PDF/image extraction workflow is offered only when it can show source snippets and require owner verification.
 
-The business hypothesis to test is: sellers who already share catalogs, PDFs, or link lists will value being able to make routine catalog changes themselves and receive better-structured inquiries. The success criterion is observed self-service and an easier buyer handoff, not page views alone.
+## 4. Glossary
 
-## 5. Scope: Catalog Creator MVP
+- **Local Draft:** private catalog and design data stored only in the current browser/device until the seller explicitly publishes a Pro catalog.
+- **Preview:** private sample or Local Draft experience; it cannot be represented as a public seller catalog.
+- **Published Catalog:** the last complete seller-approved catalog snapshot and its referenced product media stored for an active Pro account.
+- **Order Path:** the process a buyer follows, such as product inquiry, preorder, custom quote, cart handoff, or external checkout.
+- **Destination:** the channel receiving the buyer after the chosen Order Path, such as WhatsApp or a validated external checkout.
+- **Manual Availability:** the seller's stated readiness/stock/quota. It is not an automatic reservation or decrement.
+- **Estimate:** a result calculated from seller-configured quote rules, explicitly subject to seller confirmation.
+- **Catalog Import:** draft records created from seller-provided CSV/spreadsheet/media, never an automatic publication.
 
-### 5.1 Seller setup: choose the buyer's order path
+## 5. Features and functional requirements
 
-Onboarding asks **how buyers should continue after browsing**. It is a multi-select checklist, because one store may combine paths and different products may use different ones. Keep the buying process distinct from the destination channel: “preorder” describes the information/date needed; “WhatsApp” describes where the conversation continues. A path can combine both.
+### 5.1 Private preview and Pro lifecycle
 
-1. **Tanya produk → WhatsApp** — select product and, when useful, variant/options and quantity; open an editable message draft.
-2. **Preorder / pilih tanggal → WhatsApp** — collect a requested date and lead-time context; the seller confirms availability in chat.
-3. **Pesanan custom / minta penawaran → WhatsApp** — collect enabled prompts such as colour, budget, text on card, reference, or notes; send a concise summary.
-4. **Keranjang lalu WhatsApp** — combine several catalog items into one summary; there is no Catalove payment or confirmed reservation in this MVP.
-5. **Checkout di layanan lain** — open a seller-provided external checkout URL. Never imply Catalove has checked stock, payment or order status there.
-6. **Tanya dulu / konsultasi** — a product-specific inquiry before purchase or price commitment.
+**Description:** The no-account Preview is usable for trying the builder and sample content. It is not a free hosted storefront. Real seller catalog data and a shareable link require active Pro. Real published data is isolated by tenant and only the published snapshot plus referenced media is stored server-side.
 
-The seller can enable multiple paths globally and choose one primary path per product. Optional secondary contact destinations (for example WhatsApp, Instagram DM, phone, or an external checkout page) are configured separately and shown only when valid. A product must have one clear primary action; it must not present multiple equally prominent buttons that confuse buyers. A path is a reusable preset of fields and handoff behavior, not a hard-coded industry template. The system stores an explicit default for existing catalogs so changing this feature does not silently switch old stores to a new path.
+- **FR-1 Preview:** A visitor can create and edit a Local Draft without creating an account. It persists on the same device, is clearly marked private, and has export/import backup. There is no public slug or share action in Preview.
+- **FR-2 Pro purchase:** A seller can review the Rp47.000/month offer, service limits, data responsibility, and cancellation/expiry behavior before paying. Prices, user IDs, and entitlements are decided server-side.
+- **FR-3 Activation:** Pro activates only after a signed, idempotent payment-provider event is reconciled with an unexpired server invoice for the authenticated account. Browser redirects or client-supplied status cannot activate Pro.
+- **FR-4 Publish:** An active Pro seller can publish a complete validated snapshot. Failed save/publish keeps the previous public version and exposes retry; draft changes remain local.
+- **FR-5 Expiry:** An expired account cannot publish or update public catalog. Public availability and deletion follow a disclosed retention/backup policy; Catalove must not claim immediate deletion until provider backups, logs, and all copies follow the same rule.
 
-Paths are extensible: new destinations or field types can be added through validated typed configuration and registry entries. Sellers do not paste arbitrary HTML, JavaScript, or payment credentials. The initial release supports only destinations and fields that Catalove can safely validate and explain.
+### 5.2 Fast seller setup and product entry
 
-### 5.2 Product management
+- **FR-6 First product:** Seller can start with photo, product name, price wording, Manual Availability, and one primary Order Path. The photo control opens device gallery/camera and keeps the form usable after upload failure.
+- **FR-7 Product editing:** Create/edit share the same schema and preserve name, slug, category, tagline, description, badge, fixed/starting/on-request price, comparison price, variants, specs, tags, images/alt text, lead time, and active/featured state.
+- **FR-8 Manual Availability:** Seller can mark ready, made-to-order, preorder, limited/manual count, or unavailable. Buyer copy says the seller confirms availability; WhatsApp handoff does not decrement or reserve stock.
+- **FR-9 Product-specific path:** Store can enable multiple Order Paths; each product gets one clear primary path and optional subordinate contacts. A product cannot silently use a disabled or invalid path.
+- **FR-10 Presets:** Seller can begin from general catalog, apparel/print, florist/gift, bakery, hampers, or preorder presets. Every preset value is editable and no preset is a locked business vertical.
+- **FR-11 Import:** Seller can import CSV/XLSX products with preview, mapping, row errors, duplicate handling, and staged confirmation. Import never changes a Published Catalog until explicitly reviewed and published. PDF extraction is not a v1 promise unless accuracy evidence and review provenance are implemented.
 
-The add and edit product experiences use the same field groups and validation. Product fields available in the editor:
+### 5.3 Storefront and structured visual editor
 
-- Name, slug (generated but editable with collision feedback), category, short tagline, description, product badge, active/hidden, featured status.
-- Base price, optional comparison price, price visibility (`fixed`, `starts at`, `by request`), variant/option names and per-variant prices.
-- Product details/specifications as repeatable label/value rows; searchable tags; accessible image alt text; ordered images with primary-image control.
-- Availability display: ready, made to order/lead time, preorder/date, temporarily unavailable. Any numeric stock/quota shown is explicitly manual in MVP and is not decremented by WhatsApp handoffs.
-- Per-product buyer path, fulfillment choices (pickup, delivery, shipping, seller-defined notes), minimum lead time, optional requested date, and configurable custom questions.
-- Optional external checkout URL, validated as HTTPS and visibly described as leaving Catalove.
+- **FR-12 Storefront theme:** Seller can choose curated layouts and templates, edit brand identity, supported palette colors, typography, product card layout, section copy/images/links, and preview phone/desktop. Theme choice must not overwrite product data.
+- **FR-13 Sections:** Seller can add, select, edit, reorder, hide/show, remove, and restore supported sections. A canonical registry defines IDs, types, default values, validation, renderer, inspector, and multiplicity. All operations use stable IDs.
+- **FR-14 Custom blocks:** Seller can add/edit text, image, divider, and button/link blocks only inside supported sections. No arbitrary HTML, JavaScript, or absolute-positioning controls are accepted.
+- **FR-15 Editor recovery:** Undo/redo, keyboard alternatives, visible save state, retry, and recovery from invalid legacy documents are provided. A failed request never reports “saved” and cannot replace the last published version.
+- **FR-16 Responsive/accessibility:** Core editor actions remain reachable at 360px and desktop, work with touch and keyboard, show accessible labels/errors, and honor reduced motion. Drag starts only from a handle and does not steal input focus.
 
-Form requirements: progressive disclosure by product path; mobile-friendly controls; clear optional/required labels; inline validation; preserve values after validation errors; safe confirmation before destructive delete; and save feedback. Add and edit must be at feature parity, including `tagline`, `badge`, `compare_at_price`, `specs`, variants, and workflow-specific fields.
+### 5.4 Buyer catalog, cart and handoff
 
-### 5.3 Catalog editor: structured Canva-like composition
+- **FR-17 Browse:** Buyer can browse searchable/filterable product cards and detail pages with price wording, variants, Manual Availability, lead time, and one obvious action.
+- **FR-18 WhatsApp cart:** Buyer can add multiple eligible products, set quantities/options, edit/remove cart items, and generate a single URL-encoded WhatsApp draft. The cart is store-scoped and local to the buyer's browser. Unsupported mixed paths cannot silently enter the same cart.
+- **FR-19 Product inquiry:** Product-specific WhatsApp draft includes store, product, selected options, quantity, price wording, date, fulfillment, and seller-configured custom answers. Missing/invalid contact shows useful guidance.
+- **FR-20 External checkout:** Seller-provided HTTPS checkout is visibly external and opens only after buyer action. Catalove does not claim the remote checkout status.
+- **FR-21 Confirmation boundary:** No WhatsApp link claims that an order is booked, paid, accepted, reserved, or confirmed. The seller confirms availability, exact price, payment, and fulfillment outside Catalove unless a separately verified system implements those states.
 
-The editor is a structured page builder rather than an arbitrary canvas. Desktop uses three task-focused areas: **sections/layers**, **live page preview**, and **selected section inspector**. At narrow widths, the preview occupies the main surface while sections and settings open in compact drawers/sheets; the persistent save status and preview controls remain reachable.
+### 5.5 Interactive quotation for configurable work
 
-Seller can:
+- **FR-22 Quote form:** Seller can define typed inputs (quantity, material, dimensions, print sides/options, deadline/lead time, packaging, and custom fields) with explicit units, requiredness, allowed choices, and validation.
+- **FR-23 Quote rules:** Seller can define auditable fixed, per-unit, option-add-on, tiered-quantity, and deposit rules. Invalid or uncovered combinations produce “Minta penawaran” instead of a fabricated amount.
+- **FR-24 Estimate:** Buyer sees line items, quantity, unit estimate, estimated total, deposit estimate if configured, and the rule assumptions/version. The display clearly says estimate and requires seller confirmation.
+- **FR-25 Quote handoff:** Buyer can open an editable WhatsApp draft that carries all selected inputs and calculated breakdown. PDF quotation/export can only be offered if generated from the same immutable estimate version and marked non-final until seller approval.
 
-- Add a supported section or content block from a searchable, categorized insert menu.
-- Select, reorder, hide/show, duplicate where safe, and remove sections. Undo restores removal and movement.
-- Edit section text, images, links, product selection, background/tone, alignment, spacing, and supported layout variants from the inspector.
-- Add custom text, image, divider, and button/link blocks inside an allowed content section; edit block content and order.
-- Preview desktop and phone widths, switch between draft preview and published catalog, and open the actual public page.
-- Change brand name, headline, logo/story image, palette (background/surface/text/accent), typography pair, catalog/card layout, and supported component styles using curated choices and custom color values with contrast feedback.
+### 5.6 Analytics, themes and domain options
 
-The seller does not need to drag arbitrary elements to x/y coordinates. Snapping to supported layouts, defined spacing tokens, and section-level configuration are deliberate limits that preserve readability and responsive behavior. A visual element that cannot be edited must not look like an editable control.
+- **FR-26 Basic analytics:** Active Pro seller can see aggregate catalog views, product views, add-to-cart, and outbound handoff clicks by period. No contact details or message contents are collected. Bot/owner traffic handling and retention are documented; numbers are labelled as clicks, not sales.
+- **FR-27 Theme catalog:** Seller can preview and apply curated themes without losing content. Paid theme purchases remain disabled until entitlement and refund terms are implemented. The initial Pro offer must not imply premium themes are included if they are not.
+- **FR-28 Custom domain:** Domain mapping requires ownership verification, clear setup guidance, SSL readiness, and no claim of availability before DNS and hosting checks pass. This is not enabled for a seller until operations and cost are defined.
 
-### 5.4 Reliability contract for editing
+### 5.7 Media, privacy and trust
 
-Treat the catalog as versioned document data, not scattered UI booleans. Each section and content block has a stable ID and a validated type. Visual selection, viewport, open panels, and active drag state are ephemeral editor state and are never serialized as storefront content.
+- **FR-29 Audio:** No bundled commercial tracks. Optional audio is a seller-supplied direct HTTPS URL, explicit-play only, with a rights confirmation and external-host notice. No Catalove audio storage, autoplay, player embed, or server-side URL fetch.
+- **FR-30 Media:** Demo assets are licensed/owned/permitted. Seller upload limits, storage ownership, image retention/deletion, and backup scope are stated before Pro publication.
+- **FR-31 Data separation:** A seller cannot read/write another tenant's catalog or media. Buyer personal data is not sent to Catalove in WhatsApp handoff. Export and deletion paths match the actual server/backups lifecycle.
 
-Required behaviors:
+### 5.8 Distributor/reseller catalog (later release)
 
-- One canonical draft document with schema version, theme, ordered section IDs, section configs, and custom blocks.
-- Parse and normalize stored JSON on load. Unknown, invalid, duplicate, or stale IDs produce a recoverable fallback and a clear warning; they must not make all sections disappear.
-- Drag operations preview locally and commit one immutable move on drag end. Use stable IDs, not array indexes, for React keys or selection.
-- Provide keyboard move controls in addition to pointer/touch drag. Drag must have a handle and must not start when the seller interacts with an input, button, or link.
-- Autosave after a short debounce when there is no active drag, show `Belum disimpan / Menyimpan / Tersimpan / Gagal menyimpan`, and retain local draft state on network errors.
-- Undo/redo at least for add, delete, reorder, visibility, and content/theme edits in the current session. Confirm before leaving with unsaved changes when persistence has failed.
-- Publishing is a deliberate action or clearly defined draft/published model; do not make a failed save look published. Public readers get only the last successfully saved/published state.
-- Concurrent saves are serialized or revision-checked so a slow earlier request cannot overwrite newer edits.
-- Section registry owns render, default config, editor fields, validation, and supported preview behavior. Add/remove capability is computed from that registry and the current document; no independently drifting allowlist, section-order array, and renderer list.
+- **FR-32 Source catalog:** A manufacturer can create a source catalog and invite named reseller tenants with explicit role, product access, and revocation.
+- **FR-33 Reseller branding/pricing:** Reseller can apply own theme, allowed price/margin, contact and public link while source owner controls source product fields and availability.
+- **FR-34 Change propagation:** Source updates are versioned and previewable; reseller changes cannot overwrite source data. Reseller sees availability timestamps and cannot imply stock reservation.
+- **FR-35 Reporting:** Source owner sees privacy-limited aggregate clicks/interest per reseller catalog, not customer message contents or personal information.
 
-### 5.5 Buyer catalog and WhatsApp handoff
+## 6. Non-functional requirements and guardrails
 
-- Catalog is readable at mobile width and usable without animation or music.
-- Product card and detail clearly show name, price wording, variant/availability summary, lead time, and one primary next action.
-- WhatsApp message contains the store identity, product name, selected variant/options, quantity, requested date if entered, fulfillment choice, and custom answers. It must encode URL text safely, stay within practical message length, and never invent a confirmed price or availability.
-- If the seller has no valid WhatsApp number, the action is disabled with a clear instruction instead of opening a malformed destination.
-- For external checkout, show a clear external transition and open only a validated HTTPS URL.
-- No automatic outreach or message sending; the buyer initiates the conversation by sending in WhatsApp.
+- **Performance:** Home and storefront should remain usable before noncritical animation/media loads. Product upload provides progress and retry. No auto-playing media.
+- **Reliability:** An edit survives reload after its stated save boundary; concurrent changes cannot silently overwrite newer published state; operations remain idempotent.
+- **Accessibility:** WCAG 2.2 AA target for core paths; keyboard/touch alternatives; semantic labels; visible focus; reduced motion.
+- **Security:** Keep secrets server-only, validate authorization and tenant ownership per request, rate-limit public mutation routes, use parameterized DB calls and context-safe rendering, enforce RLS, signed media URLs where required. No feature may weaken current checks.
+- **Privacy:** Minimize analytics and payment data; do not capture WhatsApp content. Document external media/checkout requests and data retention.
+- **Cost:** Shared infrastructure costs are Catalove's operating cost and cannot be represented as free/unlimited. Do not set server price, media quota, or custom domain promise without measured cost and terms. Ads are not an assumed subsidy.
+- **Portability:** Published catalogs/products and media references have an export path; external dependencies are isolated behind adapters where practical.
 
-### 5.6 Audio: external URL only
+## 7. Monetization and operating model
 
-- Remove the bundled commercial/pop-music playlist from the product and public repository assets.
-- Seller may save a direct HTTPS audio-file URL (not arbitrary HTML/embed code); playback uses the browser's audio element and is started only by a buyer's explicit tap. No autoplay.
-- Show a concise external-media notice. Catalove does not store or provide music and must not present itself as licensing music. Require the seller to confirm they have permission to use the audio. This confirmation is not a substitute for legal review or a guarantee of rights.
-- A URL must be editable/removable, display a playable/error state, and fail without blocking catalog browsing. Do not server-fetch the URL. Restrict schemes, sanitize display, and do not accept `javascript:`, `data:`, local network, or embed/script URLs.
-- External requests can expose visitor network metadata to the media host; explain this in settings. Respect reduced motion and do not use audio as a sales requirement.
+- **Preview:** Rp0, no account, sample or local draft only, not shareable; no server catalog/media storage.
+- **Pro:** Rp47.000/month, real catalog, published link, media quota and clear support/service limits. All features and limits must be visible before payment. QRIS auto-verification is the intended payment flow but remains unavailable until a merchant account, credentials, signed notification, live Supabase, and reconciliation checks are configured.
+- **Business setup:** from Rp299.000 one-time as an individually scoped setup service, not a promise of recurring hosting.
+- **Enterprise setup:** from Rp799.000 one-time pending written scope. White-label/reseller recurring prices and premium themes are hypotheses, not current offers.
+- **Traffic:** seller brings visitors from social channels, referral, or other campaigns. Catalove does not sell traffic or promise increased sales.
+- **Free public plan and ads:** not in the current agreed model. Do not show an ad-funded promise before cost, privacy, and demand are validated.
 
-## 6. Technical shape
+## 8. Release sequence and exit gates
 
-### Current repo facts
+### Release A — Complete dependable catalog creator (current build goal)
 
-- Next.js App Router, React, TypeScript, Tailwind CSS 3, Supabase/Postgres, existing `components.json` configured for shadcn/ui, and existing tenant-aware catalog services.
-- The repo currently has a custom/Skiper UI set rather than a complete shadcn primitive set. Adopt official shadcn source components selectively for forms, dialogs/sheets, tabs, select/combobox, tooltip, and alerts; maintain Catalove's own surface styling. Review third-party registry packages before install.
-- Product database already stores tagline, specs, badge, comparison price, variants, images and availability. The current edit form omits some fields that creation and service layers support.
-- `business_settings.content_config` stores storefront settings, but `workflow_mode` is currently singular. Product workflow assignment needs a tenant-scoped persistence shape and backward-compatible migration or data mapping.
-- Current preview database/order intake is not production-ready. The MVP must not imply live transactions, automatic inventory, backups, or uptime that have not been proven.
+Private Local Draft, product CRUD parity, manual availability, multiple order paths, structured editor operations and persistence state, curated themes, WhatsApp cart/product handoff, external checkout, preview/publish semantics, readable pricing/service boundary, and regressions for reload and failures.
 
-### Proposed implementation boundaries
+**Exit:** independent seller can create, customize, review and test buyer handoff on desktop and phone; all data is either explicitly local or saved to the correct authenticated tenant; no control is fake; suite/build pass.
 
-1. **Catalog document/domain:** typed schema, defaults, normalization and version migration; pure operations for insert, move, duplicate, hide, remove, undo and validate.
-2. **Editor shell:** responsive section list, preview, inspector, insertion sheet, save/publish status, and keyboard alternatives. Use the current maintained React drag-and-drop APIs with pointer/touch and keyboard sensors; verify dependency compatibility at implementation time. Keep drag state outside the saved document.
-3. **Section registry:** single source of truth for section type, defaults, schema, render component, editor inspector and eligibility.
-4. **Product form:** shared create/edit field model and validation; preserve compatibility for old products with no per-product flow config.
-5. **Persistence adapter:** use existing authenticated tenant-scoped API/service layer. Add an additive migration for workflow/product metadata only if the current schema cannot safely represent it; preserve old records and RLS/tenant guarantees. Do not write the new document to browser localStorage as the authoritative source.
-6. **Buyer handoff:** validated WhatsApp URL builder and visible external-checkout handoff; no payment or order database expansion in this MVP.
+### Release B — Paid pilot readiness
 
-For drag-and-drop, the current official dnd-kit React docs describe sensors and keyboard operation; implementation should use the maintained React API documented at [dnd-kit sensors](https://dndkit.com/react/guides/sensors/) and [sortable state management](https://dndkit.com/react/guides/sortable-state-management/), after compatibility review. shadcn/ui is source-owned components installed into the project rather than an opaque runtime dependency; see its [Next.js guide](https://ui.shadcn.com/docs/installation/next) and [components.json](https://ui.shadcn.com/docs/components-json).
+Google sign-in/recovery, live Supabase migrations/RLS, hosted catalog publish, private product media, QRIS invoice and signed webhooks, expiry handling, backup/restore, quota and cleanup, privacy/terms, monitoring, support process, and end-to-end paid publish + buyer order journey.
 
-## 7. MVP sequence
+**Exit:** end-to-end verified on the intended live projects with documented operational cost, data recovery, domain/email setup, owner access, and seller-facing terms. This cannot be inferred from local tests.
 
-### MVP 0 — Stabilize the editing foundation
+### Release C — Configurable quotation and catalog import
 
-- Inventory section IDs, renderers, settings saves, tenant routes, and current editor toggling.
-- Define catalog document schema, defaults, parser/normalizer, stable-ID operations, error recovery, dirty/saving states, and undo model.
-- Reconcile current settings format without dropping current stores' content. Add a migration path for current section order and hidden sections.
-- Establish section registry and derive add/remove/allowed lists from it.
-- Remove bundled music assets/references and make the player opt-in external URL playback only.
+Typed quote inputs/rules, estimate breakdown, seller-reviewed quotation handoff; CSV/XLSX catalog import with robust mapping and error review. PDF/image extraction requires provenance and human review before it can be added.
 
-**Exit:** loading old catalog data preserves visible sections and order; malformed/unknown section data falls back recoverably; changes and reloads agree after successful save.
+**Exit:** seller can model at least one real custom workflow without coding or unsupported price promises; imports preserve source fields and do not publish unreviewed data.
 
-### MVP 1 — Make product editing complete
+### Release D — Growth products
 
-- Share add/edit form components and validation.
-- Expose all supported existing product fields; add per-product sales path and practical custom-request fields.
-- Add clear manual availability/lead-time controls; keep stock/quota behavior descriptive and manual.
-- Preserve media limits, upload cleanup and tenant authorization.
+Aggregate analytics, premium theme purchase, custom domains, and reseller/distributor catalogs. Each is independently gated by cost, trust, data permission, support, and pilot evidence.
 
-**Exit:** create, edit, save, reload and public preview keep every supported field; existing records render with safe defaults; delete has undo/confirmation semantics.
+**Exit:** named paid pilot demonstrates the feature solves an observed repeated job and support/operating obligations are funded.
 
-### MVP 2 — Build the dependable catalog editor
+## 9. Success measures
 
-- Responsive three-area desktop editor and phone-sized drawers.
-- Stable section selection and insertion; drag reorder plus keyboard move; safe hide/show/remove/add; custom blocks.
-- Inspector for text/image/link/theme/layout configuration; real preview; saved state, failed save and undo/redo.
-- Shadcn primitives used for accessible controls; no full visual-system replacement unless a separate visual direction is approved.
+Validate with 3–5 cooperative sellers first. Do not infer market-wide demand from that sample.
 
-**Exit:** pointer, touch and keyboard users can add, select, edit, move, hide, restore and remove sections without a section disappearing; state survives navigation/reload after successful save; pending/failed saves never appear as success.
+- Seller completion and assistance required for: first product, first complete catalog, first change from phone, and first publish.
+- Section and product edits retained after reload; failed saves recovered without data loss.
+- Buyer can find required details and produce a useful WhatsApp draft with chosen data.
+- Quote estimate matches visible seller rules and clearly distinguishes estimates from accepted offers.
+- Import rejects/makes visible bad rows instead of silently corrupting products.
+- Counter-metrics: time to first useful preview, abandonment from too many controls, lost-edit incidents, ambiguous buyer CTAs, spam/bot analytics, and support time per seller.
+- Do not use catalog views, WhatsApp clicks, or impressions as evidence of revenue or conversion.
 
-### MVP 3 — Product-aware buyer handoff and seller presets
+## 10. Assumptions and unresolved launch facts
 
-- Multi-select order-path checklist during setup and in settings.
-- Apply one path per product from enabled options; configure variants, date/lead time, custom prompt fields, fulfillment and external checkout.
-- Build a clear WhatsApp summary or direct external checkout path.
-- Presets for bakery/custom food, florist/gifts, preorder/batch sellers, general product catalog, and external-checkout catalog. Presets seed editable content; they never lock a seller into an industry.
+1. The business model is Preview local + Pro Rp47.000/month; real published data is server-backed only after Pro purchase.
+2. The current repo already has foundations for cart, per-product paths, custom fields, billing, media, and theme editor; actual end-to-end status must be verified rather than assumed.
+3. Interactive quotation rules, import from spreadsheets, analytics, custom domains, premium-theme sales, and reseller network are not all validated as launch requirements. They are ordered beyond Release A, with quotation/import ahead of reseller growth.
+4. Live Supabase project, Google OAuth redirect/consent config, QRIS merchant credentials, webhook URL, scheduler, and production Vercel variables are external prerequisites not present in source code.
+5. Retention after Pro expiry is not yet finalized. The product may not claim immediate physical deletion until database, object storage, logs, and backups share a verified deletion policy.
 
-**Exit:** at least one representative product for each enabled path creates the correct buyer handoff with no false confirmation or data loss.
+## 11. Architecture boundary (implementation detail)
 
-### Post-MVP, gated by seller evidence and production readiness
+Keep the existing Next.js/Supabase tenant architecture unless evidence shows it cannot meet the product contract. Keep seller-owned draft and published data separate, use versioned validated catalog content with stable IDs, and maintain service adapters for payment, media and analytics. Official shadcn source components may be used selectively for consistent dialogs, sheets, menus and forms; preserve Catalove design tokens. Drag-and-drop must have keyboard and touch alternatives. Do not add external providers or paid plans without user authorization.
 
-- Automatic stock reservations/decrement, capacity calendar enforcement, Catalove buyer payment, order status pages, staff roles, analytics, ad placement, area-based marketplace discovery, custom domains, audio file uploads, and more design controls.
-- Production order intake requires verified owner authentication/recovery, current migrations, tenant isolation, backups/recovery, deployed order round-trip, privacy/terms/retention, monitoring and support process. Preview Supabase Free is not an acceptable production promise.
+## Appendix: Owner opportunity note
 
-## 8. Acceptance criteria
-
-### Editing correctness
-
-- Every persisted section has a stable unique ID and a supported type.
-- Add, edit, duplicate (where enabled), reorder, hide/show, delete, undo, redo, save, reload and public render produce the same ordered document.
-- No item is keyed or selected by index. Selection remains attached to its stable ID after reorder.
-- A failed save retains the working draft, displays actionable feedback, offers retry, and prevents a false published/saved state.
-- Existing catalog documents migrate in memory and persist only through an explicit successful save.
-- Every editor setting has a storefront effect; unsupported controls are absent or clearly marked unavailable.
-
-### Product and handoff correctness
-
-- Add and edit expose equivalent fields.
-- Store can enable multiple buyer paths and contact destinations; each product has one unambiguous primary path and separately configured optional secondary contacts.
-- WhatsApp handoff includes exact selected options and quantity and opens only after buyer action.
-- Requested date and custom fields are optional/required according to seller configuration and appear accurately in the message.
-- External checkout opens a validated HTTPS destination and is labeled as external.
-- Manual availability is not described as automatic inventory or reservation.
-
-### Responsive and accessibility
-
-- Editing is possible at 360px width without horizontal page scrolling; panels use drawers/sheets and all controls remain reachable.
-- Drag has a visible handle and does not steal input interactions; keyboard controls can reorder and focus is announced.
-- Inputs have labels, errors are associated with fields, dialogs preserve focus, buttons have accessible names, and color controls show values/contrast cues.
-- Reduced motion does not remove editor meaning or block task completion.
-
-### Reliability evidence required before release
-
-- Automated domain tests for normalization, duplicate/unknown sections, stable reorder, insert/delete/undo, dirty state and migration fixtures.
-- API/service tests for save failure/retry, tenant scope, owner authorization and concurrent-write behavior.
-- Browser-level journeys at desktop and phone widths for create/edit/reorder/delete/reload/WhatsApp handoff.
-- Manual keyboard and touch check.
-- Verify deployment and current database before saying any live client catalog or order is production-ready.
-
-## 9. Success measures and validation
-
-Do not invent traction targets before a pilot. Observe these with 3–5 real sellers across at least two workflows, starting with one or two cooperative pilot sellers:
-
-- Time and help needed for first catalog setup.
-- Whether seller can change price/photo/availability, reorder a section, and preview on phone without coaching.
-- Whether the public link stays stable after catalog updates.
-- Whether the first WhatsApp message contains enough detail for seller to respond usefully.
-- Which enabled paths are used, where sellers abandon configuration, and whether their current PDF/link page already solves the job.
-- Incidents: lost edits, save conflicts, broken preview, confusing order CTA, media upload failures.
-
-Report observations with sample size and exact task context. Do not claim Catalove creates traffic, improves conversion, or is demanded by the market from a small usability pilot.
-
-## 10. Open decisions for the first pilot
-
-- Whether the first-order checklist should show all paths at once or ask one primary path then reveal optional paths. Default recommendation: show all concise checkboxes, then guide the user to assign a primary path per product.
-- Whether external audio is needed at launch or can be deferred until the no-audio editor is stable. If enabled, use direct HTTPS audio URLs only, no upload and no autoplay.
-- Which first pilot workflow to optimize first: custom cakes, florist/gifts, or preorder batch products. Keep other templates structurally available, but validate one primary workflow deeply.
-- The exact publish model (autosave directly to public versus explicit publish) must match existing product behavior and be chosen after its current semantics are traced. Never introduce an unlabeled draft that looks live.
-
-## Appendix A — Implementation references
-
-- [Open Order](https://openorder.id/) — preorder sessions, variants, pickup/delivery and WhatsApp notification patterns.
-- [Kolivo catalog](https://kolivo.ai/toko-online) — product variants, stock/availability, date/capacity, fulfillment and management patterns.
-- [MKFlo order form](https://mkflo.com/order-form.html) — florist custom request, add-ons, greeting card, date, pickup/delivery and WhatsApp confirmation.
-- [WhatsApp Business policy](https://business.whatsapp.com/policy/preview?lang=id_ID) — businesses using WhatsApp Business remain subject to messaging and consent rules; Catalove should make the handoff user-initiated and avoid automated messaging in this scope.
-- [shadcn/ui Next.js setup](https://ui.shadcn.com/docs/installation/next) and [configuration](https://ui.shadcn.com/docs/components-json).
-- [dnd-kit sensors](https://dndkit.com/react/guides/sensors/) and [sortable state management](https://dndkit.com/react/guides/sortable-state-management/).
+The owner-provided market note identifies three hypotheses beyond a standard bio catalog: interactive custom quotation (print, apparel, furniture, florist, catering), importing existing Excel/PDF/photo catalogs, and a manufacturer-to-reseller network. The note also recommends Supabase PostgreSQL for initial operations and independent object storage backups. Its pricing and vendor cost examples are research snapshots, not Catalove commitments. Quote-engine and import work precede reseller infrastructure; the catalog foundation remains the first release.

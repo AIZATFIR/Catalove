@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
+import { ProductImage as CatalogProductImage } from "@/components/storefront/ProductImage";
 import { ProductImage } from "@/types/bakery";
 
 interface ProductGalleryProps {
@@ -28,14 +28,12 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
     <div className="space-y-4">
       {/* Main Image Frame */}
       <div className="relative aspect-square sm:aspect-[4/3] w-full rounded-3xl overflow-hidden bg-white border border-caramel-200 shadow-card">
-        <Image
+        <CatalogProductImage
           src={currentImage.storage_path}
-          unoptimized={currentImage.storage_path?.startsWith("/api/catalog-image/")}
           alt={currentImage.alt_text || productName}
-          fill
-          priority
           sizes="(max-width: 1024px) 100vw, 600px"
-          className="object-cover transition-all duration-300"
+          priority
+          className="transition-all duration-300"
         />
       </div>
 
@@ -53,13 +51,11 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
                   : "border-transparent opacity-75 hover:opacity-100"
               }`}
             >
-              <Image
+              <CatalogProductImage
                 src={img.storage_path}
-                unoptimized={img.storage_path?.startsWith("/api/catalog-image/")}
                 alt={img.alt_text || `${productName} foto ${idx + 1}`}
-                fill
                 sizes="80px"
-                className="object-cover"
+                className=""
               />
             </button>
           ))}

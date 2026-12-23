@@ -588,6 +588,8 @@ export function LiveCustomizerDock() {
     );
   }
 
+  if (isCanvasSandbox && pathname.startsWith("/canvas/products/")) return null;
+
   return (
     <div className="fixed bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-auto z-40 pointer-events-none">
       {!isOpen ? (
@@ -741,6 +743,16 @@ export function LiveCustomizerDock() {
           {/* TAB 1: SECTION & POSISI */}
           {activeTab === "posisi" && (
             <div className="space-y-4">
+              {isCanvasSandbox && (
+                <Link
+                  href="/canvas/products/new"
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--storefront-accent)] px-4 py-3 text-sm font-semibold text-white hover:opacity-90"
+                >
+                  <Plus className="h-4 w-4" />
+                  Tambah produk
+                </Link>
+              )}
+
               {/* Active Sections */}
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[var(--storefront-muted)]">

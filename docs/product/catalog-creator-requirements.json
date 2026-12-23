@@ -3,10 +3,10 @@
   "document_type": "product_requirements",
   "product": "Catalove",
   "initiative": "catalog_creator",
-  "version": "0.2.0",
-  "status": "approved_direction_in_progress",
+  "version": "1.0.0",
+  "status": "approved_direction_build_in_progress",
   "updated_at": "2026-12-23",
-  "source_of_truth": "docs/product/PRODUCT_VISION.md",
+  "source_of_truth": "docs/superpowers/specs/2026-12-08-catalove-catalog-creator-prd.md",
   "constraints": {
     "default_buyer_handoff": "whatsapp",
     "seller_can_enable_multiple_store_flows": true,
@@ -16,7 +16,17 @@
     "no_payment_processing_in_mvp": true,
     "no_audio_file_storage": true,
     "external_audio_requires_explicit_play_and_seller_rights_confirmation": true,
-    "production_orders_are_gated_by_live_database_and_operations_verification": true
+    "production_orders_are_gated_by_live_database_and_operations_verification": true,
+    "free_tier_is_private_local_preview_only": true,
+    "draft_data_is_local_until_publish": true,
+    "published_pro_catalog_and_referenced_media_are_server_stored": true,
+    "pro_monthly_price_idr": 47000,
+    "subscription_payment_requires_verified_provider_notification": true,
+    "buyer_payments_are_not_processed_by_catalove": true,
+    "quotes_are_estimates_until_seller_confirmation": true,
+    "imported_products_require_review_before_publish": true,
+    "analytics_are_aggregate_and_must_not_capture_whatsapp_content": true,
+    "custom_domain_and_reseller_features_are_not_currently_sellable": true
   },
   "requirements": [
     {
@@ -244,17 +254,126 @@
         "No real client order is recommended for the preview-only database.",
         "Limits on hosted images and external media are documented clearly."
       ]
+    },
+    {
+      "id": "CAT-PREVIEW-001",
+      "priority": "P0",
+      "area": "preview_and_publish",
+      "requirement": "A visitor can create a private no-account draft and can publish real products only through an active Pro account.",
+      "acceptance": [
+        "Preview uses sample or local draft data and is visibly private.",
+        "Drafts are stored in that browser only and can be exported/imported by the owner.",
+        "No public slug or share action is exposed before a successful Pro publish.",
+        "Only the last validated published snapshot and referenced media are server-side."
+      ]
+    },
+    {
+      "id": "CAT-BILLING-001",
+      "priority": "P0",
+      "area": "subscription_billing",
+      "requirement": "Pro subscription activation uses server-created invoices and verified provider events.",
+      "acceptance": [
+        "Invoice amount, user, plan, expiry and provider reference are fixed server-side.",
+        "A client redirect or client-supplied success flag cannot activate Pro.",
+        "Provider notifications are signature-verified and idempotent; polling/reconciliation can recover delayed callbacks.",
+        "Checkout is disabled with a clear status until production credentials and live schema are verified."
+      ]
+    },
+    {
+      "id": "CAT-CART-001",
+      "priority": "P0",
+      "area": "buyer_cart",
+      "requirement": "Buyer can combine supported products and variants into a single WhatsApp draft.",
+      "acceptance": [
+        "Cart state is isolated per store and persists locally in the buyer browser.",
+        "Buyer can change quantity/options and remove a line before handoff.",
+        "Mixed incompatible primary paths are blocked or split with a clear explanation.",
+        "Summary uses seller-defined price wording and never claims order/payment confirmation."
+      ]
+    },
+    {
+      "id": "CAT-QUOTE-001",
+      "priority": "P1",
+      "area": "custom_quotation",
+      "requirement": "Seller can define typed quotation inputs and auditable pricing rules for configurable work.",
+      "acceptance": [
+        "Inputs include label, unit, allowed values/range, requiredness, and safe data type.",
+        "Rules support fixed, per-unit, option-add-on and tiered quantities with deterministic tests.",
+        "Uncovered combinations return request-for-quote rather than an invented total.",
+        "Rule changes have an explicit version and cannot silently rewrite a prior estimate."
+      ]
+    },
+    {
+      "id": "CAT-QUOTE-002",
+      "priority": "P1",
+      "area": "custom_quotation",
+      "requirement": "Buyer can review and send a seller-confirmation request containing the selected configuration and estimate.",
+      "acceptance": [
+        "Estimate breaks down the selected inputs, unit amount, total and configured deposit estimate.",
+        "The interface labels estimate assumptions and requires seller confirmation.",
+        "WhatsApp draft is editable and includes the same quote version and line breakdown.",
+        "No estimate can charge, reserve stock or claim an accepted order."
+      ]
+    },
+    {
+      "id": "CAT-IMPORT-001",
+      "priority": "P1",
+      "area": "catalog_import",
+      "requirement": "Seller can bring products from CSV/XLSX into a reviewable draft.",
+      "acceptance": [
+        "Field mapping and row preview are shown before import.",
+        "Invalid rows, duplicate slugs, unsupported images, and required-field gaps are reported per row.",
+        "Seller can fix or skip rows and cancel without modifying current published data.",
+        "Import results stay draft until seller reviews and publishes."
+      ]
+    },
+    {
+      "id": "CAT-ANALYTICS-001",
+      "priority": "P2",
+      "area": "analytics",
+      "requirement": "Active seller can inspect privacy-minimized aggregate catalog interest.",
+      "acceptance": [
+        "Dashboard distinguishes views, product views, add-to-cart and outbound click events.",
+        "It does not collect buyer contact fields, WhatsApp message body, or payment details.",
+        "Owner/test and bot filtering, retention, export and known blind spots are documented.",
+        "Metrics are not described as sales or conversion without independent order evidence."
+      ]
+    },
+    {
+      "id": "CAT-DOMAIN-001",
+      "priority": "P2",
+      "area": "custom_domain",
+      "requirement": "Seller can connect a custom domain only after ownership, DNS, TLS and operating cost are verified.",
+      "acceptance": [
+        "Domain ownership is verified before routing.",
+        "Status distinguishes pending DNS, certificate provisioning, ready and failure with next steps.",
+        "No unsupported uptime/SSL claim is shown.",
+        "Cost, renewal, removal and support responsibility are disclosed before activation."
+      ]
+    },
+    {
+      "id": "CAT-RESELLER-001",
+      "priority": "P3",
+      "area": "reseller_network",
+      "requirement": "A source business can grant controlled, revocable catalog access to reseller storefronts.",
+      "acceptance": [
+        "Each reseller is a separate tenant with explicit product permissions.",
+        "Source data and reseller branding/pricing cannot overwrite one another.",
+        "Source changes are versioned and previewed; revocation is immediate for future reads.",
+        "Reporting is aggregate and contains no buyer conversation content."
+      ]
     }
   ],
   "non_goals": [
     "Generate social traffic or promise sales/conversion uplift.",
-    "Process buyer payments or guarantee external checkout state.",
-    "Automatically reserve/decrement inventory or enforce capacity.",
+    "Process buyer payments, dispatch couriers, or take a seller transaction commission.",
+    "Automatically reserve or decrement inventory in Release A.",
+    "Publish seller data or store drafts on the server for a free Preview user.",
     "Unlimited media storage or Catalove-hosted music uploads.",
     "Arbitrary HTML, scripts, CSS, or unconstrained pixel positioning.",
-    "Ads as a required monetization or cost subsidy in this MVP.",
-    "Courier dispatch or marketplace commission in the catalog MVP.",
-    "Area-based public marketplace discovery before the standalone catalog workflow is validated."
+    "Ads as a required subsidy before seller, privacy and unit-cost evidence.",
+    "Immediate public area marketplace before the standalone catalog works.",
+    "Treat quotations as final offers or imported rows as approved products."
   ],
   "release_gates": [
     "Legacy catalog normalization and section operations preserve data.",
@@ -264,5 +383,60 @@
     "Preview limitations are accurate and no production order promise is made."
   ],
   "product_vision": "docs/product/PRODUCT_VISION.md",
-  "goal": "A dependable and easy-to-edit catalog link for social sellers: add products from a phone, choose the buyer's next step, keep one stable bio link current, and arrange local/custom fulfillment directly between seller and buyer."
+  "goal": "A dependable and easy-to-edit catalog link for social sellers: add products from a phone, choose the buyer's next step, keep one stable bio link current, and arrange local/custom fulfillment directly between seller and buyer.",
+  "release_sequence": [
+    {
+      "id": "A",
+      "name": "Dependable catalog creator",
+      "status": "in_progress",
+      "requirements": [
+        "CAT-PREVIEW-001",
+        "CAT-SETUP-001",
+        "CAT-SETUP-002",
+        "CAT-SETUP-003",
+        "CAT-PRODUCT-001",
+        "CAT-PRODUCT-002",
+        "CAT-PRODUCT-003",
+        "CAT-EDITOR-001",
+        "CAT-EDITOR-002",
+        "CAT-EDITOR-003",
+        "CAT-EDITOR-004",
+        "CAT-EDITOR-005",
+        "CAT-EDITOR-006",
+        "CAT-CART-001",
+        "CAT-BUYER-001",
+        "CAT-BUYER-002"
+      ]
+    },
+    {
+      "id": "B",
+      "name": "Paid pilot readiness",
+      "status": "blocked_on_live_provider_and_database_configuration",
+      "requirements": [
+        "CAT-BILLING-001",
+        "CAT-DATA-001",
+        "CAT-OPS-001"
+      ]
+    },
+    {
+      "id": "C",
+      "name": "Interactive quote and catalog import",
+      "status": "planned_after_release_a",
+      "requirements": [
+        "CAT-QUOTE-001",
+        "CAT-QUOTE-002",
+        "CAT-IMPORT-001"
+      ]
+    },
+    {
+      "id": "D",
+      "name": "Growth products",
+      "status": "later_after_seller_validation",
+      "requirements": [
+        "CAT-ANALYTICS-001",
+        "CAT-DOMAIN-001",
+        "CAT-RESELLER-001"
+      ]
+    }
+  ]
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useCatalogImageSource } from "@/hooks/useCatalogImageSource";
 
 interface ProductImageProps {
   src?: string;
@@ -14,8 +15,11 @@ interface ProductImageProps {
 /** Keeps catalog cards composed when a remote product photo is unavailable. */
 export function ProductImage({ src, alt, sizes, priority, className = "" }: ProductImageProps) {
   const [failed, setFailed] = useState(false);
+  const displaySrc = useCatalogImageSource(src);
 
-  if (!src || failed) {
+  useEffect(() => setFailed(false), [src]);
+
+  if (!src || !displaySrc || failed) {
     return (
       <div className={`product-art relative flex h-full w-full items-center justify-center overflow-hidden ${className}`} role="img" aria-label={`${alt} — ilustrasi sementara`}>
         <span className="product-art-orbit product-art-orbit-one" aria-hidden="true" />
@@ -34,18 +38,18 @@ export function ProductImage({ src, alt, sizes, priority, className = "" }: Prod
     );
   }
 
-  if (src.startsWith("blob:") || src.startsWith("data:")) {
+  if (displaySrc.startsWith("blob:") || displaySrc.startsWith("data:")) {
     return (
       // Temporary browser previews remain visible while the seller is editing a product.
       // Persistent production uploads need the configured storage driver.
-      <img src={src} alt={alt} className={`absolute inset-0 h-full w-full object-cover ${className}`} />
+      <img src={displaySrc} alt={alt} className={`absolute inset-0 h-full w-full object-cover ${className}`} />
     );
   }
 
   return (
     <Image
-      src={src}
-      unoptimized={src?.startsWith("/api/catalog-image/")}
+      src={displaySrc}
+      unoptimized={displaySrc.startsWith("/api/catalog-image/")}
       alt={alt}
       fill
       priority={priority}
