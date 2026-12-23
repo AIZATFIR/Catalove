@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowDown, Sliders, ShoppingBag } from "lucide-react";
+import { ArrowDown, ShoppingBag } from "lucide-react";
 import type { Product } from "@/types/bakery";
 import type { BodyScaleOption, HeadingScaleOption } from "@/types/catalove";
 import { CakeCircularCarousel } from "@/components/storefront/CakeCircularCarousel";
@@ -13,7 +13,6 @@ import { saveBusinessSettings } from "@/lib/business-settings";
 import { openStorefrontWhatsApp } from "@/components/storefront/PricingSection";
 import { useCart } from "@/context/CartContext";
 import { formatProductPrice } from "@/lib/utils/product-price";
-import { useStorefrontEditorAccess } from "@/hooks/useStorefrontEditorAccess";
 import { PUBLIC_SIGNUP_ENABLED } from "@/lib/auth/signup-policy";
 import { getProductDetailPath } from "@/lib/store-routing";
 
@@ -21,7 +20,6 @@ interface HeroProps {
   products: Product[];
   onOpenQuiz?: () => void;
   isCanvasMode?: boolean;
-  onToggleCanvasMode?: () => void;
 }
 
 const HEADING_SCALE_CLASSES: Record<HeadingScaleOption, string> = {
@@ -40,10 +38,8 @@ const BODY_SCALE_CLASSES: Record<BodyScaleOption, string> = {
 export function Hero({
   products,
   isCanvasMode = false,
-  onToggleCanvasMode,
 }: HeroProps) {
   const settings = useBusinessSettings();
-  const canEditStorefront = useStorefrontEditorAccess();
   const router = useRouter();
   const pathname = usePathname();
   const isCataloveLandingPage = pathname === "/";
@@ -110,18 +106,6 @@ export function Hero({
     });
   };
 
-  const handleToggleCanvas = () => {
-    if (isCataloveLandingPage) {
-      router.push("/canvas");
-      return;
-    }
-    if (onToggleCanvasMode) {
-      onToggleCanvasMode();
-    } else if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("catalove-toggle-canvas"));
-    }
-  };
-
   const featuredProducts = products
     .filter(
       (p) =>
@@ -173,21 +157,6 @@ export function Hero({
           className="touch-target inline-flex items-center justify-center rounded-full bg-[var(--storefront-accent)] px-7 py-3.5 text-sm font-bold text-white transition-opacity hover:opacity-90"
         >
           <span>{primaryCta || "Pesan Catalove"}</span>
-        </button>
-      )}
-
-      {canEditStorefront && (
-        <button
-          type="button"
-          onClick={handleToggleCanvas}
-          className={`touch-target inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition-all ${
-            isCanvasMode
-              ? "bg-[var(--storefront-accent)] text-white"
-              : "bg-[var(--storefront-surface)] text-[var(--storefront-ink)] hover:brightness-95"
-          }`}
-        >
-          <Sliders aria-hidden="true" className="h-4 w-4" />
-          <span>Canvas Mode</span>
         </button>
       )}
 

@@ -50,7 +50,6 @@ import {
   readCanvasDraft,
   saveCanvasDraft,
   readBusinessSettings,
-  hasSavedCanvasSandbox,
   saveBusinessSettings,
 } from "@/lib/business-settings";
 import {
@@ -312,7 +311,6 @@ export function LiveCustomizerDock() {
   const readEditorSettings = () => (isTenantStorefrontPath(pathname) ? readCanvasDraft() : null) ?? readBusinessSettings();
   const saveEditorSettings = isTenantStorefrontPath(pathname) ? saveCanvasDraft : saveBusinessSettings;
 
-  const [hasSavedCanvas, setHasSavedCanvas] = useState(false);
   const [applyingPreset, setApplyingPreset] = useState<IndustryPreset | null>(
     null
   );
@@ -373,15 +371,6 @@ export function LiveCustomizerDock() {
       window.removeEventListener("catalove-settings-sync-ok", handleSyncSuccess);
     };
   }, []);
-
-  useEffect(() => {
-    setHasSavedCanvas(hasSavedCanvasSandbox());
-    const onSettingsChange = () => setHasSavedCanvas(hasSavedCanvasSandbox());
-    window.addEventListener("catalove-settings-change", onSettingsChange);
-    return () => {
-      window.removeEventListener("catalove-settings-change", onSettingsChange);
-    };
-  }, [pathname]);
 
   const isTenantStorefront = isTenantStorefrontPath(pathname);
   const isCanvasSandbox = isCanvasSandboxPath(pathname);
@@ -757,31 +746,14 @@ export function LiveCustomizerDock() {
   };
 
   if (pathname === "/") {
-    return (
-      <div className="fixed bottom-4 left-4 z-40">
-        <button
-          type="button"
-          onClick={() => router.push("/canvas")}
-          className="touch-target group inline-flex items-center gap-2.5 rounded-full bg-[var(--storefront-surface)]/95 px-4 py-2.5 text-sm font-semibold text-[var(--storefront-ink)] shadow-lg shadow-black/[0.08] backdrop-blur-md hover:brightness-95 active:scale-95 transition-all"
-          aria-label="Canvas Mode"
-        >
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--storefront-accent)] text-white">
-            <Sliders className="h-3.5 w-3.5" />
-          </span>
-          <span>Canvas Mode</span>
-          {hasSavedCanvas && (
-            <span className="h-2 w-2 rounded-full bg-[var(--storefront-accent)]" title="Perubahan Canvas tersimpan" />
-          )}
-        </button>
-      </div>
-    );
+    return null;
   }
 
   if (isCanvasSandbox && pathname.startsWith("/canvas/products/")) return null;
 
   return (
     <div className="fixed bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-auto z-40 pointer-events-none">
-      {!isOpen && !isCanvasMode ? (
+      {!isOpen && !isCanvasMode && !isCanvasSandbox ? (
         <div className="pointer-events-auto inline-flex">
           <button
             type="button"

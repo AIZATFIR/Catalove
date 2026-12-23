@@ -153,6 +153,8 @@ echo "✅ Catalove migrations, demo catalog, legacy backfill, RLS, quotas, tenan
   cat "$repo_root/supabase/migrations/202612080011_pro_catalog_write_policies.sql"
   cat "$repo_root/supabase/migrations/202612230001_product_price_modes.sql"
   cat "$repo_root/supabase/migrations/202612230002_product_availability_modes.sql"
+  cat "$repo_root/supabase/migrations/202612290001_api_rate_limits.sql"
   cat "$repo_root/supabase/tests/store_isolation.sql"
   cat "$repo_root/supabase/tests/pro_store_access.sql"
+  cat "$repo_root/supabase/tests/api_rate_limits.sql"
 } | docker exec -i "$container_name" psql -U postgres -v ON_ERROR_STOP=1

@@ -2,18 +2,18 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeft, Heart, Menu, Palette, ShoppingBag, Sliders, X } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { ArrowLeft, Heart, Menu, Palette, ShoppingBag, X } from "lucide-react";
 import { Skiper24 } from "@/components/ui/skiper-ui/skiper24";
 import { ExternalAudioPlayer } from "@/components/storefront/ExternalAudioPlayer";
 import { sanitizeExternalAudioConfig } from "@/lib/utils/external-audio";
 import { Skiper26 } from "@/components/ui/skiper-ui/skiper26";
 import { useBusinessSettings } from "@/hooks/useBusinessSettings";
 import { useStorefrontEditorAccess } from "@/hooks/useStorefrontEditorAccess";
-import { hasSavedCanvasSandbox, saveBusinessSettings } from "@/lib/business-settings";
+import { saveBusinessSettings } from "@/lib/business-settings";
 import { openStorefrontWhatsApp } from "@/components/storefront/PricingSection";
 import { useCart } from "@/context/CartContext";
-import { getStorefrontNavigationLinks, isCanvasSandboxPath, isTenantStorefrontPath } from "@/lib/store-routing";
+import { getStorefrontNavigationLinks, isCanvasSandboxPath } from "@/lib/store-routing";
 import { PUBLIC_SIGNUP_ENABLED } from "@/lib/auth/signup-policy";
 
 interface NavbarProps {
@@ -24,24 +24,13 @@ export function Navbar({ onOpenQuiz }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isCanvasMode, setIsCanvasMode] = useState(false);
   const [editingBrand, setEditingBrand] = useState(false);
-  const [hasSavedCanvas, setHasSavedCanvas] = useState(false);
   const pathname = usePathname() || "/";
   const isCataloveLandingPage = pathname === "/";
   const isCanvasSandbox = isCanvasSandboxPath(pathname);
   const links = getStorefrontNavigationLinks(pathname);
-  const router = useRouter();
   const settings = useBusinessSettings();
   const canEditStorefront = useStorefrontEditorAccess();
   const { totalItems, savedIds, openCart, openWishlist } = useCart();
-
-  useEffect(() => {
-    setHasSavedCanvas(hasSavedCanvasSandbox());
-    const onSettingsChange = () => setHasSavedCanvas(hasSavedCanvasSandbox());
-    window.addEventListener("catalove-settings-change", onSettingsChange);
-    return () => {
-      window.removeEventListener("catalove-settings-change", onSettingsChange);
-    };
-  }, [pathname]);
 
   useEffect(() => {
     const handleCanvasState = (e: Event) => {
@@ -56,14 +45,6 @@ export function Navbar({ onOpenQuiz }: NavbarProps) {
       window.removeEventListener("catalove-canvas-state", handleCanvasState);
     };
   }, []);
-
-  const handleToggleCanvas = () => {
-    if (!isCanvasSandbox && !isTenantStorefrontPath(pathname)) {
-      router.push("/canvas");
-      return;
-    }
-    window.dispatchEvent(new CustomEvent("catalove-toggle-canvas"));
-  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-black/[0.04] dark:border-white/[0.06] bg-[var(--storefront-background)] text-[var(--storefront-ink)] transition-colors duration-300">
@@ -146,23 +127,6 @@ export function Navbar({ onOpenQuiz }: NavbarProps) {
               Bantu Pilih
             </button>
           )}
-          {canEditStorefront && (
-            <button
-              type="button"
-              onClick={handleToggleCanvas}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-all whitespace-nowrap cursor-pointer ${
-                isCanvasMode
-                  ? "bg-[var(--storefront-accent)] text-white"
-                  : "bg-[var(--storefront-surface)] text-[var(--storefront-ink)] hover:brightness-95"
-              }`}
-            >
-              <Sliders className="w-4 h-4" />
-              <span>Canvas Mode</span>
-              {!isCanvasMode && hasSavedCanvas && !isCanvasSandbox && (
-                <span className="h-2 w-2 rounded-full bg-[var(--storefront-accent)]" title="Perubahan Canvas tersimpan" />
-              )}
-            </button>
-          )}
         </nav>
 
         {/* Controls */}
@@ -229,24 +193,6 @@ export function Navbar({ onOpenQuiz }: NavbarProps) {
         <div className="flex shrink-0 items-center gap-1 lg:hidden">
           {!isCataloveLandingPage && <Skiper24 className="hidden sm:flex" />}
           <Skiper26 />
-
-          {canEditStorefront && (
-            <button
-              type="button"
-              onClick={handleToggleCanvas}
-              className={`inline-flex md:hidden items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold transition-all ${
-                isCanvasMode
-                  ? "bg-[var(--storefront-accent)] text-white"
-                  : "bg-[var(--storefront-surface)] text-[var(--storefront-ink)]"
-              }`}
-            >
-              <Sliders className="w-3.5 h-3.5" />
-              <span>Canvas</span>
-              {!isCanvasMode && hasSavedCanvas && !isCanvasSandbox && (
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--storefront-accent)]" />
-              )}
-            </button>
-          )}
 
           <button
             type="button"
@@ -323,19 +269,6 @@ export function Navbar({ onOpenQuiz }: NavbarProps) {
                 {link.label}
               </Link>
             ))}
-            {canEditStorefront && (
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  handleToggleCanvas();
-                }}
-                className="touch-target flex items-center gap-2 text-left text-base font-semibold text-[var(--storefront-accent)] py-2.5"
-              >
-                <Sliders className="w-4 h-4" />
-                <span>Canvas Mode</span>
-              </button>
-            )}
             {onOpenQuiz && (
               <button
                 type="button"

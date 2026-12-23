@@ -180,7 +180,8 @@
       "acceptance": [
         "Editing works at 360px viewport width without page-level horizontal scrolling.",
         "Phone preview remains legible and can be opened from the editor at any time.",
-        "Section list, inspector, add controls and save state remain reachable on touch devices."
+        "Section list, inspector, add controls and save state remain reachable on touch devices.",
+        "Landing and sample-preview surfaces expose one obvious editor entry; editor mode has one Preview action and opens the style panel from its toolbar instead of duplicating editor toggles in the hero, navigation and floating dock."
       ]
     },
     {

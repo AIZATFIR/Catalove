@@ -113,7 +113,7 @@ Bima uploads a supported CSV or spreadsheet and optionally maps a folder of phot
 - **FR-13 Sections:** Seller can add, select, edit, reorder, hide/show, remove, and restore supported sections. A canonical registry defines IDs, types, default values, validation, renderer, inspector, and multiplicity. All operations use stable IDs.
 - **FR-14 Custom blocks:** Seller can add/edit text, image, divider, and button/link blocks only inside supported sections. No arbitrary HTML, JavaScript, or absolute-positioning controls are accepted.
 - **FR-15 Editor recovery:** Undo/redo, keyboard alternatives, visible save state, retry, and recovery from invalid legacy documents are provided. A failed request never reports “saved” and cannot replace the last published version.
-- **FR-16 Responsive/accessibility:** Core editor actions remain reachable at 360px and desktop, work with touch and keyboard, show accessible labels/errors, and honor reduced motion. Drag starts only from a handle and does not steal input focus.
+- **FR-16 Responsive/accessibility:** Core editor actions remain reachable at 360px and desktop, work with touch and keyboard, show accessible labels/errors, and honor reduced motion. Drag starts only from a handle and does not steal input focus. Landing and sample-preview surfaces each show one obvious way into the editor; editor mode exposes one Preview action, while the style panel opens from the editor toolbar rather than duplicated hero, nav, and floating toggles.
 
 ### 5.4 Buyer catalog, cart and handoff
 

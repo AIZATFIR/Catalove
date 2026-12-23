@@ -524,7 +524,6 @@ export default function HomePage() {
             products={products}
             onOpenQuiz={() => setIsQuizOpen(true)}
             isCanvasMode={isCanvasMode}
-            onToggleCanvasMode={() => setIsCanvasMode((v) => !v)}
           />
         );
       case "feed":

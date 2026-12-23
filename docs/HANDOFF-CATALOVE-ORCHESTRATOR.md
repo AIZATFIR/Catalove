@@ -1,6 +1,6 @@
 # Catalove — Handoff for the Next Orchestrator
 
-**Updated:** 23 December 2026
+**Updated:** 29 December 2026
 **Repository:** `/home/aizatfir/Project/Catalove`
 **Branch:** `catalove/hybrid-preview` (verify again with Git before starting)
 **Role requested:** This file is context for the user's own next agent to take over as product/build orchestrator. Continue through implementation, integration, and verification. Do not stop after reviewing or writing plans. No agent was handed off by this document automatically; the user will give it to their chosen agent.
@@ -61,7 +61,7 @@ Read the source record: [`PRODUCT_VISION.md`](product/PRODUCT_VISION.md). The ow
 
 Explain the model in plain terms in UI and project docs, and keep it truthful:
 
-1. **Now:** Catalove is a preview. The dedicated Supabase project `vrugrxcajlkhsvmnayfc` was most recently reported **inactive**; database queries timed out. Signup, billing, and real order intake are not verified live. Do not invite real sellers to depend on it or collect real buyer details.
+1. **Now:** Catalove is a preview. Supabase CLI confirms the dedicated project `vrugrxcajlkhsvmnayfc` is **INACTIVE**. A read-only migration-history check timed out while creating a login role. Vercel Preview variables exist and their configured Supabase host matches the Catalove project; Production has no Supabase variables. Signup, billing, and real order intake are not verified live. Do not invite real sellers to depend on it or collect real buyer details.
 2. **When client service is ready:** Catalove owns and pays the shared production server/provider bill. The client does not create a Supabase/Google Cloud account and must never receive a surprise provider invoice. Catalove charges only fees explicitly set out in the client’s written quote.
 3. **One-time setup:** the displayed Business “mulai Rp299rb” and Enterprise “mulai Rp799rb” are indicative one-time setup starting prices, not a server plan, not a final quote, and not payment for indefinite hosting.
 4. **Pro:** owner-selected price is Rp47.000 per month. The product intends server-side automatic payment verification/activation, but no payment provider is considered ready until merchant setup, dynamic QRIS, webhook authenticity, amount matching, reconciliation, refund flow and live tests pass. Never mark an account paid from a screenshot or browser claim. Clarify service limits and stop sales if costs cannot be funded.
@@ -95,13 +95,14 @@ The plan is a live checklist. Update it and the roadmap only when a work item is
 
 ## 5. Current repository facts at handoff
 
-- Current branch at 23 Dec: `catalove/hybrid-preview`, tracking `origin/catalove/hybrid-preview`. Recent commit: `1c8a10e fix: preserve variant IDs when publishing catalog edits`.
-- The worktree has uncommitted changes from the current implementation. Preserve them; do not reset or overwrite. Re-run `git status` before continuing.
-- Current changes include an RLS guard migration for direct browser writes to paid catalog tables, a simplified phone product-entry form, a direct-to-editor preview CTA, and aligned product vision/PRD/requirements/handoff docs. See the live diff for exact paths.
-- Local checks completed so far: `npm run test:tenant-db` passed against the isolated Docker fixture; `git diff --check` and product JSON parse passed; typecheck passed; full test suite passed. `npm run lint` exited 0 with existing repository warnings. The final production build and final Vercel deployment are still pending.
-- Local browser evidence (23 Dec, 390×844): added Katalog and FAQ, moved FAQ above Katalog, removed/re-added FAQ, and confirmed the final one-section draft survived reload. Sample product cards stayed read-only and linked to local sample details. The fixed Canvas Mode chip overlapped lower content; editing now exposes a top-bar “Gaya” action and hides that chip while edit mode is active. This does not verify a real tenant, server publish, product CRUD for an authenticated Pro seller, or buyer WhatsApp handoff.
-- Live blocker: Supabase project `vrugrxcajlkhsvmnayfc` is inactive, so database-backed Pro/catalog reads and migration application are unavailable. Do not infer production persistence from the local browser draft.
-- Deployment/push: user explicitly authorized pushing Catalove's current feature branch and deploying its Vercel preview after local verification. Verify the linked project and resulting deployment, then distinguish preview deployment from production readiness.
+- Current branch: `catalove/hybrid-preview`, tracking `origin/catalove/hybrid-preview`. Latest pushed commit is `65ae939 Record rate limit release status`; verify with Git before starting.
+- There are uncommitted local changes for a mobile editor-entry cleanup, its PRD/requirements/roadmap record, and SQL assertions for the new API rate-limit migration. Preserve them; do not reset or overwrite. Re-run `git status` before continuing.
+- The UI change removes duplicate Canvas entry buttons from Hero and Navbar. Landing has one `Coba editor` CTA; `/canvas` has one sticky `Edit Canvas` / `Preview` control; the style dock remains reachable from the edit toolbar. A 390px browser pass verified these states.
+- Local checks for the current worktree: `npm test`, `npx tsc --noEmit`, `npm run lint -- --no-warn-ignored` (0 errors, 72 existing warnings), `npm run test:tenant-db` (including API-rate-limit RLS/function/cap assertions), `npm run build`, and `git diff --check` passed.
+- Preview product creation remains correctly gated: no-account Preview uses sample products and reports that real products need Pro. The Pro account/create/upload/publish path has not been verified because Supabase is inactive and Pro checkout is disabled.
+- Vercel is authenticated and the Preview environment is configured for the dedicated Catalove Supabase host. A deployment attempt for commit `4a59e65` failed at Vercel's free `api-deployments-free-per-day` limit (over 100 in 24 hours). No deployment was created for that commit. Production still has no Supabase environment variables.
+- Supabase CLI is authenticated, but the project is inactive; remote migration history timed out and no remote migration was applied. The Supabase dashboard is open at the Catalove project sign-in page and awaits the owner login. Never request or repeat credentials in chat.
+- Browser verification covers demo section add/remove/re-add and phone entry/preview controls only. Product CRUD for an authenticated Pro seller, actual upload and publish, save-failure recovery against live Supabase, and the real buyer WhatsApp round trip are still open.
 
 Historical facts below may be stale. Re-run branch, remote, status and deployment checks before acting.
 - Current `git status --short` before handoff:

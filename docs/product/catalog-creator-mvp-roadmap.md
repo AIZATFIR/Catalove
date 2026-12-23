@@ -204,6 +204,10 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 
 **Push/deploy status (2026-12-29):** shared API rate limiting and the updated requirements are committed as `4a59e65` and pushed to `origin/catalove/hybrid-preview`. A preview deploy attempt was rejected by Vercel's free daily deployment limit (`api-deployments-free-per-day`, more than 100 deployments in 24 hours). No deployment was created for this commit; the latest Ready preview is older. Do not call the pushed change live until a new deployment can be created and checked.
 
+**Mobile entry cleanup (2026-12-29):** at a 390px viewport, the landing had three redundant editor entry controls (hero, navigation, floating), and the sample catalog had multiple duplicates. Hero and navigation toggles are removed; the landing now uses its single `Coba editor` CTA, `/canvas` uses the sticky `Edit Canvas`/`Preview` action, and the style panel remains reachable from the edit toolbar. Browser accessibility output confirmed the duplicate controls are gone. The full test suite, TypeScript, lint (0 errors; 72 warnings), tenant migration tests, and production build pass on this worktree. A rebuilt Vercel preview remains pending the deployment quota reset.
+
+**Environment check (2026-12-29):** Vercel Preview variables exist and the configured Supabase hostname matches `vrugrxcajlkhsvmnayfc.supabase.co`; no values were printed. Supabase CLI confirms the Catalove project is `INACTIVE`, so live migration status and rate limiting cannot be verified or changed yet. The isolated PostgreSQL migration suite now includes the rate-limit migration and its RLS, function privilege, input validation, and cap assertions; local execution passed.
+
 ## Milestone 3B — Configurable custom quote
 
 **Goal:** handle custom products where the buyer needs to describe a job before the seller can confirm the price.
