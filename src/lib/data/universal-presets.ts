@@ -46,7 +46,7 @@ export const DEFAULT_THEME_CONFIG: ThemeConfig = {
 export const INITIAL_SETTINGS: BusinessSettings = {
   store_name: "Catalove",
   store_tagline: "Katalog produk yang rapi dan mudah dicari.",
-  seller_whatsapp: "6285946689168",
+  seller_whatsapp: "",
   currency_symbol: "Rp",
   store_address: "Jakarta, Indonesia",
   business_timezone: "Asia/Jakarta",

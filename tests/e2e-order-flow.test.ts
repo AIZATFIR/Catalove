@@ -38,8 +38,8 @@ async function runE2E() {
   assert.strictEqual(createdOrder.status, "pending", "Initial state must be 'pending'");
 
   // 4. WhatsApp handoff URL verification
-  const waUrl = buildWhatsAppUrl(createdOrder);
-  assert.ok(waUrl?.includes("wa.me"), "Must generate wa.me link");
+  const waUrl = buildWhatsAppUrl(createdOrder, "6281234567890", testStoreSlug);
+  assert.ok(waUrl?.includes("wa.me/6281234567890"), "Must generate wa.me link to the seller-provided destination");
   const waMsg = buildWhatsAppMessage(createdOrder);
   assert.ok(waMsg.includes(createdOrder.reference_code), "WhatsApp text must contain reference code");
   assert.ok(waMsg.includes("Bunga Citra"), "WhatsApp text must contain customer name");

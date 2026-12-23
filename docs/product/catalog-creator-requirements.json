@@ -38,6 +38,7 @@
         "Setup and settings expose multi-select paths for product inquiry, preorder/date request, custom quote, multi-item handoff, external checkout, and ask-first inquiry.",
         "A path describes the buying process and required details; its destination (WhatsApp, external checkout, phone, or social contact) is configured separately.",
         "A seller can enable WhatsApp plus another valid contact/checkout destination without presenting a confusing pile of equal CTAs.",
+        "The local setup exposes the seller's WhatsApp destination; new drafts have no Catalove contact fallback and invalid/missing numbers fail closed with setup guidance.",
         "Legacy single workflow values are mapped to a safe equivalent without changing their public behavior before seller review.",
         "The interface explains that channels bring visitors; Catalove provides the shareable catalog and handoff."
       ]

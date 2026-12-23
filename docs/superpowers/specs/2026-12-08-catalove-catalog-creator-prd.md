@@ -100,6 +100,7 @@ Bima uploads a supported CSV or spreadsheet and optionally maps a folder of phot
 ### 5.2 Fast seller setup and product entry
 
 - **FR-6 First product:** Seller can start with photo, product name, price wording, Manual Availability, and one primary Order Path. The photo control opens device gallery/camera and keeps the form usable after upload failure.
+- **FR-6a Seller contact:** A seller can enter the WhatsApp number that receives product inquiries from the local Canvas Brand setup. New local drafts start with no seller number; Catalove's own contact must never be used as a seller default. Until the number is valid, WhatsApp handoff shows setup guidance instead of opening a wrong destination.
 - **FR-7 Product editing:** Create/edit share the same schema and preserve name, slug, category, tagline, description, badge, fixed/starting/on-request price, comparison price, variants, specs, tags, images/alt text, lead time, and active/featured state.
 - **FR-8 Manual Availability:** Seller can mark ready, made-to-order, preorder, limited/manual count, or unavailable. Buyer copy says the seller confirms availability; WhatsApp handoff does not decrement or reserve stock.
 - **FR-9 Product-specific path:** Store can enable multiple Order Paths; each product gets one clear primary path and optional subordinate contacts. A product cannot silently use a disabled or invalid path.

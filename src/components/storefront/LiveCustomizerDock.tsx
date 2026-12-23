@@ -1248,6 +1248,31 @@ export function LiveCustomizerDock() {
               </div>
 
               <div className="space-y-1.5">
+                <label htmlFor="canvas-seller-whatsapp" className="text-xs font-semibold text-[var(--storefront-muted)]">
+                  WhatsApp untuk pesanan
+                </label>
+                <input
+                  id="canvas-seller-whatsapp"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  value={settings.seller_whatsapp || ""}
+                  onChange={(e) =>
+                    saveEditorSettings({
+                      ...settings,
+                      seller_whatsapp: e.target.value,
+                    })
+                  }
+                  placeholder="62812…"
+                  aria-describedby="canvas-seller-whatsapp-help"
+                  className="w-full rounded-xl bg-[var(--storefront-surface)] px-3 py-3 text-sm font-semibold focus:outline-none focus:ring-1 focus:ring-[var(--storefront-accent)]"
+                />
+                <p id="canvas-seller-whatsapp-help" className="text-xs leading-5 text-[var(--storefront-muted)]">
+                  Pakai kode negara, misalnya 62812… Pesan pembeli dibuka ke nomor ini.
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-[var(--storefront-muted)]">
                   Judul Hero
                 </label>

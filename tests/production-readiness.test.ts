@@ -93,7 +93,7 @@ async function runProductionReadinessTests() {
   // 7. Test Business Settings
   const settings = readBusinessSettings();
   assert.ok(settings.store_name.length > 0, "Store name should not be empty");
-  assert.ok(settings.seller_whatsapp.length > 0, "Seller WhatsApp should be present");
+  assert.equal(settings.seller_whatsapp, "", "a new seller must configure their own WhatsApp destination");
 
   console.log("✅ All production readiness & dual-driver tests passed!");
 }
