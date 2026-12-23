@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { getAdminSupabase } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export const dynamic = "force-dynamic";
@@ -18,36 +17,29 @@ export async function GET() {
   }
 
   try {
-    const admin = await getAdminSupabase();
-    if (!admin) {
-      console.error("Catalove health check: service client unavailable");
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+    const endpoint = new URL("/rest/v1/stores", process.env.NEXT_PUBLIC_SUPABASE_URL!);
+    endpoint.searchParams.set("select", "id");
+    endpoint.searchParams.set("slug", "eq.catalove");
+    endpoint.searchParams.set("status", "eq.published");
+    endpoint.searchParams.set("limit", "1");
+
+    const response = await fetch(endpoint, {
+      headers: {
+        apikey: serviceKey,
+        authorization: `Bearer ${serviceKey}`,
+        accept: "application/json",
+      },
+      cache: "no-store",
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!response.ok) {
+      console.error("Catalove health check: store query failed", `http-${response.status}`);
       return unavailable();
     }
 
-    const { data, error } = await admin
-      .from("stores")
-      .select("id")
-      .eq("slug", "catalove")
-      .eq("status", "published")
-      .maybeSingle();
-
-    if (error) {
-      const details = error as typeof error & {
-        status?: number;
-        cause?: { code?: string };
-      };
-      const safeMessage = typeof details.message === "string"
-        ? details.message.replace(/[\r\n\t]/g, " ").slice(0, 140)
-        : "unknown";
-      console.error(
-        "Catalove health check: store query failed",
-        details.code || details.cause?.code || "unknown",
-        details.status || "no-status",
-        safeMessage
-      );
-      return unavailable();
-    }
-    if (!data) {
+    const data: unknown = await response.json();
+    if (!Array.isArray(data) || data.length === 0) {
       console.error("Catalove health check: published showcase missing");
       return unavailable();
     }
@@ -57,9 +49,15 @@ export async function GET() {
       { headers: { "Cache-Control": "no-store" } }
     );
   } catch (error) {
+    const details = error instanceof Error ? error as Error & { cause?: unknown } : null;
+    const cause = details?.cause && typeof details.cause === "object"
+      ? details.cause as { code?: unknown; message?: unknown }
+      : null;
     console.error(
-      "Catalove health check: unexpected failure",
-      error instanceof Error ? error.name : "unknown"
+      "Catalove health check: Supabase request failed",
+      typeof cause?.code === "string" ? cause.code : "unknown",
+      details?.name || "unknown",
+      typeof cause?.message === "string" ? cause.message.replace(/[\r\n\t]/g, " ").slice(0, 120) : "no-cause-message"
     );
     return unavailable();
   }

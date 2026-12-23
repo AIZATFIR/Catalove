@@ -54,7 +54,8 @@ async function main() {
   }
 
   const routeSource = readFileSync(join(process.cwd(), "src/app/api/health/route.ts"), "utf8");
-  assert.match(routeSource, /\.from\("stores"\)[\s\S]*?\.eq\("slug",\s*"catalove"\)/);
+  assert.match(routeSource, /searchParams\.set\("slug",\s*"eq\.catalove"\)/);
+  assert.match(routeSource, /searchParams\.set\("status",\s*"eq\.published"\)/);
   assert.doesNotMatch(responseBody, /service.role|api[_-]?key|secret|supabase|database/i);
 
   console.log("✅ Health endpoint fails closed and does not disclose configuration");
