@@ -47,6 +47,18 @@ export async function POST(request: NextRequest) {
     const status = /sudah digunakan|satu katalog|satu akun/i.test(message) ? 409 : 400;
     return NextResponse.json({ error: message }, { status });
   }
+  const { data: savedSettings, error: settingsError } = await supabase
+    .from("business_settings")
+    .update({ seller_whatsapp: parsed.data.whatsapp })
+    .eq("store_id", data.id)
+    .select("store_id")
+    .maybeSingle();
+  if (settingsError || !savedSettings) {
+    return NextResponse.json(
+      { error: "Katalog dibuat, tetapi nomor WhatsApp belum tersimpan. Kirim ulang formulir untuk mencoba lagi." },
+      { status: 503, headers: { "Cache-Control": "no-store" } }
+    );
+  }
   return NextResponse.json({ success: true, store: data }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
 

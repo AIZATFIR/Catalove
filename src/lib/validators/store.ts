@@ -10,6 +10,9 @@ export const StoreOnboardingSchema = z.object({
   slug: z.string().trim().toLowerCase()
     .regex(/^[a-z0-9](?:[a-z0-9-]{0,48}[a-z0-9])?$/, "Alamat katalog hanya boleh berisi huruf kecil, angka, dan tanda hubung")
     .refine((slug) => !RESERVED_STORE_SLUGS.has(slug), "Alamat katalog tidak tersedia"),
+  whatsapp: z.string().trim().min(10, "Masukkan nomor WhatsApp toko").max(24, "Nomor WhatsApp terlalu panjang")
+    .transform((value) => value.replace(/[\s()-]/g, ""))
+    .refine((value) => /^\+?[0-9]{10,15}$/.test(value), "Masukkan nomor WhatsApp yang valid, termasuk kode negara bila perlu"),
 });
 
 export type StoreOnboardingInput = z.infer<typeof StoreOnboardingSchema>;

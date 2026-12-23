@@ -29,6 +29,14 @@
       "verification": "source_tests_and_build_passed; product_order_path_icon_cards_source_tested; seller_dashboard_primary_add_product_action_added_and_source_tested; desktop_add_edit_reload_observed; actual_mobile_product_entry_blocked_by_pro_unavailable_in_preview; mobile_file_upload_save_pending"
     },
     {
+      "id": "HY-SETUP",
+      "area": "Store onboarding",
+      "scenario": "After Pro is active, the seller creates the first catalog with brand name, WhatsApp number and catalog address",
+      "expected": "The server validates the number and stores it in the same tenant before the catalog can be published. A retry after a partial setup does not create a duplicate store.",
+      "priority_proposed": "P0",
+      "verification": "seller_number_collected_in_registration_and_paid_store_setup; server_schema_and_membership_scoped_update_source_tested; live_database_retry_and_published_whatsapp_flow_pending"
+    },
+    {
       "id": "HY-TRY",
       "area": "Tamu",
       "scenario": "Pilih templat, ubah warna dan muat ulang",

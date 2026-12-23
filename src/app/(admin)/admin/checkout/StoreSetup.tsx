@@ -29,7 +29,7 @@ export function StoreSetup() {
         const response = await fetch("/api/stores", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: form.get("name"), slug: form.get("slug") }),
+          body: JSON.stringify({ name: form.get("name"), slug: form.get("slug"), whatsapp: form.get("whatsapp") }),
         });
         const payload = await response.json();
         if (!response.ok || !payload.store?.slug) {
@@ -50,15 +50,20 @@ export function StoreSetup() {
     }}>
       <label className="block">
         Nama toko
-        <input className="block w-full rounded-md border bg-transparent p-2" name="name" required minLength={2} maxLength={60} />
+        <input className="mt-1 block min-h-12 w-full rounded-xl border bg-transparent px-3 py-2" name="name" autoComplete="organization" required minLength={2} maxLength={60} />
+      </label>
+      <label className="block">
+        WhatsApp toko
+        <input className="mt-1 block min-h-12 w-full rounded-xl border bg-transparent px-3 py-2" name="whatsapp" type="tel" inputMode="tel" autoComplete="tel" placeholder="08… atau +62…" required minLength={10} maxLength={24} />
+        <span className="mt-1 block text-sm opacity-75">Pembeli menghubungi nomor ini untuk tanya atau pesan.</span>
       </label>
       <label className="block">
         Alamat katalog
-        <input className="block w-full rounded-md border bg-transparent p-2" name="slug"
+        <input className="mt-1 block min-h-12 w-full rounded-xl border bg-transparent px-3 py-2" name="slug"
           required maxLength={50} pattern="[a-z0-9](?:[a-z0-9\-]{0,48}[a-z0-9])?" />
       </label>
       {message && <p role="alert">{message}</p>}
-      <button type="submit" className="rounded-md border px-4 py-2" disabled={busy}>
+      <button type="submit" className="min-h-12 rounded-xl border px-5 py-3 font-semibold" disabled={busy}>
         {busy ? "Menyiapkan katalog…" : "Buat katalog privat"}
       </button>
     </form>

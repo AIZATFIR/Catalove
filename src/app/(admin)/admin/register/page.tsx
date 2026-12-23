@@ -20,6 +20,7 @@ export default function RegisterStorePage() {
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [slugEdited, setSlugEdited] = useState(false);
+  const [whatsapp, setWhatsapp] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -38,7 +39,7 @@ export default function RegisterStorePage() {
     setLoading(true);
     let result: Awaited<ReturnType<typeof authService.register>>;
     try {
-      result = await authService.register({ name, slug, email, password, captchaToken: captchaToken || undefined });
+      result = await authService.register({ name, slug, whatsapp, email, password, captchaToken: captchaToken || undefined });
     } catch {
       setError("Pendaftaran gagal karena koneksi. Coba lagi sebentar.");
       setLoading(false);
@@ -107,6 +108,11 @@ export default function RegisterStorePage() {
                 }} required minLength={1} maxLength={50} autoCapitalize="none" autoComplete="off" className="min-w-0 flex-1 bg-transparent px-1 py-3 text-sm text-cocoa-900 focus:outline-none dark:text-white" />
               </div>
               <p className="text-[11px] text-cocoa-500 dark:text-stone-400">Pakai huruf kecil, angka, atau tanda hubung. Alamat katalog tidak bisa diganti setelah dibuat.</p>
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="store-whatsapp" className="text-xs font-bold uppercase tracking-wider text-cocoa-800 dark:text-stone-200">WhatsApp toko</label>
+              <input id="store-whatsapp" type="tel" inputMode="tel" value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)} required minLength={10} maxLength={24} autoComplete="tel" placeholder="08… atau +62…" className="w-full rounded-2xl border border-caramel-300 bg-vanilla-50 px-4 py-3 text-sm text-cocoa-900 focus:outline-none focus:border-caramel-600 dark:bg-stone-900 dark:border-white/10 dark:text-white" />
+              <p className="text-[11px] text-cocoa-500 dark:text-stone-400">Dipakai untuk tombol pesan dan perlu diisi sebelum katalog diterbitkan.</p>
             </div>
             <div className="space-y-1.5">
               <label htmlFor="store-email" className="text-xs font-bold uppercase tracking-wider text-cocoa-800 dark:text-stone-200">Email pengelola</label>
