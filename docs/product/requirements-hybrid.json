@@ -25,7 +25,7 @@
       "scenario": "Add a product from a phone with photo, name, price and buyer path; optionally open more details",
       "expected": "The core task is short and obvious, optional variants/custom fields remain available, failed saves retain inputs, and no unrequested courier/marketplace step is added.",
       "priority_proposed": "P0",
-      "verification": "automated_source_and_build_pending"
+      "verification": "source_tests_and_build_passed; desktop_add_edit_reload_observed; mobile_flow_pending"
     },
     {
       "id": "HY-TRY",
@@ -33,7 +33,7 @@
       "scenario": "Pilih templat, ubah warna dan muat ulang",
       "expected": "Desain lokal pulih atau muncul peringatan gagal simpan. Hanya produk contoh terlihat.",
       "priority_proposed": "P0",
-      "verification": "belum_diuji"
+      "verification": "desktop_local_preview_and_reload_observed; mobile_and_storage_failure_pending"
     },
     {
       "id": "HY-EDIT",
@@ -41,7 +41,7 @@
       "scenario": "Tambah, geser, sembunyikan, hapus, pulihkan dan ulangi pada HP dan desktop",
       "expected": "ID, isi dan urutan konsisten. Kontrol tetap terjangkau",
       "priority_proposed": "P0",
-      "verification": "belum_diuji"
+      "verification": "section_unit_tests_passed; desktop_add_remove_restore_observed; touch_drag_hide_undo_pending"
     },
     {
       "id": "HY-SAVE",
@@ -49,7 +49,7 @@
       "scenario": "Putus jaringan saat produk berhasil tetapi alur gagal",
       "expected": "Tidak ada sukses palsu. Ulangi tanpa duplikasi produk",
       "priority_proposed": "P0",
-      "verification": "belum_diuji"
+      "verification": "sync_unit_tests_passed; product_and_settings_partial_failure_pending"
     },
     {
       "id": "HY-AUTH",
@@ -65,7 +65,7 @@
       "scenario": "Lewati login dan checkout sambil memeriksa permintaan jaringan",
       "expected": "Isi desain tetap di browser. Tidak ada klaim draft server, unggahan media atau penimpaan toko.",
       "priority_proposed": "P0",
-      "verification": "belum_diuji"
+      "verification": "local_share_hidden_and_sandbox_paths_tested; network_boundary_pending"
     },
     {
       "id": "HY-PRICE",
@@ -73,7 +73,7 @@
       "scenario": "Bandingkan Pro dengan jasa custom dari HP",
       "expected": "Pro Rp47.000 per bulan konsisten sebelum login dan saat checkout. Kuota, hosting, domain dan biaya jasa custom dijelaskan terpisah.",
       "priority_proposed": "P0",
-      "verification": "belum_diuji"
+      "verification": "price_copy_tested; checkout_unavailable"
     },
     {
       "id": "HY-QR",
