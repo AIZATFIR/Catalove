@@ -25,7 +25,7 @@
       "scenario": "Add a product from a phone with photo, name, price and buyer path; optionally open more details",
       "expected": "The core task is short and obvious, optional variants/custom fields remain available, failed saves retain inputs, and no unrequested courier/marketplace step is added.",
       "priority_proposed": "P0",
-      "verification": "source_tests_and_build_passed; desktop_add_edit_reload_observed; mobile_editor_visual_and_photo_limits_unit_tested; mobile_file_upload_save_pending"
+      "verification": "source_tests_and_build_passed; desktop_add_edit_reload_observed; mobile_editor_visual_and_photo_limits_unit_tested; actual_mobile_product_entry_blocked_by_pro_unavailable_in_preview; mobile_file_upload_save_pending"
     },
     {
       "id": "HY-TRY",
@@ -57,7 +57,7 @@
       "scenario": "Batalkan login, ulangi, lalu kembali dari Google",
       "expected": "Draft utuh. Identitas tujuan terlihat sebelum pembayaran",
       "priority_proposed": "P0",
-      "verification": "belum_diuji"
+      "verification": "preview_has_no_environment_variables_or_google_oauth_credentials; belum_diuji"
     },
     {
       "id": "HY-CLAIM",
@@ -73,7 +73,7 @@
       "scenario": "Bandingkan Pro dengan jasa custom dari HP",
       "expected": "Pro Rp47.000 per bulan konsisten sebelum login dan saat checkout. Kuota, hosting, domain dan biaya jasa custom dijelaskan terpisah.",
       "priority_proposed": "P0",
-      "verification": "price_copy_tested; checkout_unavailable"
+      "verification": "price_copy_tested; preview_checkout_unavailable_and_no_vercel_environment_variables"
     },
     {
       "id": "HY-QR",
@@ -81,7 +81,7 @@
       "scenario": "Klik dua kali, tutup tab dan buka kembali",
       "expected": "Satu tagihan aktif dengan QRIS dinamis, referensi unik dan akun yang benar. Harga Pro satu bulan tetap 47000 IDR meski nominal dari browser berubah.",
       "priority_proposed": "P0",
-      "verification": "belum_diuji"
+      "verification": "preview_has_no_environment_variables_or_payment_provider_credentials; belum_diuji"
     },
     {
       "id": "HY-PAY",
@@ -89,7 +89,7 @@
       "scenario": "Uji dua nominal sama, bukti gambar, event palsu, telat dan duplikat",
       "expected": "Server mencocokkan merchant, tagihan, nominal, mata uang dan status final. Pembayaran sah mengaktifkan Pro otomatis tepat sekali tanpa admin. Bukti gambar tidak memberi akses.",
       "priority_proposed": "P0",
-      "verification": "belum_diuji"
+      "verification": "preview_has_no_environment_variables_or_payment_provider_credentials; belum_diuji"
     },
     {
       "id": "HY-PRO",
@@ -97,7 +97,7 @@
       "scenario": "Bayar, tutup tab dan buka akun dari perangkat lain",
       "expected": "Pro aktif sekali. Draft lokal tetap di browser asal dan tidak dijanjikan ikut pindah.",
       "priority_proposed": "P0",
-      "verification": "belum_diuji"
+      "verification": "preview_has_no_environment_variables_or_payment_provider_credentials; belum_diuji"
     },
     {
       "id": "HY-ISOLATE",
