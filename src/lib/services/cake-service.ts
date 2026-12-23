@@ -420,6 +420,7 @@ export class CakeService {
 
       if (filters?.readyOnly) {
         query = query.eq("minimum_lead_time_days", 0);
+        query = query.neq("availability_mode", "unavailable");
       }
 
       if (filters?.search) {
@@ -470,7 +471,7 @@ export class CakeService {
       if (!filters?.includeInactive && !p.is_active) return false;
       if (filters?.categoryId && filters.categoryId !== "all" && p.category_id !== filters.categoryId)
         return false;
-      if (filters?.readyOnly && p.minimum_lead_time_days > 0) return false;
+      if (filters?.readyOnly && (p.minimum_lead_time_days > 0 || p.availability_mode === "unavailable")) return false;
       if (filters?.search) {
         const query = filters.search.toLowerCase();
         const matchesName = p.name.toLowerCase().includes(query);
@@ -701,6 +702,7 @@ export class CakeService {
         specs: input.specs || [],
         base_price: input.base_price,
         price_mode: input.price_mode || "fixed",
+        availability_mode: input.availability_mode || "ready",
         compare_at_price: input.compare_at_price ?? undefined,
         external_checkout_url: input.external_checkout_url ?? undefined,
         minimum_lead_time_days: input.minimum_lead_time_days,
@@ -749,6 +751,7 @@ export class CakeService {
         specs: input.specs || [],
         base_price: input.base_price,
         price_mode: input.price_mode || "fixed",
+        availability_mode: input.availability_mode || "ready",
         compare_at_price: input.compare_at_price ?? undefined,
         external_checkout_url: input.external_checkout_url ?? undefined,
         minimum_lead_time_days: input.minimum_lead_time_days,
@@ -817,6 +820,7 @@ export class CakeService {
         specs: updates.specs !== undefined ? updates.specs : current.specs,
         base_price: updates.base_price ?? current.base_price,
         price_mode: updates.price_mode ?? current.price_mode ?? "fixed",
+        availability_mode: updates.availability_mode ?? current.availability_mode ?? "ready",
         compare_at_price:
           updates.compare_at_price !== undefined
             ? updates.compare_at_price ?? undefined
@@ -875,6 +879,7 @@ export class CakeService {
         specs: updates.specs !== undefined ? updates.specs : current.specs,
         base_price: updates.base_price ?? current.base_price,
         price_mode: updates.price_mode ?? current.price_mode ?? "fixed",
+        availability_mode: updates.availability_mode ?? current.availability_mode ?? "ready",
         compare_at_price:
           updates.compare_at_price !== undefined
             ? updates.compare_at_price ?? undefined
@@ -927,6 +932,7 @@ export class CakeService {
         ...(updates.external_checkout_url !== undefined && {
           external_checkout_url: updates.external_checkout_url || null,
         }),
+        ...(updates.availability_mode !== undefined && { availability_mode: updates.availability_mode }),
         ...(updates.flavor_notes && { flavor_notes: updates.flavor_notes }),
         ...(updates.base_price && { base_price: updates.base_price }),
         ...(updates.minimum_lead_time_days !== undefined && {

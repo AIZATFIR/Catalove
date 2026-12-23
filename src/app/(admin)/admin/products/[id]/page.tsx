@@ -26,6 +26,12 @@ import { discardUnattachedStoreImage } from "@/lib/services/store-media-client";
 import { ExternalCheckoutUrlField } from "@/components/admin/ExternalCheckoutUrlField";
 import { ProductRequestFieldsEditor } from "@/components/admin/ProductRequestFieldsEditor";
 import { ProductPriceModeSelector } from "@/components/admin/ProductPriceModeSelector";
+import { ProductAvailabilityControl } from "@/components/admin/ProductAvailabilityControl";
+import {
+  applyProductAvailabilityMode,
+  getProductAvailabilityMode,
+  type ProductAvailabilityMode,
+} from "@/lib/admin/product-availability";
 import {
   buildProductEditPayload,
   getProductFormFieldErrors,
@@ -83,6 +89,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
   const [orderPath, setOrderPath] = useState<WorkflowMode>("whatsapp_direct");
   const [externalCheckoutUrl, setExternalCheckoutUrl] = useState("");
   const [leadTime, setLeadTime] = useState<number>(2);
+  const [availabilityMode, setAvailabilityMode] = useState<ProductAvailabilityMode>("made_to_order");
   const [flavorNotesStr, setFlavorNotesStr] = useState("");
   const [isActive, setIsActive] = useState(true);
   const [isFeatured, setIsFeatured] = useState(false);
@@ -97,12 +104,22 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
       setCompareAtPrice("");
       setExternalCheckoutUrl("");
       setOrderPath("inquiry_only");
+      setAvailabilityMode((current) => current === "preorder"
+        ? (leadTime > 0 ? "made_to_order" : "ready")
+        : current);
     }
     setFieldErrors((previous) => ({ ...previous, price: undefined }));
   };
 
+  const changeAvailabilityMode = (mode: ProductAvailabilityMode) => {
+    const next = applyProductAvailabilityMode({ leadTimeDays: leadTime, orderPath }, mode);
+    setAvailabilityMode(next.mode);
+    setLeadTime(next.leadTimeDays);
+    setOrderPath(next.orderPath);
+  };
+
   const getDraftSnapshot = () => ({
-    baseVersion, name, categoryId, description, tagline, badge, basePrice, priceMode, compareAtPrice, specs, orderPath, externalCheckoutUrl, leadTime, flavorNotesStr, isActive, isFeatured, variants, requestFields,
+    baseVersion, name, categoryId, description, tagline, badge, basePrice, priceMode, compareAtPrice, specs, orderPath, externalCheckoutUrl, leadTime, availabilityMode, flavorNotesStr, isActive, isFeatured, variants, requestFields,
     images: images.map((img) => img.file ? { ...img, previewUrl: undefined, storage_path: "" } : img),
   });
 
@@ -149,6 +166,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
         setRequestFields(getProductRequestFields(businessSettings, prod.id));
         setExternalCheckoutUrl(prod.external_checkout_url || "");
         setLeadTime(prod.minimum_lead_time_days);
+        setAvailabilityMode(getProductAvailabilityMode(prod.availability_mode, prod.minimum_lead_time_days, getProductOrderPath(businessSettings, prod.id)));
         setFlavorNotesStr((prod.flavor_notes || []).join(", "));
         setIsActive(prod.is_active);
         setIsFeatured(prod.is_featured);
@@ -187,6 +205,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
           setOrderPath(draft.orderPath);
           setExternalCheckoutUrl(draft.externalCheckoutUrl);
           setLeadTime(draft.leadTime);
+          setAvailabilityMode(getProductAvailabilityMode(draft.availabilityMode, draft.leadTime, draft.orderPath));
           setFlavorNotesStr(draft.flavorNotesStr);
           setIsActive(draft.isActive);
           setIsFeatured(draft.isFeatured);
@@ -399,6 +418,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
         price_mode: priceMode,
         external_checkout_url: priceMode === "quote" ? null : externalCheckoutUrl.trim() || null,
         minimum_lead_time_days: Number(leadTime),
+        availability_mode: availabilityMode,
         is_active: isActive,
         is_featured: isFeatured,
         variants: variants.map((v, idx) => ({
@@ -648,7 +668,13 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
               <select
                 id="product-order-path"
                 value={orderPath}
-                onChange={(event) => setOrderPath(event.target.value as WorkflowMode)}
+                onChange={(event) => {
+                  const nextPath = event.target.value as WorkflowMode;
+                  setOrderPath(nextPath);
+                  setAvailabilityMode((current) => nextPath === "preorder_calendar"
+                    ? "preorder"
+                    : current === "preorder" ? (leadTime > 0 ? "made_to_order" : "ready") : current);
+                }}
                 className="w-full rounded-lg border border-[#BFAE9F] bg-transparent px-3 py-2.5 text-sm text-[#33262A] outline-none focus:border-[#4D3040] dark:border-white/20 dark:bg-[#1A1412] dark:text-white"
               >
                 {PRODUCT_ORDER_PATH_OPTIONS.map((option) => (
@@ -676,6 +702,22 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                   Produk ini punya satu alur utama. Tujuan checkout eksternal tetap diatur terpisah.
                 </p>
               )}
+            </div>
+
+            <div className="sm:col-span-2">
+              <ProductAvailabilityControl
+                value={availabilityMode}
+                onChange={changeAvailabilityMode}
+              />
+              <label className="mt-3 inline-flex min-h-11 items-center gap-3 text-sm font-medium text-[#33262A] dark:text-stone-200">
+                <input
+                  type="checkbox"
+                  checked={isActive}
+                  onChange={(event) => setIsActive(event.target.checked)}
+                  className="h-5 w-5 accent-[#684638]"
+                />
+                Tampilkan produk di katalog
+              </label>
             </div>
 
             {priceMode !== "quote" && <ExternalCheckoutUrlField value={externalCheckoutUrl} onChange={setExternalCheckoutUrl} />}
@@ -731,7 +773,13 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                   min="0"
                   max="30"
                   value={leadTime}
-                  onChange={(e) => setLeadTime(Math.max(0, Number(e.target.value)))}
+                  onChange={(e) => {
+                    const nextLeadTime = Math.max(0, Number(e.target.value));
+                    setLeadTime(nextLeadTime);
+                    setAvailabilityMode((current) => current === "unavailable" || current === "preorder"
+                      ? current
+                      : nextLeadTime > 0 ? "made_to_order" : "ready");
+                  }}
                   className="w-24 border-b border-[#BFAE9F] bg-transparent py-2 text-sm font-semibold text-[#33262A] outline-none focus:border-[#4D3040] dark:border-white/20 dark:text-white"
                 />
                 <span className="text-sm text-[#55464B] dark:text-stone-300">
@@ -799,18 +847,6 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
             </div>
 
             <div className="sm:col-span-2 flex flex-wrap gap-8 pt-2">
-              <label className="inline-flex items-center gap-2.5 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={isActive}
-                  onChange={(e) => setIsActive(e.target.checked)}
-                  className="h-4 w-4 rounded border-stone-300 text-[#4D3040] focus:ring-[#B8794A]"
-                />
-                <span className="text-sm font-medium text-[#33262A] dark:text-white">
-                  Tayangkan di Etalase Toko (Aktif)
-                </span>
-              </label>
-
               <label className="inline-flex items-center gap-2.5 cursor-pointer">
                 <input
                   type="checkbox"

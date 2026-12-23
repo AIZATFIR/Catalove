@@ -87,9 +87,10 @@
       "area": "product_editor",
       "requirement": "Product availability can be represented as ready, made-to-order, preorder/date-based, or unavailable.",
       "acceptance": [
+        "The four seller-selected availability states persist through create, edit, local drafts, product APIs, and the tenant-scoped publication RPC.",
         "Lead time and manual availability wording are visible to buyers.",
         "Manual status or quota is never described as an automatic reservation or stock decrement.",
-        "Unavailable products can remain in the catalog with a clear disabled or inquiry action."
+        "Unavailable products can remain visible in the catalog with a clear disabled order action; cart and WhatsApp handoff reject them."
       ]
     },
     {

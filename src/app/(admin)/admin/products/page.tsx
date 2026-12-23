@@ -35,6 +35,8 @@ import { ProductImage as StorefrontProductImage } from "@/components/storefront/
 import { prepareCatalogImage } from "@/lib/prepare-catalog-image";
 import { withStoreSlug } from "@/lib/store-routing";
 import { ExternalCheckoutUrlField } from "@/components/admin/ExternalCheckoutUrlField";
+import { getProductAvailabilityMode, type ProductAvailabilityMode } from "@/lib/admin/product-availability";
+import { getProductOrderPath } from "@/lib/order-paths";
 
 interface EditModalState {
   isOpen: boolean;
@@ -328,16 +330,25 @@ export default function AdminProductsPage() {
       const cleanSpecs = editModal.specs
         .map((s) => ({ label: s.label.trim(), value: s.value.trim() }))
         .filter((s) => s.label && s.value);
+      const productOrderPath = getProductOrderPath(settings, editModal.product.id);
+      const currentAvailability = getProductAvailabilityMode(
+        editModal.product.availability_mode,
+        editModal.product.minimum_lead_time_days,
+        productOrderPath,
+      );
+      const availabilityMode: ProductAvailabilityMode = currentAvailability === "unavailable"
+        ? "unavailable"
+        : productOrderPath === "preorder_calendar"
+          ? "preorder"
+          : editModal.leadTime > 0 ? "made_to_order" : "ready";
 
       const payload = {
         name: editModal.name.trim(),
         tagline: editModal.tagline.trim() || undefined,
         badge: editModal.badge.trim() || undefined,
         category_id: editModal.categoryId || null,
-        description:
-          editModal.description.trim() ||
-          `${editModal.name.trim()} dari koleksi ${settings.store_name || "Catalove"}.`,
-        flavor_notes: flavorNotes.length > 0 ? flavorNotes : ["Best Seller"],
+        description: editModal.description.trim(),
+        flavor_notes: flavorNotes,
         specs: cleanSpecs,
         base_price: Number(editModal.basePrice),
         external_checkout_url: editModal.externalCheckoutUrl.trim() || null,
@@ -346,6 +357,7 @@ export default function AdminProductsPage() {
             ? Number(editModal.compareAtPrice)
             : null,
         minimum_lead_time_days: Number(editModal.leadTime),
+        availability_mode: availabilityMode,
         is_active: editModal.isActive,
         is_featured: editModal.isFeatured,
         variants: editModal.variants.map((v, idx) => ({
@@ -538,7 +550,18 @@ export default function AdminProductsPage() {
       <div className="space-y-4">
         {visibleProducts.map((product, index) => {
           const image = product.images.find((item) => item.is_primary) ?? product.images[0];
-          const isReady = product.minimum_lead_time_days === 0;
+          const availability = getProductAvailabilityMode(
+            product.availability_mode,
+            product.minimum_lead_time_days,
+            getProductOrderPath(settings, product.id),
+          );
+          const availabilityLabel = availability === "unavailable"
+            ? "Tidak tersedia"
+            : availability === "preorder"
+              ? "Preorder bertanggal"
+              : availability === "made_to_order"
+                ? `Dibuat H-${product.minimum_lead_time_days}`
+                : "Tersedia sekarang";
 
           return (
             <article
@@ -564,7 +587,7 @@ export default function AdminProductsPage() {
                   </div>
                 )}
                 <span className="absolute bottom-1 left-1 bg-black/75 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">
-                  {isReady ? "Ready" : `H-${product.minimum_lead_time_days}`}
+                  {availability === "unavailable" ? "Off" : availability === "ready" ? "Ready" : availability === "preorder" ? "PO" : `H-${product.minimum_lead_time_days}`}
                 </span>
               </div>
 
@@ -602,7 +625,7 @@ export default function AdminProductsPage() {
                     </span>
                   )}
                   <span className="text-[#806C71] dark:text-stone-400">
-                    {isReady ? "Siap hari ini (Ready)" : `Pre-Order H-${product.minimum_lead_time_days}`}
+                    {availabilityLabel}
                   </span>
                   <span className="text-[#806C71] dark:text-stone-400">
                     {product.variants?.length || 0} varian

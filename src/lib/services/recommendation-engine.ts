@@ -21,7 +21,7 @@ export class RecommendationEngine {
   async matchProducts(criteria: RecommendationCriteria): Promise<RecommendedItem[]> {
     const products = await cakeService.getProducts();
 
-    const scored = products.map((product) => {
+    const scored = products.filter((product) => product.availability_mode !== "unavailable").map((product) => {
       let score = 0;
       const reasons: string[] = [];
       const badge = "Pilihan untukmu";

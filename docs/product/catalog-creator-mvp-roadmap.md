@@ -178,6 +178,8 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 
 **P0 field feedback follow-up (2026-12-23):** new and edit product forms now share the same basic name/price/photo validation result and associate those errors with the corresponding controls. Errors are announced and clear when the seller edits the field or changes photos; values remain in component state. This covers only core required fields; variant and server/persistence errors still need focused inline feedback and browser testing.
 
+**P0 product availability follow-up (2026-12-23):** create, full edit and quick edit now persist a typed `availability_mode`: ready, made-to-order, date-based preorder or unavailable. The seller can leave an unavailable item visible with its product details while the public detail page and catalog cards suppress order/cart actions; cart submission also rejects it server-side. This remains a manual availability statement and does not count or reserve units. The additive `202612230002_product_availability_modes.sql` migration backfills legacy lead-time/order-path states and extends the service-role product publish RPC. Local tests cover allowed values, legacy mapping, buyer WhatsApp/cart blocking and migration wiring. Live Pro save and buyer behavior remain unverified until the Catalove database is reachable and both migrations are applied.
+
 ## Milestone 3B — Configurable custom quote
 
 **Goal:** handle custom products where the buyer needs to describe a job before the seller can confirm the price.

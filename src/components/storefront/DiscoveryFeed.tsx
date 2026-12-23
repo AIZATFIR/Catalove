@@ -37,6 +37,7 @@ import { safeExternalCheckoutUrl } from "@/lib/utils/external-checkout";
 import { getProductDetailPath, getStoreSlugFromPath, isCanvasSandboxPath, isCataloveShowcaseStoreSlug } from "@/lib/store-routing";
 import { getProductCreatePath } from "@/lib/services/catalog-mode";
 import { getProductOrderPath } from "@/lib/order-paths";
+import { getProductAvailabilityMode } from "@/lib/admin/product-availability";
 import { ProductCard, type CanvasProductPatch } from "@/components/storefront/ProductCard";
 import { ProductImage } from "@/components/storefront/ProductImage";
 import { cakeService } from "@/lib/services/cake-service";
@@ -175,14 +176,18 @@ export function DiscoveryFeed({
         return p.price_mode !== "quote" && Boolean(p.compare_at_price && p.compare_at_price > p.base_price);
       }
       if (quickFilter === "ready") {
-        return (p.minimum_lead_time_days ?? 0) === 0;
+        return getProductAvailabilityMode(
+          p.availability_mode,
+          p.minimum_lead_time_days ?? 0,
+          getProductOrderPath(settings, p.id),
+        ) === "ready";
       }
       if (quickFilter === "liked") {
         return savedIds.includes(p.id);
       }
       return true;
     });
-  }, [products, selectedCategoryId, quickFilter, savedIds, getLikeCount]);
+  }, [products, selectedCategoryId, quickFilter, savedIds, getLikeCount, settings]);
 
   const desktopCols = settings.theme_config?.catalog_columns_desktop || 3;
   const gridColsClass =
@@ -569,6 +574,7 @@ function TikTokVerticalFeed({
                     phoneNumber: settings.seller_whatsapp,
                     storeName: settings.store_name || "toko ini",
                     productName: product.name,
+                    availabilityMode: product.availability_mode,
                     orderPath: product.price_mode === "quote" ? "inquiry_only" : getProductOrderPath(settings, product.id),
                     variantName: chosenVar?.name,
                     quantity: 1,
@@ -816,7 +822,11 @@ function TikTokVerticalFeed({
                     </div>
 
                     <div className="flex items-center gap-1.5">
-                      {externalUrl ? (
+                      {product.availability_mode === "unavailable" ? (
+                        <span className="inline-flex items-center border border-white/25 bg-black/45 px-3.5 py-2 text-xs font-semibold text-white">
+                          Tidak tersedia
+                        </span>
+                      ) : externalUrl ? (
                         <a
                           href={externalUrl}
                           target="_blank"
@@ -980,6 +990,7 @@ function QuickViewModal({
           phoneNumber: settings.seller_whatsapp,
           storeName: settings.store_name || "toko ini",
           productName: product.name,
+          availabilityMode: product.availability_mode,
           orderPath: product.price_mode === "quote" ? "inquiry_only" : getProductOrderPath(settings, product.id),
           variantName: selectedVariant?.name,
           quantity,
@@ -1138,7 +1149,11 @@ function QuickViewModal({
             </div>
 
             <div className="flex gap-2">
-              {externalUrl ? (
+              {product.availability_mode === "unavailable" ? (
+                <span className="flex-1 border border-stone-300 bg-stone-100 py-2.5 px-4 text-center text-xs font-semibold text-stone-700 dark:border-white/15 dark:bg-white/5 dark:text-stone-300">
+                  Tidak tersedia
+                </span>
+              ) : externalUrl ? (
                 <a
                   href={externalUrl}
                   target="_blank"

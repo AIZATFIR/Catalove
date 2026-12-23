@@ -98,6 +98,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const addItem = useCallback(
     (product: Product, variant?: ProductVariant, quantity = 1, notes?: string) => {
+      if (product.availability_mode === "unavailable") {
+        showToast("Produk ini sedang tidak tersedia.");
+        return;
+      }
       if (product.price_mode === "quote") {
         showToast("Produk ini dipesan lewat tanya penjual.");
         return;

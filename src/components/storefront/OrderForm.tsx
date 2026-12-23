@@ -118,6 +118,7 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
       phoneNumber: settings.seller_whatsapp,
       storeName: settings.store_name || "toko ini",
       productName: product.name,
+      availabilityMode: product.availability_mode,
       orderPath: productOrderPath,
       variantName: selectedVariant?.name,
       quantity: isInquiryMode ? undefined : quantity,

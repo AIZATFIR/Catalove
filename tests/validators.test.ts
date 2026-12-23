@@ -64,6 +64,9 @@ const validProduct = {
 };
 const parsedProduct = ProductInputSchema.safeParse(validProduct);
 assert.strictEqual(parsedProduct.success, true, "Valid product should pass validation");
+assert.strictEqual(parsedProduct.success && parsedProduct.data.availability_mode, "ready", "new products default to an explicit available state");
+assert.strictEqual(ProductInputSchema.safeParse({ ...validProduct, availability_mode: "unavailable" }).success, true, "seller can publish a visible product with ordering disabled");
+assert.strictEqual(ProductInputSchema.safeParse({ ...validProduct, availability_mode: "reserved" }).success, false, "availability state is allowlisted");
 assert.strictEqual(ProductInputSchema.safeParse({ ...validProduct, description: "" }).success, true, "Optional product description may be empty");
 assert.strictEqual(ProductInputSchema.safeParse({ ...validProduct, description: undefined }).success, true, "Missing product description should use an empty default");
 assert.strictEqual(ProductInputSchema.safeParse({ ...validProduct, price_mode: "quote", base_price: 0 }).success, true, "quote products do not need an invented numeric price");

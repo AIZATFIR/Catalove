@@ -180,4 +180,11 @@ const longMsg = decodeURIComponent(longNotesUrl!.split("?text=")[1]);
 assert.ok(longMsg.length <= 1600, "Product inquiry message stays within safe URL length cap");
 assert.ok(longMsg.includes("Hampers Eksklusif") && longMsg.includes("Paket B") && longMsg.includes("Jumlah: 3"), "Core product details are preserved when long notes are truncated");
 
+assert.equal(buildProductInquiryWhatsAppUrl({
+  phoneNumber: "081234567890",
+  storeName: "Toko Panjang",
+  productName: "Hampers Eksklusif",
+  availabilityMode: "unavailable",
+}), null, "unavailable products cannot open an order WhatsApp draft");
+
 console.log("✅ All WhatsApp URL tests passed!");

@@ -19,6 +19,8 @@ import { Badge } from "@/components/ui/Badge";
 import { safeExternalCheckoutUrl } from "@/lib/utils/external-checkout";
 import { ExternalCheckoutAction } from "@/components/storefront/ExternalCheckoutAction";
 import { getStorefrontCatalogPath, getStorefrontHomePath } from "@/lib/store-routing";
+import { getProductAvailabilityMode } from "@/lib/admin/product-availability";
+import { getProductOrderPath } from "@/lib/order-paths";
 
 export default function ProductDetailPage() {
   const params = useParams<{ slug: string }>();
@@ -140,7 +142,11 @@ export default function ProductDetailPage() {
     );
   }
 
-  const isReady = product.minimum_lead_time_days === 0;
+  const availability = getProductAvailabilityMode(
+    product.availability_mode,
+    product.minimum_lead_time_days,
+    getProductOrderPath(settings, product.id),
+  );
   const externalCheckoutUrl = product.price_mode === "quote" ? null : safeExternalCheckoutUrl(product.external_checkout_url);
   const liked = isLiked(product.id);
   const likeCount = getLikeCount(product.id);
@@ -249,15 +255,21 @@ export default function ProductDetailPage() {
                     {product.category.name}
                   </Badge>
                 )}
-                {externalCheckoutUrl ? (
+                {availability === "unavailable" ? (
+                  <Badge variant="neutral" size="md">Tidak tersedia</Badge>
+                ) : externalCheckoutUrl ? (
                   <Badge variant="neutral" size="md">Checkout eksternal</Badge>
-                ) : isReady ? (
+                ) : availability === "ready" ? (
                   <Badge variant="ready" size="md">
-                    Ready Stock
+                    Tersedia sekarang
+                  </Badge>
+                ) : availability === "preorder" ? (
+                  <Badge variant="preorder" size="md">
+                    Preorder bertanggal
                   </Badge>
                 ) : (
                   <Badge variant="preorder" size="md">
-                    Pre-Order H-{product.minimum_lead_time_days}
+                    Dibuat setelah dipesan · H-{product.minimum_lead_time_days}
                   </Badge>
                 )}
                 {product.badge && (
@@ -316,16 +328,24 @@ export default function ProductDetailPage() {
               <div className="mt-3.5 flex items-center gap-2 border-l-2 border-[var(--storefront-accent)] bg-[#F5EFE8] dark:bg-white/5 px-4 py-3 text-xs font-medium text-cocoa-900 dark:text-[#E8DDD4] rounded-r-xl">
                 <Clock className="w-4 h-4 text-[var(--storefront-accent)] shrink-0" />
                 <span>
-                  {externalCheckoutUrl
+                  {availability === "unavailable"
+                    ? "Produk ini sedang tidak tersedia. Penjual belum menerima pesanan untuk produk ini."
+                    : externalCheckoutUrl
                     ? "Akses produk dan ketentuan pembelian tersedia di platform seller."
-                    : isReady
+                    : availability === "ready"
                       ? "Tersedia untuk pengantaran atau pengambilan hari ini."
-                      : `Produk memerlukan waktu persiapan minimal H-${product.minimum_lead_time_days} sebelum pengiriman.`}
+                      : availability === "preorder"
+                        ? `Pilih tanggal pengambilan atau pengiriman. Persiapan minimum H-${product.minimum_lead_time_days}.`
+                        : `Produk dibuat setelah dipesan. Waktu persiapan minimal H-${product.minimum_lead_time_days}.`}
                 </span>
               </div>
             </div>
 
-            {externalCheckoutUrl ? (
+            {availability === "unavailable" ? (
+              <div role="status" className="border border-stone-300 bg-stone-100 px-4 py-3 text-sm font-medium text-stone-700 dark:border-white/15 dark:bg-white/5 dark:text-stone-300">
+                Pesanan untuk produk ini sedang ditutup.
+              </div>
+            ) : externalCheckoutUrl ? (
               <ExternalCheckoutAction
                 checkoutUrl={externalCheckoutUrl}
                 storeName={settings.store_name || "toko ini"}

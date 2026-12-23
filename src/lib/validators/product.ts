@@ -2,6 +2,7 @@ import { z } from "zod";
 import { parsePrivateCatalogImageUrl } from "@/lib/store-media-path";
 
 export const ProductPriceModeSchema = z.enum(["fixed", "starting_at", "quote"]);
+export const ProductAvailabilityModeSchema = z.enum(["ready", "made_to_order", "preorder", "unavailable"]);
 
 export const ProductVariantInputSchema = z.object({
   id: z.string().max(100).optional(),
@@ -53,6 +54,7 @@ const ProductInputFieldsSchema = z.object({
   specs: z.array(ProductSpecInputSchema).max(50).optional().default([]),
   base_price: z.number().finite().min(0).max(999999999999),
   price_mode: ProductPriceModeSchema.default("fixed"),
+  availability_mode: ProductAvailabilityModeSchema.default("ready"),
   compare_at_price: z.number().finite().min(0).max(999999999999).optional().nullable(),
   minimum_lead_time_days: z.number().int().min(0).max(30),
   is_active: z.boolean().default(true),
@@ -101,6 +103,7 @@ export const ProductUpdateInputSchema = ProductInputFieldsSchema.partial().super
   validatePriceMode(value, context, true);
 });
 
-export type ProductInput = Omit<z.infer<typeof ProductInputSchema>, "price_mode"> & {
+export type ProductInput = Omit<z.infer<typeof ProductInputSchema>, "price_mode" | "availability_mode"> & {
   price_mode?: z.infer<typeof ProductPriceModeSchema>;
+  availability_mode?: z.infer<typeof ProductAvailabilityModeSchema>;
 };

@@ -16,6 +16,7 @@ export type WorkflowMode =
   | "inquiry_only";
 
 export type ProductPriceMode = "fixed" | "starting_at" | "quote";
+export type ProductAvailabilityMode = "ready" | "made_to_order" | "preorder" | "unavailable";
 
 export type FontHeadingOption =
   | "playfair"
@@ -203,6 +204,8 @@ export interface Product {
   base_price: number;
   /** Legacy rows without this field are treated as fixed-price products. */
   price_mode?: ProductPriceMode;
+  /** Legacy rows may omit this until the additive availability migration is applied. */
+  availability_mode?: ProductAvailabilityMode;
   compare_at_price?: number;
   external_checkout_url?: string | null;
   is_active: boolean;

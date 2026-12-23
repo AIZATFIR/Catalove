@@ -126,6 +126,7 @@ export function ProductCard({
   const isFlushCard = cardStyle === "modern_glass" || cardStyle === "bordered_clay";
 
   const liked = isLiked(product.id);
+  const isUnavailable = product.availability_mode === "unavailable";
   const rawBadge = (product.badge || "").trim();
   const badgeText = rawBadge && rawBadge.toLowerCase() !== "sample" ? rawBadge : "";
 
@@ -403,8 +404,13 @@ export function ProductCard({
         </AnimatePresence>
 
         {/* Top-Left Minimal Badge (only for intentional custom labels or discounts) */}
-        {(badgeText || hasDiscount) && (
+        {(badgeText || hasDiscount || isUnavailable) && (
           <div className="pointer-events-none absolute top-2.5 left-2.5 flex flex-col gap-1 items-start z-10">
+            {isUnavailable && (
+              <span className="bg-stone-950/80 px-2.5 py-1 text-xs font-semibold text-white">
+                Tidak tersedia
+              </span>
+            )}
             {badgeText && (
               <span className="rounded-full bg-black/70 px-2.5 py-0.5 text-xs font-semibold tracking-wide text-white">
                 {badgeText}
@@ -460,7 +466,11 @@ export function ProductCard({
               </button>
             )}
 
-            {product.price_mode !== "quote" && (
+            {isUnavailable ? (
+              <span className="ml-auto bg-stone-950/80 px-3.5 py-1.5 text-xs font-semibold text-white">
+                Tidak tersedia
+              </span>
+            ) : product.price_mode !== "quote" && (
               <button
                 type="button"
                 onClick={(e) => {

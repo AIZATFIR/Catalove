@@ -119,6 +119,33 @@ begin
     raise exception 'service operator could not enable public order intake';
   end if;
 
+  update public.products set availability_mode = 'unavailable'
+  where id = 'tenant-a-product' and store_id = '10000000-0000-4000-8000-000000000002';
+  delete from public.product_availability
+  where product_id = 'tenant-a-product' and store_id = '10000000-0000-4000-8000-000000000002';
+  begin
+    perform public.submit_order_request_for_store(
+      'tenant-a-test', 'tenant-a-product', null, 'A Customer', '628111111111',
+      current_date, 'pickup', 1, null, null, null, 0, null
+    );
+    raise exception 'single-item RPC accepted an unavailable product';
+  exception when others then
+    if sqlerrm = 'single-item RPC accepted an unavailable product' then raise; end if;
+    if sqlerrm <> 'Produk sedang tidak tersedia' then raise; end if;
+  end;
+  begin
+    perform public.submit_cart_order_for_store(
+      'tenant-a-test', 'A Customer', '628111111111', 'pickup', null, null,
+      '[{"productId":"tenant-a-product","quantity":1}]'::jsonb, null
+    );
+    raise exception 'cart RPC accepted an unavailable product';
+  exception when others then
+    if sqlerrm = 'cart RPC accepted an unavailable product' then raise; end if;
+    if sqlerrm <> 'Produk sedang tidak tersedia' then raise; end if;
+  end;
+  update public.products set availability_mode = 'ready'
+  where id = 'tenant-a-product' and store_id = '10000000-0000-4000-8000-000000000002';
+
   begin
     perform public.submit_cart_order_for_store(
       'tenant-a-test', 'A Customer', '628111111111', 'pickup', null, null,
@@ -302,24 +329,17 @@ reset role;
 set local role authenticated;
 set local request.jwt.claim.sub = '20000000-0000-4000-8000-000000000003';
 do $$
-declare result jsonb;
 begin
-  result := public.create_store_for_current_user('New Client', 'new-client');
-  if result->>'status' <> 'draft' then raise exception 'new client store should start as draft'; end if;
-  if not exists (
-    select 1 from public.store_memberships m join public.stores s on s.id = m.store_id
-    where m.user_id = auth.uid() and s.slug = 'new-client' and m.role = 'owner'
-  ) then raise exception 'new client owner membership was not created'; end if;
-  if not exists (
-    select 1 from public.business_settings b join public.stores s on s.id = b.store_id where s.slug = 'new-client'
-  ) then raise exception 'new client starter settings were not created'; end if;
   begin
-    perform public.create_store_for_current_user('Second Client', 'second-client');
-    raise exception 'account unexpectedly created a second free store';
+    perform public.create_store_for_current_user('Free Preview', 'free-preview');
+    raise exception 'free account unexpectedly created a published-catalog account';
   exception when others then
-    if sqlerrm = 'account unexpectedly created a second free store' then raise; end if;
-    if sqlerrm not like 'Satu akun dapat memiliki satu katalog gratis%' then raise; end if;
+    if sqlerrm = 'free account unexpectedly created a published-catalog account' then raise; end if;
+    if sqlerrm <> 'Aktifkan Catalove Pro untuk membuat katalog' then raise; end if;
   end;
+  if exists (select 1 from public.store_memberships where user_id = auth.uid()) then
+    raise exception 'free preview user received a live catalog membership';
+  end if;
 end;
 $$;
 

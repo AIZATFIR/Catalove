@@ -29,7 +29,7 @@ export async function POST(request: Request) {
   const ids = [...new Set(parsed.data.map((item) => item.productId))];
   const [{ data: settings, error: settingsError }, { data: products, error: productsError }] = await Promise.all([
     admin.from("business_settings").select("store_name,seller_whatsapp,content_config").eq("store_id", store.id).maybeSingle(),
-    admin.from("products").select("id,name,base_price,minimum_lead_time_days,product_variants(id,name,price)")
+    admin.from("products").select("id,name,base_price,minimum_lead_time_days,availability_mode,product_variants(id,name,price)")
       .eq("store_id", store.id).eq("is_active", true).in("id", ids),
   ]);
   if (settingsError || productsError || !settings || !products) {
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     const entry = availability?.find((entry) => entry.product_id === item.productId);
     const quantity = parsed.data.filter((line) => line.productId === item.productId)
       .reduce((sum, line) => sum + line.quantity, 0);
-    if (!product || entry?.status === "closed" || entry?.status === "sold_out"
+    if (!product || product.availability_mode === "unavailable" || entry?.status === "closed" || entry?.status === "sold_out"
         || (entry?.quota != null && quantity > entry.quota)
         || getProductOrderPath({ ...config, workflow_mode: config.workflow_mode ?? "whatsapp_direct" }, item.productId) !== "cart_checkout") {
       return NextResponse.json({ error: "Ada produk yang sudah tidak tersedia untuk keranjang. Periksa kembali katalog." }, { status: 409 });

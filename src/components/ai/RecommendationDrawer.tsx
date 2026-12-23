@@ -74,6 +74,7 @@ export const RecommendationDrawer: React.FC<RecommendationDrawerProps> = ({
 
   const matches = useMemo(() => {
     return products
+      .filter((product) => product.availability_mode !== "unavailable")
       .map((p) => {
         let score = p.is_featured ? 1 : 0;
 

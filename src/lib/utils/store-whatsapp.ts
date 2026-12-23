@@ -1,4 +1,4 @@
-import type { FulfillmentMethod, WorkflowMode } from "@/types/catalove";
+import type { FulfillmentMethod, ProductAvailabilityMode, WorkflowMode } from "@/types/catalove";
 
 export function buildStoreContactWhatsAppUrl(
   phoneNumber: string | null | undefined,
@@ -24,6 +24,7 @@ export interface ProductInquiryWhatsAppParams {
   phoneNumber: string | null | undefined;
   storeName: string;
   productName: string;
+  availabilityMode?: ProductAvailabilityMode;
   orderPath?: WorkflowMode;
   variantName?: string;
   quantity?: number;
@@ -51,6 +52,7 @@ function formatFulfillmentText(method: FulfillmentMethod): string {
 export function buildProductInquiryWhatsAppUrl(
   params: ProductInquiryWhatsAppParams
 ): string | null {
+  if (params.availabilityMode === "unavailable") return null;
   const internationalNumber = normalizeWhatsAppNumber(params.phoneNumber);
   const productName = params.productName.trim().slice(0, 120);
   if (!internationalNumber || !productName) return null;

@@ -33,6 +33,12 @@ import { discardUnattachedStoreImage } from "@/lib/services/store-media-client";
 import { ExternalCheckoutUrlField } from "@/components/admin/ExternalCheckoutUrlField";
 import { ProductRequestFieldsEditor } from "@/components/admin/ProductRequestFieldsEditor";
 import { ProductPriceModeSelector } from "@/components/admin/ProductPriceModeSelector";
+import { ProductAvailabilityControl } from "@/components/admin/ProductAvailabilityControl";
+import {
+  applyProductAvailabilityMode,
+  getProductAvailabilityMode,
+  type ProductAvailabilityMode,
+} from "@/lib/admin/product-availability";
 import {
   buildProductEditPayload,
   getProductFormFieldErrors,
@@ -90,6 +96,8 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
   const [hasChosenOrderPath, setHasChosenOrderPath] = useState(false);
   const [externalCheckoutUrl, setExternalCheckoutUrl] = useState("");
   const [leadTime, setLeadTime] = useState<number>(0);
+  const [isActive, setIsActive] = useState(true);
+  const [availabilityMode, setAvailabilityMode] = useState<ProductAvailabilityMode>("ready");
   const [flavorNotesStr, setFlavorNotesStr] = useState("");
   const [specs, setSpecs] = useState<{ label: string; value: string }[]>([]);
   const [variants, setVariants] = useState<{ name: string; price: number }[]>([]);
@@ -108,8 +116,19 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
       setExternalCheckoutUrl("");
       setHasChosenOrderPath(true);
       setOrderPath("inquiry_only");
+      setAvailabilityMode((current) => current === "preorder"
+        ? (leadTime > 0 ? "made_to_order" : "ready")
+        : current);
     }
     setFieldErrors((previous) => ({ ...previous, price: undefined }));
+  };
+
+  const changeAvailabilityMode = (mode: ProductAvailabilityMode) => {
+    const next = applyProductAvailabilityMode({ leadTimeDays: leadTime, orderPath }, mode);
+    setAvailabilityMode(next.mode);
+    setLeadTime(next.leadTimeDays);
+    setOrderPath(next.orderPath);
+    setHasChosenOrderPath(true);
   };
 
   useEffect(() => {
@@ -138,10 +157,13 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
           setCompareAtPrice(product.compare_at_price ? String(product.compare_at_price) : "");
           setExternalCheckoutUrl(product.external_checkout_url || "");
           setLeadTime(product.minimum_lead_time_days || 0);
+          setIsActive(product.is_active);
           setFlavorNotesStr((product.flavor_notes || []).join(", "));
           setSpecs(product.specs || []);
           setVariants((product.variants || []).map((variant) => ({ name: variant.name, price: variant.price })));
-          setOrderPath(getProductOrderPath(readBusinessSettings(), productId));
+          const savedOrderPath = getProductOrderPath(readBusinessSettings(), productId);
+          setOrderPath(savedOrderPath);
+          setAvailabilityMode(getProductAvailabilityMode(product.availability_mode, product.minimum_lead_time_days, savedOrderPath));
           setRequestFields(getProductRequestFields(readBusinessSettings(), productId));
           setImages((product.images || []).map((image) => ({
             id: image.id,
@@ -161,8 +183,11 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
   }, [isLocalPreview, productId]);
 
   useEffect(() => {
-    if (!hasChosenOrderPath) setOrderPath(settings.workflow_mode || "whatsapp_direct");
-  }, [hasChosenOrderPath, settings.workflow_mode]);
+    if (hasChosenOrderPath) return;
+    const defaultPath = settings.workflow_mode || "whatsapp_direct";
+    setOrderPath(defaultPath);
+    setAvailabilityMode(getProductAvailabilityMode(undefined, leadTime, defaultPath));
+  }, [hasChosenOrderPath, leadTime, settings.workflow_mode]);
 
   const handleQuickAddCategory = async () => {
     if (!newCategoryName.trim()) return;
@@ -320,7 +345,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
 
   const getDraftSnapshot = () => ({
     requestId: publishRequestId.current,
-    name, tagline, badge, categoryId, description, basePrice, priceMode, compareAtPrice, orderPath, externalCheckoutUrl, leadTime, flavorNotesStr, specs, variants, requestFields,
+    name, tagline, badge, categoryId, description, basePrice, priceMode, compareAtPrice, orderPath, externalCheckoutUrl, leadTime, isActive, availabilityMode, flavorNotesStr, specs, variants, requestFields,
     images: images.map((image) => ({ ...image, previewUrl: image.file ? "" : image.previewUrl })),
   });
 
@@ -342,6 +367,8 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
       setOrderPath(draft.orderPath);
       setExternalCheckoutUrl(draft.externalCheckoutUrl);
       setLeadTime(draft.leadTime);
+      if (typeof draft.isActive === "boolean") setIsActive(draft.isActive);
+      setAvailabilityMode(getProductAvailabilityMode(draft.availabilityMode, draft.leadTime, draft.orderPath));
       setFlavorNotesStr(draft.flavorNotesStr);
       setSpecs(draft.specs);
       setVariants(draft.variants);
@@ -438,7 +465,8 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
         compare_at_price: priceMode === "quote" ? null : editBase.compare_at_price,
         external_checkout_url: priceMode === "quote" ? null : externalCheckoutUrl.trim() || null,
         minimum_lead_time_days: Number(leadTime),
-        is_active: true,
+        availability_mode: availabilityMode,
+        is_active: isActive,
         is_featured: false,
         variants: variants.map((v, idx) => ({
           name: v.name.trim() || `Varian ${idx + 1}`,
@@ -717,6 +745,11 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
           </div>
         )}
 
+        <ProductAvailabilityControl
+          value={availabilityMode}
+          onChange={changeAvailabilityMode}
+        />
+
         <fieldset className="space-y-2">
           <legend className="text-sm font-semibold text-cocoa-800 dark:text-stone-200">
             Pembeli pesan lewat apa?
@@ -748,6 +781,9 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
                   onClick={() => {
                     setHasChosenOrderPath(true);
                     setOrderPath(option.value);
+                    setAvailabilityMode((current) => option.value === "preorder_calendar"
+                      ? "preorder"
+                      : current === "preorder" ? (leadTime > 0 ? "made_to_order" : "ready") : current);
                   }}
                   className={`touch-target flex min-h-14 items-center gap-2 rounded-2xl border px-3 py-2 text-left text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-caramel-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#211B19] ${
                     isSelected
@@ -876,7 +912,13 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
             </label>
             <select
               value={leadTime}
-              onChange={(e) => setLeadTime(Number(e.target.value))}
+              onChange={(e) => {
+                const nextLeadTime = Number(e.target.value);
+                setLeadTime(nextLeadTime);
+                setAvailabilityMode((current) => current === "unavailable" || current === "preorder"
+                  ? current
+                  : nextLeadTime > 0 ? "made_to_order" : "ready");
+              }}
               className="w-full px-3 py-2.5 rounded-2xl bg-vanilla-50 dark:bg-[#2C2421] border border-caramel-300 dark:border-white/20 text-xs font-semibold text-cocoa-900 dark:text-stone-100 focus:outline-none focus:border-caramel-600"
             >
               <option value={0}>H-0 (Ready Stock Hari Ini)</option>

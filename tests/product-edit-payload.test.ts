@@ -9,6 +9,10 @@ import {
   safeProductImageUrl,
   validateProductFormInput,
 } from "../src/lib/admin/product-edit";
+import {
+  applyProductAvailabilityMode,
+  getProductAvailabilityMode,
+} from "../src/lib/admin/product-availability";
 
 const payload = buildProductEditPayload({
   name: "Hampers Lebaran",
@@ -98,5 +102,15 @@ assert.deepEqual(
   },
   "create and edit forms can associate common validation failures with their fields"
 );
+
+assert.equal(getProductAvailabilityMode(undefined, 0, "whatsapp_direct"), "ready");
+const madeToOrder = applyProductAvailabilityMode({ leadTimeDays: 0, orderPath: "whatsapp_direct" }, "made_to_order");
+assert.deepEqual(madeToOrder, { mode: "made_to_order", leadTimeDays: 1, orderPath: "whatsapp_direct" });
+const preorder = applyProductAvailabilityMode(madeToOrder, "preorder");
+assert.deepEqual(preorder, { mode: "preorder", leadTimeDays: 1, orderPath: "preorder_calendar" });
+assert.equal(getProductAvailabilityMode(undefined, preorder.leadTimeDays, preorder.orderPath), "preorder");
+assert.deepEqual(applyProductAvailabilityMode(preorder, "ready"), { mode: "ready", leadTimeDays: 0, orderPath: "whatsapp_direct" });
+assert.deepEqual(applyProductAvailabilityMode(madeToOrder, "unavailable"), { ...madeToOrder, mode: "unavailable" });
+assert.equal(getProductAvailabilityMode("unavailable", 1, "whatsapp_direct"), "unavailable", "manual unavailable status is distinct from hidden is_active state");
 
 console.log("✅ Product edit payload preserves and clears optional catalog fields correctly");

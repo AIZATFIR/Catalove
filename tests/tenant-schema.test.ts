@@ -29,12 +29,14 @@ assert.deepEqual(migrationFiles, [
   "202612080010_preserve_catalog_variants.sql",
   "202612080011_pro_catalog_write_policies.sql",
   "202612230001_product_price_modes.sql",
+  "202612230002_product_availability_modes.sql",
 ]);
 const migration = readFileSync(join(root, "supabase/migrations/202611260001_store_tenants.sql"), "utf8");
 const demoMigration = readFileSync(join(root, "supabase/migrations/202611260002_seed_catalove_demo_catalog.sql"), "utf8");
 const polishedDemoMigration = readFileSync(join(root, "supabase/migrations/202612060001_polish_catalove_demo_catalog.sql"), "utf8");
 const externalCheckoutMigration = readFileSync(join(root, "supabase/migrations/202611280001_external_checkout_links.sql"), "utf8");
 const productPriceModesMigration = readFileSync(join(root, "supabase/migrations/202612230001_product_price_modes.sql"), "utf8");
+const productAvailabilityMigration = readFileSync(join(root, "supabase/migrations/202612230002_product_availability_modes.sql"), "utf8");
 const showcaseGuardMigration = readFileSync(join(root, "supabase/migrations/202611290001_disable_showcase_orders.sql"), "utf8");
 const previewOrderGuard = readFileSync(join(root, "supabase/migrations/202611290002_disable_orders_until_production.sql"), "utf8");
 const sharedStorageCap = readFileSync(join(root, "supabase/migrations/202611290003_shared_image_storage_cap.sql"), "utf8");
@@ -77,6 +79,15 @@ assert.match(productPriceModesMigration, /price_mode in \('fixed', 'starting_at'
 assert.match(productPriceModesMigration, /products_quote_has_no_numeric_checkout/i);
 assert.match(productPriceModesMigration, /price_mode = next_product\.price_mode/i, "published products retain their selected price mode");
 assert.match(productPriceModesMigration, /grant execute on function public\.publish_catalog_product\(uuid, text, timestamptz, jsonb\) to service_role/i);
+assert.match(productAvailabilityMigration, /add column if not exists availability_mode text not null default 'ready'/i);
+assert.match(productAvailabilityMigration, /availability_mode in \('ready', 'made_to_order', 'preorder', 'unavailable'\)/i);
+assert.match(productAvailabilityMigration, /availability_mode = next_product\.availability_mode/i, "seller availability persists in the tenant-scoped publish RPC");
+assert.match(productAvailabilityMigration, /create or replace function public\.reject_unavailable_product_order_item\(\)/i);
+assert.match(productAvailabilityMigration, /before insert on public\.order_request_items[\s\S]*execute function public\.reject_unavailable_product_order_item\(\)/i);
+assert.match(productAvailabilityMigration, /p\.availability_mode = 'unavailable'[\s\S]*Produk sedang tidak tersedia/i, "database rejects stale buyer order requests for unavailable items");
+assert.match(productAvailabilityMigration, /settings\.content_config->'product_order_paths'->>product\.id/i, "legacy product preorder paths are retained during status backfill");
+assert.match(productAvailabilityMigration, /revoke all on function public\.publish_catalog_product\(uuid, text, timestamptz, jsonb\) from public, anon, authenticated/i);
+assert.match(productAvailabilityMigration, /grant execute on function public\.publish_catalog_product\(uuid, text, timestamptz, jsonb\) to service_role/i);
 assert.match(showcaseGuardMigration, /product_store_id\s*=\s*'00000000-0000-4000-8000-000000000001'::uuid[\s\S]*Katalog contoh tidak menerima pesanan/i);
 assert.doesNotMatch(migration, /for all to authenticated using \(public\.is_catalove_seller\(\)\)/i, "legacy global seller policy must not survive");
 assert.match(migration, /for select to authenticated using \(public\.is_store_admin\(store_id\)\)/i, "order data is limited to store admins");

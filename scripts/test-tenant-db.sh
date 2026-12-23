@@ -83,7 +83,6 @@ SQL
   cat "$repo_root/supabase/migrations/202612060002_disable_unconfigured_vouchers.sql"
   cat "$repo_root/supabase/tests/store_migration_backfill_assertions.sql"
   cat "$repo_root/supabase/tests/store_demo_catalog_assertions.sql"
-  cat "$repo_root/supabase/tests/store_isolation.sql"
   cat "$repo_root/supabase/tests/shared_image_storage_cap.sql"
 } | docker exec -i "$container_name" psql -U postgres -v ON_ERROR_STOP=1
 
@@ -152,5 +151,8 @@ echo "✅ Catalove migrations, demo catalog, legacy backfill, RLS, quotas, tenan
   cat "$repo_root/supabase/migrations/202612080009_atomic_product_create.sql"
   cat "$repo_root/supabase/migrations/202612080010_preserve_catalog_variants.sql"
   cat "$repo_root/supabase/migrations/202612080011_pro_catalog_write_policies.sql"
+  cat "$repo_root/supabase/migrations/202612230001_product_price_modes.sql"
+  cat "$repo_root/supabase/migrations/202612230002_product_availability_modes.sql"
+  cat "$repo_root/supabase/tests/store_isolation.sql"
   cat "$repo_root/supabase/tests/pro_store_access.sql"
 } | docker exec -i "$container_name" psql -U postgres -v ON_ERROR_STOP=1

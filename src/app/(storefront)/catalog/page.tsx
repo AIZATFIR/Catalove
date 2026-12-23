@@ -14,6 +14,8 @@ import type { Category, Product } from "@/types/bakery";
 import { useBusinessSettings } from "@/hooks/useBusinessSettings";
 import { isTenantStorefrontPath } from "@/lib/store-routing";
 import { buildStoreContactWhatsAppUrl } from "@/lib/utils/store-whatsapp";
+import { getProductAvailabilityMode } from "@/lib/admin/product-availability";
+import { getProductOrderPath } from "@/lib/order-paths";
 
 const PAGE_SIZE = 24;
 
@@ -80,11 +82,16 @@ export default function CatalogPage() {
     const products = productsList
       .filter((product) => {
         if (!product.is_active) return false;
+        const availability = getProductAvailabilityMode(
+          product.availability_mode,
+          product.minimum_lead_time_days,
+          getProductOrderPath(settings, product.id),
+        );
         if (selectedCategory !== "all" && product.category_id !== selectedCategory)
           return false;
-        if (availabilityFilter === "ready" && product.minimum_lead_time_days > 0)
+        if (availabilityFilter === "ready" && availability !== "ready")
           return false;
-        if (availabilityFilter === "preorder" && product.minimum_lead_time_days === 0)
+        if (availabilityFilter === "preorder" && availability !== "preorder")
           return false;
         const query = searchQuery.trim().toLowerCase();
         return (
@@ -110,7 +117,7 @@ export default function CatalogPage() {
       products.sort((a, b) => a.minimum_lead_time_days - b.minimum_lead_time_days);
     else products.sort((a, b) => a.display_order - b.display_order);
     return products;
-  }, [productsList, categories, selectedCategory, searchQuery, availabilityFilter, sortBy]);
+  }, [productsList, categories, settings, selectedCategory, searchQuery, availabilityFilter, sortBy]);
 
   const catalogTitle = settings.catalog_title || "Katalog";
 
