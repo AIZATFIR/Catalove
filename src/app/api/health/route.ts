@@ -32,7 +32,19 @@ export async function GET() {
       .maybeSingle();
 
     if (error) {
-      console.error("Catalove health check: store query failed", error.code || "unknown");
+      const details = error as typeof error & {
+        status?: number;
+        cause?: { code?: string };
+      };
+      const safeMessage = typeof details.message === "string"
+        ? details.message.replace(/[\r\n\t]/g, " ").slice(0, 140)
+        : "unknown";
+      console.error(
+        "Catalove health check: store query failed",
+        details.code || details.cause?.code || "unknown",
+        details.status || "no-status",
+        safeMessage
+      );
       return unavailable();
     }
     if (!data) {
