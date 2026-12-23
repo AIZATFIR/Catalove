@@ -46,7 +46,8 @@
 - [x] Add a focused regression case for the confirmed local override boundary. Test the named behavior, not implementation details.
 - [x] Fix only the responsible initialization/hydration branch while preserving an intentionally empty seller catalog where applicable (`ensureMarketingDemoCatalog()` now counts active products so stale inactive items reseed on marketing `/`, while tenant storefronts remain empty).
 - [x] Load the local homepage and confirm the six sample product cards render on a clean browser; root demo and `/canvas` preview load in the CUA browser.
-- [ ] Verify a deliberately empty tenant catalog remains empty and a saved Local Draft restores on reload; capture the editor controls at phone width.
+- [ ] Verify a deliberately empty tenant catalog remains empty.
+- [x] On the local sample sandbox at 390×844, capture the phone editor, verify its local draft restores on reload, and confirm product cards remain read-only.
 
 ## Task 2: Make section draft operations recoverable and clear
 
@@ -62,7 +63,8 @@
 - [x] Run `NODE_OPTIONS=--conditions=react-server npx tsx tests/canvas-sections.test.ts` and confirm the new case fails for the intended reason.
 - [x] Implement immutable operations that preserve unrelated theme fields and make removed sections available to add again.
 - [x] Make draft order vs public order visible in the UI. Confirm that apply is the only operation that publishes section order.
-- [ ] Test add, move, remove, re-add, reload, publish, and failed settings sync in browser without losing prior edits *(domain & sync retry unit tests pass in `tests/canvas-sections.test.ts` and `tests/business-settings-sync.test.ts`; interactive browser test blocked by `Chrome DevToolsActivePort ENOENT`)*.
+- [x] In the local sample sandbox at 390×844, test section add, move, remove, re-add, and reload; restore the sample draft to its initial one-section state. The fixed Canvas Mode chip was overlapping edited content, so a sticky “Gaya” action now opens the style dock and the chip is hidden while editing.
+- [ ] Test publish and failed settings sync in a real Pro tenant without losing prior edits *(domain and retry behavior have unit coverage; tenant/database path remains unavailable in the local sample sandbox)*.
 
 ## Task 3: Model multiple buyer paths and destinations compatibly
 

@@ -710,6 +710,14 @@ export default function HomePage() {
               )}
               <button
                 type="button"
+                onClick={() => window.dispatchEvent(new Event("catalove-open-customizer"))}
+                className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--storefront-background)] px-3.5 text-xs font-semibold text-[var(--storefront-ink)] hover:brightness-95 sm:text-sm"
+              >
+                <Sliders className="h-4 w-4" aria-hidden="true" />
+                Gaya
+              </button>
+              <button
+                type="button"
                 onClick={() => openCataloveWhatsApp()}
                 className="rounded-full bg-[var(--storefront-accent)] px-4 py-1.5 text-xs sm:text-sm font-semibold text-white hover:opacity-95"
               >

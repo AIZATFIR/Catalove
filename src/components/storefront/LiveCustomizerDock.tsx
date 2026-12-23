@@ -344,6 +344,12 @@ export function LiveCustomizerDock() {
   }, []);
 
   useEffect(() => {
+    const openCustomizer = () => setIsOpen(true);
+    window.addEventListener("catalove-open-customizer", openCustomizer);
+    return () => window.removeEventListener("catalove-open-customizer", openCustomizer);
+  }, []);
+
+  useEffect(() => {
     const handleSaving = () => setSyncStatus("saving");
     const handleSyncError = () => setSyncStatus("error");
     const handleSyncSuccess = () => setSyncStatus("saved");
@@ -727,7 +733,7 @@ export function LiveCustomizerDock() {
 
   return (
     <div className="fixed bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-auto z-40 pointer-events-none">
-      {!isOpen ? (
+      {!isOpen && !isCanvasMode ? (
         <div className="pointer-events-auto inline-flex">
           <button
             type="button"
@@ -746,7 +752,7 @@ export function LiveCustomizerDock() {
             )}
           </button>
         </div>
-      ) : (
+      ) : isOpen ? (
         <aside
           aria-label="Canvas Mode"
           className="pointer-events-auto w-full sm:w-[23rem] max-w-[calc(100vw-1.5rem)] rounded-3xl bg-[var(--storefront-background)]/95 p-4 text-[var(--storefront-ink)] shadow-2xl shadow-black/15 backdrop-blur-2xl space-y-3.5 animate-slide-up max-h-[78dvh] overflow-y-auto overflow-x-hidden"
@@ -1447,7 +1453,7 @@ export function LiveCustomizerDock() {
             </button>
           </div>
         </aside>
-      )}
+      ) : null}
     </div>
   );
 }
