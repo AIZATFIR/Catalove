@@ -632,7 +632,7 @@ export class CakeService {
     }
   }
 
-  async createProduct(input: ProductInput, storeId = DEFAULT_STORE_ID): Promise<Product> {
+  async createProduct(input: ProductInput, storeId = DEFAULT_STORE_ID, requestId?: string): Promise<Product> {
     const slug =
       input.name
         .toLowerCase()
@@ -643,7 +643,7 @@ export class CakeService {
       const res = await fetch(withStoreSlug("/api/products"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(input),
+        body: JSON.stringify({ ...input, requestId }),
       });
       const data = await res.json();
       if (!res.ok || !data.success || !data.product) {
@@ -751,52 +751,14 @@ export class CakeService {
     const supabase = getDirectSupabaseClient();
     if (!supabase) throw new Error("Supabase client unavailable");
 
-    const { data: prodData, error: prodErr } = await supabase
-      .from("products")
-      .insert({
-        store_id: storeId,
-        category_id: input.category_id || null,
-        name: input.name,
-        slug,
-        description: input.description,
-        flavor_notes: input.flavor_notes,
-        base_price: input.base_price,
-        external_checkout_url: input.external_checkout_url ?? null,
-        minimum_lead_time_days: input.minimum_lead_time_days,
-        is_active: input.is_active,
-        is_featured: input.is_featured,
-      })
-      .select()
-      .single();
-
-    if (prodErr || !prodData) {
-      throw new Error(`Gagal menyimpan produk: ${prodErr?.message}`);
-    }
-
-    const productId = prodData.id;
-
-    if (input.variants.length > 0) {
-      const variantRows = input.variants.map((v, idx) => ({
-        store_id: storeId,
-        product_id: productId,
-        name: v.name,
-        price: v.price,
-        is_default: v.is_default,
-        display_order: idx + 1,
-      }));
-      await supabase.from("product_variants").insert(variantRows);
-    }
-
-    if (input.images.length > 0) {
-      const imageRows = input.images.map((img, idx) => ({
-        store_id: storeId,
-        product_id: productId,
-        storage_path: img.storage_path,
-        alt_text: img.alt_text || `${input.name} foto ${idx + 1}`,
-        is_primary: img.is_primary || idx === 0,
-        display_order: idx + 1,
-      }));
-      await supabase.from("product_images").insert(imageRows);
+    const { data: productId, error } = await supabase.rpc("create_catalog_product", {
+      p_store_id: storeId,
+      p_request_id: requestId ?? null,
+      p_slug: `${slug}-${crypto.randomUUID().slice(0, 8)}`,
+      p_product: input,
+    });
+    if (error || typeof productId !== "string") {
+      throw new Error("Produk belum berhasil diterbitkan. Periksa detail produk dan coba lagi.");
     }
 
     const created = await this.getProductById(productId, storeId);

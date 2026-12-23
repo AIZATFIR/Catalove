@@ -13,6 +13,7 @@ declare
   new_revision timestamptz;
   settings_revision uuid;
   affected integer;
+  created_product text;
 begin
   begin
     perform public.create_store_for_current_user('Toko Pro', 'toko-pro-pilot');
@@ -34,6 +35,20 @@ begin
 
   update public.stores set status = 'published' where id = pro_store_id;
   assert public.is_store_published(pro_store_id);
+
+  begin
+    perform public.create_catalog_product(pro_store_id,'80000000-0000-4000-8000-000000000011','bad-first-product',
+      '{"name":"Rusak","base_price":1000,"variants":[{"name":"M","price":-1}]}');
+    raise sqlstate 'P1234' using message = 'An invalid product was created';
+  exception when check_violation then null;
+  end;
+  assert not exists (select 1 from public.products where slug='bad-first-product');
+  created_product := public.create_catalog_product(pro_store_id,'80000000-0000-4000-8000-000000000012','first-product',
+    '{"name":"Produk pertama","base_price":1000,"is_active":true,"tagline":"Koleksi baru","variants":[{"name":"M","price":1000}]}');
+  assert public.create_catalog_product(pro_store_id,'80000000-0000-4000-8000-000000000012','duplicate-product',
+    '{"name":"Duplikat","base_price":2000}') = created_product;
+  assert (select tagline from public.products where id = created_product) = 'Koleksi baru';
+  assert not exists (select 1 from public.products where slug='duplicate-product');
 
   insert into public.products (id, store_id, slug, name, base_price)
   values ('pro-test-product',pro_store_id,'produk-pro','Awal',1000)

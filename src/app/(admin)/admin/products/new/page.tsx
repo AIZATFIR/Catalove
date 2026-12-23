@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Category } from "@/types/bakery";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -246,7 +246,10 @@ export default function NewProductDraftPage() {
     });
   };
 
+  const publishRequestId = useRef<string | undefined>(undefined);
+
   const getDraftSnapshot = () => ({
+    requestId: publishRequestId.current,
     name, tagline, badge, categoryId, description, basePrice, compareAtPrice, orderPath, externalCheckoutUrl, leadTime, flavorNotesStr, specs, variants,
     images: images.map((image) => ({ ...image, previewUrl: image.file ? "" : image.previewUrl })),
   });
@@ -256,6 +259,7 @@ export default function NewProductDraftPage() {
     const previews: string[] = [];
     void readProductDraft<ReturnType<typeof getDraftSnapshot>>(productDraftKey()).then((draft) => {
       if (!active || !draft) return;
+      publishRequestId.current = draft.requestId;
       setName(draft.name);
       setTagline(draft.tagline);
       setBadge(draft.badge);
@@ -313,6 +317,8 @@ export default function NewProductDraftPage() {
     const uploaded: string[] = [];
     let createdId: string | undefined;
     try {
+      publishRequestId.current ??= crypto.randomUUID();
+      await saveProductDraft(productDraftKey(), getDraftSnapshot()).catch(() => undefined);
       const readyImages: string[] = [];
       for (const image of images) {
         if (image.file) {
@@ -366,10 +372,12 @@ export default function NewProductDraftPage() {
           is_primary: img.isPrimary,
           display_order: idx + 1,
         })),
-      });
+      }, undefined, publishRequestId.current);
 
       if (!created?.id) throw new Error("Produk belum berhasil diterbitkan.");
       createdId = created.id;
+      const savedImages = new Set(created.images.map((image) => image.storage_path));
+      await Promise.allSettled(uploaded.filter((url) => !savedImages.has(url)).map(discardUnattachedStoreImage));
       if (createdId) {
         const latestSettings = readBusinessSettings();
         saveBusinessSettings(assignProductOrderPath(latestSettings, created.id, orderPath));

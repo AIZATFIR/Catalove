@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { NextRequest, NextResponse } from "next/server";
 import { cakeService } from "@/lib/services/cake-service";
 import { verifyCatalogWriteSession, verifyServerSession } from "@/lib/services/server-auth";
@@ -68,13 +69,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const parsed = ProductInputSchema.safeParse(await req.json().catch(() => null));
+    const body = await req.json().catch(() => null);
+    const requestId = z.uuid().optional().safeParse(body?.requestId);
+    if (!requestId.success) return NextResponse.json({ error: "Referensi penerbitan tidak valid." }, { status: 400 });
+    const parsed = ProductInputSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message || "Data produk tidak valid." }, { status: 400 });
 
     if (hasForeignManagedImage(parsed.data.images, session.storeId)) {
       return NextResponse.json({ error: "Foto bukan milik toko ini." }, { status: 403 });
     }
-    const product = await cakeService.createProduct(parsed.data, session.storeId);
+    const product = await cakeService.createProduct(parsed.data, session.storeId, requestId.data);
     return NextResponse.json({ success: true, product });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Failed to create product";
