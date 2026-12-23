@@ -1041,26 +1041,28 @@ export default function HomePage() {
         {isCanvasMode && availableCanvasToAdd.length > 0 && (
           <section
             aria-label="Tambah section di Mode Kanvas"
-            className="bg-[var(--storefront-surface)] py-8 px-4 sm:px-8"
+            className="bg-[var(--storefront-surface)] px-4 py-5 sm:px-8 sm:py-8"
           >
-            <div className="mx-auto max-w-[1600px] space-y-3">
-              <p className="text-xs sm:text-sm font-semibold text-[var(--storefront-accent)]">
-                + Tambah Section
-              </p>
-              <div className="flex flex-wrap gap-2">
+            <details className="group mx-auto max-w-[1600px]">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-center gap-2 border border-[var(--storefront-line)] bg-[var(--storefront-background)] px-5 text-sm font-semibold text-[var(--storefront-ink)] transition-colors hover:border-[var(--storefront-accent)] [&::-webkit-details-marker]:hidden">
+                <Plus className="h-5 w-5 text-[var(--storefront-accent)]" aria-hidden="true" />
+                <span>Tambah section</span>
+                <ChevronDown className="ml-1 h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+              </summary>
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
                 {availableCanvasToAdd.map((sec) => (
                   <button
                     key={sec.id}
                     type="button"
                     onClick={() => handleCanvasSectionAction("add", sec.id)}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--storefront-background)] px-4 py-2 text-xs sm:text-sm font-semibold text-[var(--storefront-ink)] hover:text-[var(--storefront-accent)] transition-colors"
+                    className="inline-flex min-h-12 items-center gap-2 border border-[var(--storefront-line)] bg-[var(--storefront-background)] px-3 text-left text-xs font-semibold text-[var(--storefront-ink)] transition-colors hover:border-[var(--storefront-accent)] hover:text-[var(--storefront-accent)] sm:text-sm"
                   >
-                    <Plus className="h-4 w-4 text-[var(--storefront-accent)]" />
+                    <Plus className="h-4 w-4 shrink-0 text-[var(--storefront-accent)]" aria-hidden="true" />
                     <span>{sec.title}</span>
                   </button>
                 ))}
               </div>
-            </div>
+            </details>
           </section>
         )}
 

@@ -504,7 +504,7 @@ const DEFAULT_FAQ_ITEMS: { q: string; a: string }[] = [
   },
   {
     q: "Kalau tertarik paket berbayar, apa langkah berikutnya?",
-    a: "Untuk mulai sendiri, buka halaman Pro dan masuk dengan Google. Saat checkout dibuka, bayar satu bulan lewat QRIS. Pro aktif setelah pembayaran terverifikasi. Untuk bantuan setup atau desain khusus, pilih Business atau Enterprise dan minta penawaran lewat WhatsApp.",
+    a: "Coba dulu katalog contoh di Preview. Untuk katalog produk nyata dan tautan publik, diperlukan Pro aktif. Di preview ini, pendaftaran dan pembayaran Pro belum tersedia. Untuk bantuan setup atau desain khusus, minta penawaran tertulis lewat WhatsApp.",
   },
   {
     q: "Bagaimana pemilik mengatur ketersediaan produk?",
