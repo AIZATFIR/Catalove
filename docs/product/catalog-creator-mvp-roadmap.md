@@ -172,6 +172,8 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 
 **P0 create/edit integrity follow-up (2026-12-23):** the regular new-product form also stopped generating default descriptions and promotional labels when those optional fields are blank. Product-label parsing is shared with edit; tests cover blank and populated optional values. This removes unverified claims from published product data, but does not close CAT-SETUP-003 or CAT-PRODUCT-001: manual availability controls and complete field parity still require an end-to-end audit.
 
+**P0 field feedback follow-up (2026-12-23):** new and edit product forms now share the same basic name/price/photo validation result and associate those errors with the corresponding controls. Errors are announced and clear when the seller edits the field or changes photos; values remain in component state. This covers only core required fields; variant and server/persistence errors still need focused inline feedback and browser testing.
+
 ## Milestone 3B — Configurable custom quote
 
 **Goal:** handle custom products where the buyer needs to describe a job before the seller can confirm the price.

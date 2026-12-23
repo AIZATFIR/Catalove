@@ -34,12 +34,13 @@ import { ExternalCheckoutUrlField } from "@/components/admin/ExternalCheckoutUrl
 import { ProductRequestFieldsEditor } from "@/components/admin/ProductRequestFieldsEditor";
 import {
   buildProductEditPayload,
+  getProductFormFieldErrors,
   getProductImageCapacity,
   MAX_PRODUCT_IMAGES,
   parseProductLabels,
   PRODUCT_ORDER_PATH_OPTIONS,
+  type ProductFormFieldErrors,
   safeProductImageUrl,
-  validateProductFormInput,
 } from "@/lib/admin/product-edit";
 import { flushBusinessSettings, readBusinessSettings, saveBusinessSettings } from "@/lib/business-settings";
 import { assignProductOrderPath, getProductOrderPath } from "@/lib/order-paths";
@@ -93,6 +94,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
   const [requestFields, setRequestFields] = useState<ProductRequestField[]>([]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<ProductFormFieldErrors>({});
   const [feedbackMessage, setFeedbackMessage] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
 
@@ -187,6 +189,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
       status: "success",
     };
     setImages((prev) => [...prev, newItem]);
+    setFieldErrors((previous) => ({ ...previous, images: undefined }));
     setImageUrlInput("");
     setFeedbackMessage("");
   };
@@ -211,6 +214,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
     }));
 
     setImages((prev) => [...prev, ...newItems]);
+    setFieldErrors((previous) => ({ ...previous, images: undefined }));
     setFeedbackMessage(capacity.rejected ? `Ditambahkan ${capacity.accepted} foto. Maksimal ${MAX_PRODUCT_IMAGES} foto per produk.` : "");
     e.currentTarget.value = "";
 
@@ -281,6 +285,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
       }
       return filtered;
     });
+    setFieldErrors((previous) => ({ ...previous, images: undefined }));
   };
 
   const moveImage = (index: number, direction: "left" | "right") => {
@@ -353,15 +358,17 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
 
   const handleSave = async () => {
     if (isSubmitting) return;
-    const validation = validateProductFormInput({
+    const errors = getProductFormFieldErrors({
       name,
       basePrice,
       imageCount: images.length,
     });
-    if (!validation.valid) {
-      setFeedbackMessage(validation.error);
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      setFeedbackMessage("Periksa kolom yang ditandai sebelum menyimpan.");
       return;
     }
+    setFieldErrors({});
 
     setIsSubmitting(true);
     setFeedbackMessage("");
@@ -525,10 +532,14 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
             type="file"
             multiple
             accept="image/*"
+            aria-label="Pilih foto produk dari galeri atau kamera"
+            aria-invalid={Boolean(fieldErrors.images)}
+            aria-describedby={fieldErrors.images ? "product-images-error" : undefined}
             onChange={handleFileChange}
             className="hidden"
           />
         </label>
+        {fieldErrors.images && <p id="product-images-error" className="text-sm text-rose-700 dark:text-rose-300" role="alert">{fieldErrors.images}</p>}
 
         {/* Optional Quick URL Image Adder */}
         <div className="flex gap-2">
@@ -641,13 +652,20 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
             Nama produk <span className="text-rose-500">*</span>
           </label>
           <input
+            id="product-name"
             type="text"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => {
+              setName(e.target.value);
+              setFieldErrors((previous) => ({ ...previous, name: undefined }));
+            }}
             placeholder="Contoh: Buket bunga pastel"
             required
+            aria-invalid={Boolean(fieldErrors.name)}
+            aria-describedby={fieldErrors.name ? "product-name-error" : undefined}
             className="w-full min-h-14 px-4 py-3 rounded-2xl bg-vanilla-50 dark:bg-[#2C2421] border border-caramel-300 dark:border-white/15 text-base font-semibold text-cocoa-900 dark:text-stone-100 focus:outline-none focus:border-caramel-600"
           />
+          {fieldErrors.name && <p id="product-name-error" className="text-sm text-rose-700 dark:text-rose-300" role="alert">{fieldErrors.name}</p>}
         </div>
 
         <div className="space-y-1">
@@ -655,16 +673,23 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
             Harga ({currencySymbol}) <span className="text-rose-500">*</span>
           </label>
           <input
+            id="product-price"
             type="number"
             min="1000"
             step="1000"
             inputMode="numeric"
             value={basePrice || ""}
-            onChange={(e) => setBasePrice(Math.max(0, Number(e.target.value)))}
+            onChange={(e) => {
+              setBasePrice(Math.max(0, Number(e.target.value)));
+              setFieldErrors((previous) => ({ ...previous, price: undefined }));
+            }}
             placeholder="Contoh: 85000"
             required
+            aria-invalid={Boolean(fieldErrors.price)}
+            aria-describedby={fieldErrors.price ? "product-price-error" : undefined}
             className="w-full min-h-14 px-4 py-3 rounded-2xl bg-vanilla-50 dark:bg-[#2C2421] border border-caramel-300 dark:border-white/15 text-base font-semibold tabular-nums text-cocoa-900 dark:text-stone-100 focus:outline-none focus:border-caramel-600"
           />
+          {fieldErrors.price && <p id="product-price-error" className="text-sm text-rose-700 dark:text-rose-300" role="alert">{fieldErrors.price}</p>}
         </div>
 
         <fieldset className="space-y-2">

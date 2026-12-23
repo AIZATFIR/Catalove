@@ -27,9 +27,10 @@ import { ExternalCheckoutUrlField } from "@/components/admin/ExternalCheckoutUrl
 import { ProductRequestFieldsEditor } from "@/components/admin/ProductRequestFieldsEditor";
 import {
   buildProductEditPayload,
+  getProductFormFieldErrors,
+  type ProductFormFieldErrors,
   parseProductLabels,
   PRODUCT_ORDER_PATH_OPTIONS,
-  validateProductFormInput,
 } from "@/lib/admin/product-edit";
 import { fetchBusinessSettings, flushBusinessSettings, readBusinessSettings, saveBusinessSettings } from "@/lib/business-settings";
 import { assignProductOrderPath, getEnabledOrderPaths, getProductOrderPath, toggleEnabledOrderPath } from "@/lib/order-paths";
@@ -56,6 +57,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [feedback, setFeedback] = useState<{ text: string; type: "success" | "error" } | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<ProductFormFieldErrors>({});
 
   // Categories
   const [categories, setCategories] = useState<Category[]>([]);
@@ -236,6 +238,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
         display_order: previous.length + index + 1,
       })),
     ]);
+    setFieldErrors((previous) => ({ ...previous, images: undefined }));
   };
 
   const setPrimaryImage = (id: string) => {
@@ -261,6 +264,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
       }
       return remaining;
     });
+    setFieldErrors((previous) => ({ ...previous, images: undefined }));
   };
 
   const moveImage = (index: number, direction: -1 | 1) => {
@@ -332,15 +336,17 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
       setFeedback({ text: "Draft ini memakai versi lama. Tinjau versi terbit lalu pilih apakah draft boleh menggantikannya.", type: "error" });
       return;
     }
-    const validation = validateProductFormInput({
+    const errors = getProductFormFieldErrors({
       name,
       basePrice,
       imageCount: images.length,
     });
-    if (!validation.valid) {
-      setFeedback({ text: validation.error, type: "error" });
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      setFeedback({ text: "Periksa kolom yang ditandai sebelum menyimpan.", type: "error" });
       return;
     }
+    setFieldErrors({});
 
     setSaving(true);
     setFeedback(null);
@@ -526,13 +532,20 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                 Nama Produk *
               </label>
               <input
+                id="edit-product-name"
                 type="text"
                 required
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  setFieldErrors((previous) => ({ ...previous, name: undefined }));
+                }}
+                aria-invalid={Boolean(fieldErrors.name)}
+                aria-describedby={fieldErrors.name ? "edit-product-name-error" : undefined}
                 className="w-full border-b border-[#BFAE9F] bg-transparent py-2 text-base font-semibold text-[#33262A] outline-none focus:border-[#4D3040] dark:border-white/20 dark:text-white"
                 placeholder="Contoh: Basque Burnt Cheesecake Caramel"
               />
+              {fieldErrors.name && <p id="edit-product-name-error" className="mt-1 text-sm text-rose-700 dark:text-rose-300" role="alert">{fieldErrors.name}</p>}
             </div>
 
             <div>
@@ -655,14 +668,21 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                 Harga Dasar (Rp) *
               </label>
               <input
+                id="edit-product-price"
                 type="number"
                 min="1000"
                 step="5000"
                 required
                 value={basePrice || ""}
-                onChange={(e) => setBasePrice(Math.max(0, Number(e.target.value)))}
+                onChange={(e) => {
+                  setBasePrice(Math.max(0, Number(e.target.value)));
+                  setFieldErrors((previous) => ({ ...previous, price: undefined }));
+                }}
+                aria-invalid={Boolean(fieldErrors.price)}
+                aria-describedby={fieldErrors.price ? "edit-product-price-error" : undefined}
                 className="w-full border-b border-[#BFAE9F] bg-transparent py-2 text-sm font-semibold tabular-nums text-[#33262A] outline-none focus:border-[#4D3040] dark:border-white/20 dark:text-white"
               />
+              {fieldErrors.price && <p id="edit-product-price-error" className="mt-1 text-sm text-rose-700 dark:text-rose-300" role="alert">{fieldErrors.price}</p>}
               <span className="text-[11px] text-[#806C71] dark:text-stone-400 mt-1 block">
                 Tampil sebagai {formatIDR(basePrice || 0)}
               </span>
@@ -803,11 +823,15 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                 type="file"
                 multiple
                 accept="image/*"
+                aria-label="Pilih foto produk dari galeri atau kamera"
+                aria-invalid={Boolean(fieldErrors.images)}
+                aria-describedby={fieldErrors.images ? "edit-product-images-error" : undefined}
                 className="hidden"
                 onChange={(e) => handleFileUpload(e.target.files)}
               />
             </label>
           </div>
+          {fieldErrors.images && <p id="edit-product-images-error" className="text-sm text-rose-700 dark:text-rose-300" role="alert">{fieldErrors.images}</p>}
 
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             {images.map((img, idx) => (

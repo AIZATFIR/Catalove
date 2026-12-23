@@ -48,28 +48,40 @@ export const PRODUCT_ORDER_PATH_OPTIONS: ReadonlyArray<{
   },
 ];
 
+export type ProductFormField = "name" | "price" | "images";
+export type ProductFormFieldErrors = Partial<Record<ProductFormField, string>>;
+
+export function getProductFormFieldErrors(input: {
+  name: string;
+  basePrice: number;
+  imageCount: number;
+}): ProductFormFieldErrors {
+  const errors: ProductFormFieldErrors = {};
+  const trimmedName = input.name.trim();
+  if (!trimmedName) {
+    errors.name = "Nama produk wajib diisi.";
+  } else if (trimmedName.length < 3) {
+    errors.name = "Nama produk minimal 3 karakter.";
+  }
+  if (!Number.isFinite(input.basePrice) || input.basePrice < 1000) {
+    errors.price = "Harga minimal Rp1.000.";
+  }
+  if (input.imageCount < 1) {
+    errors.images = "Pilih minimal satu foto produk.";
+  } else if (input.imageCount > MAX_PRODUCT_IMAGES) {
+    errors.images = `Maksimal ${MAX_PRODUCT_IMAGES} foto per produk.`;
+  }
+  return errors;
+}
+
 export function validateProductFormInput(input: {
   name: string;
   basePrice: number;
   imageCount: number;
 }): { valid: true } | { valid: false; error: string } {
-  const trimmedName = input.name.trim();
-  if (!trimmedName) {
-    return { valid: false, error: "Nama produk wajib diisi." };
-  }
-  if (trimmedName.length < 3) {
-    return { valid: false, error: "Nama produk minimal 3 karakter." };
-  }
-  if (!Number.isFinite(input.basePrice) || input.basePrice < 1000) {
-    return { valid: false, error: "Harga dasar minimal Rp1.000." };
-  }
-  if (input.imageCount < 1) {
-    return { valid: false, error: "Minimal harus ada 1 foto produk." };
-  }
-  if (input.imageCount > MAX_PRODUCT_IMAGES) {
-    return { valid: false, error: `Maksimal ${MAX_PRODUCT_IMAGES} foto per produk.` };
-  }
-  return { valid: true };
+  const errors = getProductFormFieldErrors(input);
+  const firstError = errors.name || errors.price || errors.images;
+  return firstError ? { valid: false, error: firstError } : { valid: true };
 }
 
 export interface ProductEditOptionalFields {
