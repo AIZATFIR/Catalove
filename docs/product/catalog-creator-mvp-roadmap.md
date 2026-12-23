@@ -190,6 +190,8 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 
 **Storefront crawler/accessibility follow-up (2026-12-23):** product detail now exposes a concise H1 while async product data loads, avoiding a heading-less loading shell. A refreshed 16-route local audit no longer reports missing H1 on sample product detail routes; the error is covered with a source-contract regression test alongside Lookbook keyboard alternatives. The audit still flags canonical production-domain and HTTPS mismatches on localhost, which are environment artifacts, plus separate metadata/asset/performance warnings that require their own triage.
 
+**Current branch deployment (2026-12-23):** commits `3658ca6`, `5e16ff4`, and `74250d4` are pushed to `catalove/hybrid-preview`. Vercel Preview for `74250d4` is Ready at `https://catalove-17bpm5jc9-zafirs-projects-5b3c6ef2.vercel.app`; CLI-bypassed responses for `/`, `/canvas`, and `/canvas/product/sample-01-apparel` contain the updated landing, Canvas and loading heading. Plain HTTP access returns a Vercel SSO redirect, so this preview is not public without team login. The Production project currently has no Vercel environment variables and `https://catalove.vercel.app/api/health` returns `{"status":"unavailable"}`. Do not treat preview deployment as a live Pro service: Supabase runtime, Google OAuth, QRIS activation, public catalog publishing, and real buyer order round-trip remain blocked/unverified.
+
 ## Milestone 3B — Configurable custom quote
 
 **Goal:** handle custom products where the buyer needs to describe a job before the seller can confirm the price.
