@@ -56,16 +56,11 @@ assert.match(source, /Belum ada pembayaran atau tagihan otomatis di website/);
 assert.match(source, /openCataloveWhatsApp\(selectedPlan\)/);
 assert.doesNotMatch(source, /Paket gratis didukung iklan platform/i);
 assert.doesNotMatch(source, /Harga final dibahas lewat WhatsApp/);
-assert.match(faq, /Harga mulai Business dan Enterprise adalah harga paket pekerjaan, bukan total tagihan/i);
-assert.match(faq, /bukan total tagihan atau langganan server/i);
+assert.match(faq, /Pro mandiri Rp47\.000 per bulan/);
+assert.match(faq, /Draft tersimpan di browser ini dan tidak punya tautan publik/);
+assert.match(faq, /Pro aktif setelah pembayaran terverifikasi/);
 assert.match(faq, /Catalove membayar provider dan mengelola server bersama/i);
 assert.match(faq, /jangan terima pesanan pelanggan sungguhan dulu/i);
-assert.match(faq, /Layanan katalog produksi belum dibuka/i);
-assert.match(faq, /Kapasitas foto bersama juga terbatas/i);
-assert.match(faq, /Jika Free dibuka, batas pemakaian dijaga/i);
-assert.match(faq, /ditopang layanan berbayar/i);
-assert.match(faq, /tidak bergantung pada iklan/i);
-assert.match(faq, /bukan di tokomu/i);
 assert.match(faq, /Bagaimana pemilik mengatur ketersediaan produk\?/i);
 assert.match(faq, /belum menghitung, mengurangi, atau mengunci jumlah unit otomatis/i);
 assert.doesNotMatch(faq, /mengatur nama produk, harga, foto, varian, stok, dan ketersediaannya/i);
@@ -84,4 +79,4 @@ assert.match(privacy, /belum menghitung atau mengurangi jumlah stok unit secara 
 assert.doesNotMatch(privacy, /variasi, stok, foto/i);
 assert.match(adminDashboard, /Atur ketersediaan &amp; tanggal/);
 
-console.log("✅ Commercial pricing copy matches the current free caps and WhatsApp quote policy");
+console.log("✅ Commercial pricing copy matches local preview, Pro, and WhatsApp quotes");

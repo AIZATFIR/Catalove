@@ -495,15 +495,15 @@ export function StatementBannerSection({
 const DEFAULT_FAQ_ITEMS: { q: string; a: string }[] = [
   {
     q: "Apakah harga mulai sudah termasuk server dan domain?",
-    a: "Belum. Harga mulai Business dan Enterprise adalah harga paket pekerjaan, bukan total tagihan atau langganan server. Untuk layanan produksi, Catalove membayar provider dan mengelola server bersama; biaya layanan rutinnya ditulis terpisah setelah pemakaian diukur. Domain khusus opsional dan biaya perpanjangannya juga terpisah. Tidak ada tagihan sekarang; semua nominal, batas, serta periode harus kamu setujui tertulis sebelum layanan aktif.",
+    a: "Harga mulai Business dan Enterprise adalah biaya setup satu kali. Pro mandiri Rp47.000 per bulan mencakup layanan katalog terbit. Catalove membayar provider dan mengelola server bersama. Jika kamu mengambil jasa setup atau domain khusus, penawaran menjelaskan biaya dan perpanjangannya.",
   },
   {
     q: "Gratisnya bagaimana? Ada iklan atau tagihan otomatis?",
-    a: "Tidak ada tagihan otomatis dan tidak ada iklan pihak ketiga di katalogmu. Jika Free dibuka, batas pemakaian dijaga dan biaya awal ditopang layanan berbayar, tidak bergantung pada iklan. Kalau kelak ada sponsor, penempatannya hanya di ruang discovery milik Catalove, bukan di tokomu. Versi sekarang masih preview: maksimal 25 produk, 50 foto unggahan, dan 100 MiB foto per katalog. Kapasitas foto bersama juga terbatas; bila penuh, upload dijeda tanpa menghapus foto lama. Gunakan data contoh dan jangan terima pesanan pelanggan sungguhan dulu.",
+    a: "Coba tema dan susunan halaman dengan produk contoh tanpa akun. Draft tersimpan di browser ini dan tidak punya tautan publik. Produk nyata, unggah foto, dan publikasi memerlukan Pro aktif. Tidak ada tagihan otomatis dan tidak ada iklan pihak ketiga di katalogmu. Selama preview publik, gunakan data contoh dan jangan terima pesanan pelanggan sungguhan dulu.",
   },
   {
     q: "Kalau tertarik paket berbayar, apa langkah berikutnya?",
-    a: "Pilih Business atau Enterprise lalu minta penawaran lewat WhatsApp. Pesan hanya membuka percakapan, bukan pesanan atau persetujuan biaya. Layanan katalog produksi belum dibuka dan belum ada pembayaran sekarang; sebelum layanan siap, kami akan menulis biaya, periode, scope, dan kesiapan layanan untuk kamu setujui.",
+    a: "Untuk mulai sendiri, buka halaman Pro dan masuk dengan Google. Saat checkout dibuka, bayar satu bulan lewat QRIS. Pro aktif setelah pembayaran terverifikasi. Untuk bantuan setup atau desain khusus, pilih Business atau Enterprise dan minta penawaran lewat WhatsApp.",
   },
   {
     q: "Bagaimana pemilik mengatur ketersediaan produk?",
