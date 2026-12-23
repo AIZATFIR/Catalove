@@ -27,6 +27,7 @@ import { ExternalCheckoutUrlField } from "@/components/admin/ExternalCheckoutUrl
 import { ProductRequestFieldsEditor } from "@/components/admin/ProductRequestFieldsEditor";
 import {
   buildProductEditPayload,
+  parseProductLabels,
   PRODUCT_ORDER_PATH_OPTIONS,
   validateProductFormInput,
 } from "@/lib/admin/product-edit";
@@ -357,10 +358,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
           readyImages.push(image.storage_path);
         }
       }
-      const flavorNotes = flavorNotesStr
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
+      const flavorNotes = parseProductLabels(flavorNotesStr);
 
       const payload = {
         ...buildProductEditPayload({

@@ -3,6 +3,7 @@ import {
   buildProductEditPayload,
   getProductImageCapacity,
   MAX_PRODUCT_IMAGES,
+  parseProductLabels,
   PRODUCT_ORDER_PATH_OPTIONS,
   safeProductImageUrl,
   validateProductFormInput,
@@ -43,6 +44,19 @@ assert.equal(cleared.tagline, null, "clearing a tagline must clear the saved val
 assert.equal(cleared.badge, null, "clearing a badge must clear the saved value");
 assert.equal(cleared.compare_at_price, null, "clearing a comparison price must clear the saved value");
 assert.deepEqual(cleared.specs, [], "empty spec rows must not be persisted");
+assert.equal(cleared.description, "Hampers untuk keluarga dan rekan kerja.");
+const emptyOptionalFields = buildProductEditPayload({
+  name: "Buket Bunga",
+  tagline: "",
+  badge: "",
+  description: "   ",
+  basePrice: 85000,
+  compareAtPrice: "",
+  specs: [],
+});
+assert.equal(emptyOptionalFields.description, "", "an empty description must stay empty instead of inventing product copy");
+assert.deepEqual(parseProductLabels(""), [], "empty product labels must not create promotional claims");
+assert.deepEqual(parseProductLabels(" Handmade, Custom, "), ["Handmade", "Custom"]);
 
 assert.equal(PRODUCT_ORDER_PATH_OPTIONS.length, 4, "all 4 canonical order paths are exposed to create and edit forms");
 assert.deepEqual(

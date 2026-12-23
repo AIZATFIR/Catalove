@@ -17,6 +17,10 @@ export function safeProductImageUrl(value: string): string | null {
   }
 }
 
+export function parseProductLabels(value: string): string[] {
+  return value.split(",").map((label) => label.trim()).filter(Boolean);
+}
+
 export const PRODUCT_ORDER_PATH_OPTIONS: ReadonlyArray<{
   value: WorkflowMode;
   label: string;

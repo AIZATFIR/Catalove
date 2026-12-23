@@ -64,6 +64,7 @@
         "Photo selection uses an obvious touch target and supports the device gallery/camera picker.",
         "Variants, category, custom questions, tags and extended specifications remain available under a clearly labeled optional-details area.",
         "The form keeps entered values visible when validation or upload fails and exposes a retry path.",
+        "Blank descriptions and labels stay blank; Catalove does not invent promotional or quality claims for a seller.",
         "Core actions have large touch targets, concise labels and accessible names; icon-only controls are labeled."
       ]
     },

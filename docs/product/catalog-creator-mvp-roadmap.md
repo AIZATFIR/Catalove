@@ -170,6 +170,8 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 
 **Implementation status:** parser, bounded template and review form are implemented locally. CSV descriptions are editable, no generic marketing text is generated, and selected photo files stay in the browser until Save (unless the seller explicitly requests an AI suggestion). Save uploads each selected file and creates its product with the row's stable request ID. Product descriptions are optional. Unit tests cover CSV parsing/limits and the product validator accepts optional descriptions. Pro-authenticated save, actual file-picker interaction, upload failure recovery and mobile browser verification remain open because the preview has no working live auth/database connection.
 
+**P0 create/edit integrity follow-up (2026-12-23):** the regular new-product form also stopped generating default descriptions and promotional labels when those optional fields are blank. Product-label parsing is shared with edit; tests cover blank and populated optional values. This removes unverified claims from published product data, but does not close CAT-SETUP-003 or CAT-PRODUCT-001: manual availability controls and complete field parity still require an end-to-end audit.
+
 ## Milestone 3B — Configurable custom quote
 
 **Goal:** handle custom products where the buyer needs to describe a job before the seller can confirm the price.

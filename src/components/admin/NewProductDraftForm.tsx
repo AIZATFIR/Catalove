@@ -36,6 +36,7 @@ import {
   buildProductEditPayload,
   getProductImageCapacity,
   MAX_PRODUCT_IMAGES,
+  parseProductLabels,
   PRODUCT_ORDER_PATH_OPTIONS,
   safeProductImageUrl,
   validateProductFormInput,
@@ -388,10 +389,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
           readyImages.push(image.uploadedUrl || image.storagePath || image.previewUrl);
         }
       }
-      const flavorNotes = flavorNotesStr
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
+      const flavorNotes = parseProductLabels(flavorNotesStr);
 
       const editBase = buildProductEditPayload({
         name,
@@ -408,10 +406,8 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
         tagline: editBase.tagline || undefined,
         badge: editBase.badge || undefined,
         category_id: categoryId || null,
-        description:
-          editBase.description ||
-          `${editBase.name} koleksi pilihan dari ${settings.store_name || "Catalove"}.`,
-        flavor_notes: flavorNotes.length > 0 ? flavorNotes : ["Best Seller", "Pilihan Utama"],
+        description: editBase.description,
+        flavor_notes: flavorNotes,
         specs: editBase.specs,
         base_price: editBase.base_price,
         compare_at_price: editBase.compare_at_price,
