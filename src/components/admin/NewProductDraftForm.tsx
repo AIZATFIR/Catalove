@@ -17,6 +17,10 @@ import {
   AlertCircle,
   Sparkles,
   Loader2,
+  MessageCircle,
+  CalendarDays,
+  ShoppingBasket,
+  CircleHelp,
 } from "lucide-react";
 import { cakeService } from "@/lib/services/cake-service";
 import { useBusinessSettings } from "@/hooks/useBusinessSettings";
@@ -667,26 +671,53 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
           />
         </div>
 
-        <div className="space-y-1">
-          <label htmlFor="new-product-order-path" className="block text-sm font-semibold text-cocoa-800 dark:text-stone-200">
-            Cara pesan
-          </label>
-          <select
-            id="new-product-order-path"
-            value={orderPath}
-            onChange={(e) => {
-              setHasChosenOrderPath(true);
-              setOrderPath(e.target.value as WorkflowMode);
-            }}
-            className="w-full min-h-14 px-4 py-3 rounded-2xl bg-vanilla-50 dark:bg-[#2C2421] border border-caramel-300 dark:border-white/20 text-base font-semibold text-cocoa-900 dark:text-stone-100 focus:outline-none focus:border-caramel-600"
-          >
-            {PRODUCT_ORDER_PATH_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </div>
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-semibold text-cocoa-800 dark:text-stone-200">
+            Pembeli pesan lewat apa?
+          </legend>
+          <div className="grid grid-cols-2 gap-2">
+            {PRODUCT_ORDER_PATH_OPTIONS.map((option) => {
+              const isSelected = orderPath === option.value;
+              const OptionIcon = option.value === "whatsapp_direct"
+                ? MessageCircle
+                : option.value === "preorder_calendar"
+                  ? CalendarDays
+                  : option.value === "cart_checkout"
+                    ? ShoppingBasket
+                    : CircleHelp;
+              const shortLabel = option.value === "whatsapp_direct"
+                ? "WhatsApp"
+                : option.value === "preorder_calendar"
+                  ? "Pilih tanggal"
+                  : option.value === "cart_checkout"
+                    ? "Keranjang"
+                    : "Minta penawaran";
+
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => {
+                    setHasChosenOrderPath(true);
+                    setOrderPath(option.value);
+                  }}
+                  className={`touch-target flex min-h-14 items-center gap-2 rounded-2xl border px-3 py-2 text-left text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-caramel-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#211B19] ${
+                    isSelected
+                      ? "border-caramel-700 bg-caramel-50 text-cocoa-950 ring-1 ring-caramel-600 dark:border-[#D1A686] dark:bg-[#3A2C25] dark:text-white"
+                      : "border-caramel-200 bg-white text-cocoa-700 hover:border-caramel-400 dark:border-white/15 dark:bg-[#2C2421] dark:text-stone-200"
+                  }`}
+                >
+                  <OptionIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                  <span className="leading-tight">{shortLabel}</span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="min-h-5 text-xs leading-5 text-cocoa-500 dark:text-stone-400" aria-live="polite">
+            {PRODUCT_ORDER_PATH_OPTIONS.find((option) => option.value === orderPath)?.hint}
+          </p>
+        </fieldset>
 
         <details className="group rounded-2xl border border-caramel-200/80 dark:border-white/10 bg-vanilla-50/50 dark:bg-white/[0.03] p-4">
           <summary className="min-h-11 flex cursor-pointer items-center justify-between gap-3 font-semibold text-sm text-cocoa-900 dark:text-stone-100">
