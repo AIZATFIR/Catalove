@@ -188,29 +188,77 @@ export function updateCanvasSectionOrder(
   validIds: ReadonlySet<CanvasSectionId>,
   fallback: readonly CanvasSectionId[]
 ): ThemeConfig {
-  if (action === "add") {
-    return addCanvasSectionToTheme(theme, id, validIds, fallback);
-  }
-
-  const order = normalizeCanvasSections(
+  const allSections = normalizeCanvasSections(
     theme.canvas_draft_order,
     validIds,
     fallback,
-    theme.hidden_sections
+    []
   );
+  const hidden = new Set((theme.hidden_sections || []).filter((sectionId) => validIds.has(sectionId)));
 
-  if (action === "remove") {
-    return { ...theme, canvas_draft_order: removeCanvasSection(order, id) };
+  if (action === "add") {
+    return {
+      ...theme,
+      canvas_draft_order: addCanvasSection(allSections, id),
+      hidden_sections: [...hidden].filter((sectionId) => sectionId !== id),
+    };
   }
 
+  const visible = allSections.filter((sectionId) => !hidden.has(sectionId));
+
+  if (action === "remove") {
+    if (visible.length <= 1 || !allSections.includes(id)) return theme;
+    return {
+      ...theme,
+      canvas_draft_order: allSections.filter((sectionId) => sectionId !== id),
+      hidden_sections: [...hidden].filter((sectionId) => sectionId !== id),
+    };
+  }
+
+  const reorderedVisible = moveCanvasSection(
+    visible,
+    id,
+    action === "move-up" ? -1 : 1
+  );
+  let visibleIndex = 0;
   return {
     ...theme,
-    canvas_draft_order: moveCanvasSection(
-      order,
-      id,
-      action === "move-up" ? -1 : 1
+    canvas_draft_order: allSections.map((sectionId) =>
+      hidden.has(sectionId) ? sectionId : reorderedVisible[visibleIndex++]
     ),
   };
+}
+
+export function setCanvasSectionVisibility(
+  theme: ThemeConfig,
+  id: CanvasSectionId,
+  visible: boolean,
+  validIds: ReadonlySet<CanvasSectionId>,
+  fallback: readonly CanvasSectionId[]
+): ThemeConfig {
+  const order = normalizeCanvasSections(theme.canvas_draft_order, validIds, fallback, []);
+  if (!order.includes(id)) return theme;
+
+  const hidden = new Set((theme.hidden_sections || []).filter((sectionId) => validIds.has(sectionId)));
+  if (visible) {
+    hidden.delete(id);
+  } else {
+    const visibleCount = order.filter((sectionId) => !hidden.has(sectionId)).length;
+    if (!hidden.has(id) && visibleCount <= 1) return theme;
+    hidden.add(id);
+  }
+
+  return { ...theme, canvas_draft_order: order, hidden_sections: [...hidden] };
+}
+
+export function getHiddenCanvasSections(
+  theme: Pick<ThemeConfig, "canvas_draft_order" | "hidden_sections">,
+  validIds: ReadonlySet<CanvasSectionId>,
+  fallback: readonly CanvasSectionId[]
+): CanvasSectionId[] {
+  const hidden = new Set(theme.hidden_sections || []);
+  return normalizeCanvasSections(theme.canvas_draft_order, validIds, fallback, [])
+    .filter((id) => hidden.has(id));
 }
 
 export function publishCanvasSectionOrder(
@@ -238,8 +286,7 @@ export function hasUnpublishedCanvasOrder(
   const published = normalizeCanvasSections(
     theme.section_order,
     validIds,
-    fallback,
-    theme.hidden_sections
+    fallback
   );
   const draft = normalizeCanvasSections(
     theme.canvas_draft_order,

@@ -26,6 +26,8 @@ import {
   ArrowRight,
   ArrowUp,
   Check,
+  Eye,
+  EyeOff,
   GripVertical,
   LayoutGrid,
   Loader2,
@@ -55,6 +57,7 @@ import {
   type CanvasHistoryState,
   createCanvasHistory,
   getAvailableCanvasSections,
+  getHiddenCanvasSections,
   hasUnpublishedCanvasOrder,
   normalizeCanvasSections,
   publishCanvasSectionOrder,
@@ -64,6 +67,7 @@ import {
   redoCanvasHistory,
   undoCanvasHistory,
   updateCanvasSectionOrder,
+  setCanvasSectionVisibility,
 } from "@/lib/canvas-sections";
 import {
   DEFAULT_THEME_CONFIG,
@@ -123,6 +127,7 @@ function SortableSectionRow({
   total,
   onMoveUp,
   onMoveDown,
+  onHide,
   onRemove,
 }: {
   id: CanvasSectionId;
@@ -130,6 +135,7 @@ function SortableSectionRow({
   total: number;
   onMoveUp: () => void;
   onMoveDown: () => void;
+  onHide: () => void;
   onRemove: () => void;
 }) {
   const label = SECTION_LABELS[id] || id;
@@ -152,7 +158,7 @@ function SortableSectionRow({
         zIndex: isDragging ? 10 : undefined,
         opacity: isDragging ? 0.72 : 1,
       }}
-      className="flex items-center justify-between gap-2 rounded-2xl bg-[var(--storefront-surface)] px-2 py-1.5 text-sm"
+      className="flex flex-col gap-1 rounded-2xl bg-[var(--storefront-surface)] px-2 py-1.5 text-sm sm:flex-row sm:items-center sm:justify-between"
     >
       <div className="flex min-w-0 items-center gap-1.5">
         <button
@@ -171,7 +177,7 @@ function SortableSectionRow({
           {index + 1}. {label}
         </span>
       </div>
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="flex w-full shrink-0 items-center justify-end gap-1 sm:w-auto">
         <button
           type="button"
           disabled={index === 0}
@@ -189,6 +195,16 @@ function SortableSectionRow({
           className="touch-target rounded-lg p-2 hover:bg-black/[0.05] disabled:opacity-30 dark:hover:bg-white/[0.08]"
         >
           <ArrowDown className="h-3.5 w-3.5" />
+        </button>
+        <button
+          type="button"
+          disabled={total <= 1}
+          onClick={onHide}
+          aria-label={`Sembunyikan ${label}`}
+          title={`Sembunyikan ${label}`}
+          className="touch-target rounded-lg p-2 text-[var(--storefront-muted)] hover:bg-black/[0.05] disabled:opacity-30 dark:hover:bg-white/[0.08]"
+        >
+          <EyeOff className="h-3.5 w-3.5" />
         </button>
         <button
           type="button"
@@ -417,6 +433,11 @@ export function LiveCustomizerDock() {
   }, [activeTheme.canvas_draft_order, activeTheme.hidden_sections, allowedSectionIds]);
 
   const sectionOrder: CanvasSectionId[] = sectionRecovery.sections;
+  const hiddenSectionOrder = getHiddenCanvasSections(
+    activeTheme,
+    allowedSectionIds,
+    DEFAULT_CANVAS_ORDER
+  );
 
   const hasUnpublishedSections = useMemo(
     () =>
@@ -429,8 +450,8 @@ export function LiveCustomizerDock() {
   );
 
   const availableToAdd = useMemo(
-    () => getAvailableCanvasSections(sectionOrder, allowedSections),
-    [allowedSections, sectionOrder]
+    () => getAvailableCanvasSections([...sectionOrder, ...hiddenSectionOrder], allowedSections),
+    [allowedSections, hiddenSectionOrder, sectionOrder]
   );
 
   const presetBasePalette =
@@ -535,18 +556,39 @@ export function LiveCustomizerDock() {
 
     const latest = readEditorSettings();
     const theme = { ...DEFAULT_THEME_CONFIG, ...(latest.theme_config || {}) };
-    const currentOrder = recoverCanvasSectionOrder(
+    const currentOrder = normalizeCanvasSections(
       theme.canvas_draft_order,
       allowedSectionIds,
       DEFAULT_CANVAS_ORDER,
-      theme.hidden_sections
-    ).sections;
-    const nextOrder = reorderCanvasSection(currentOrder, fromId, toId);
-    if (nextOrder.every((id, index) => id === currentOrder[index])) return;
+      []
+    );
+    const visibleOrder = currentOrder.filter((id) => !theme.hidden_sections?.includes(id));
+    const nextVisibleOrder = reorderCanvasSection(visibleOrder, fromId, toId);
+    if (nextVisibleOrder.every((id, index) => id === visibleOrder[index])) return;
+    const hidden = new Set(theme.hidden_sections || []);
+    let visibleIndex = 0;
+    const nextOrder = currentOrder.map((id) => hidden.has(id) ? id : nextVisibleOrder[visibleIndex++]);
 
     commitThemePatch(
       { [orderField]: nextOrder },
-      `${SECTION_LABELS[fromId]} dipindahkan ke posisi ${nextOrder.indexOf(fromId) + 1}.`,
+      `${SECTION_LABELS[fromId]} dipindahkan ke posisi ${nextVisibleOrder.indexOf(fromId) + 1}.`,
+      true
+    );
+  };
+
+  const handleToggleSectionVisibility = (id: CanvasSectionId, visible: boolean) => {
+    const latest = readEditorSettings();
+    const theme = { ...DEFAULT_THEME_CONFIG, ...(latest.theme_config || {}) };
+    const updatedTheme = setCanvasSectionVisibility(
+      theme,
+      id,
+      visible,
+      allowedSectionIds,
+      DEFAULT_CANVAS_ORDER
+    );
+    commitThemePatch(
+      { canvas_draft_order: updatedTheme.canvas_draft_order, hidden_sections: updatedTheme.hidden_sections },
+      `${SECTION_LABELS[id]} ${visible ? "ditampilkan" : "disembunyikan"}.`,
       true
     );
   };
@@ -953,12 +995,32 @@ export function LiveCustomizerDock() {
                           total={sectionOrder.length}
                           onMoveUp={() => handleSectionOrderChange("move-up", secId)}
                           onMoveDown={() => handleSectionOrderChange("move-down", secId)}
+                          onHide={() => handleToggleSectionVisibility(secId, false)}
                           onRemove={() => handleRemoveSection(secId)}
                         />
                       ))}
                     </div>
                   </SortableContext>
                 </DndContext>
+                {hiddenSectionOrder.length > 0 && (
+                  <div className="space-y-1.5 border-t border-[var(--storefront-line)] pt-3" aria-label="Section disembunyikan">
+                    <p className="text-xs font-semibold text-[var(--storefront-muted)]">Disembunyikan</p>
+                    {hiddenSectionOrder.map((sectionId) => (
+                      <div key={sectionId} className="flex items-center justify-between gap-2 rounded-2xl bg-[var(--storefront-surface)] px-3 py-1.5 text-sm">
+                        <span className="min-w-0 truncate font-medium">{SECTION_LABELS[sectionId] || sectionId}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleSectionVisibility(sectionId, true)}
+                          aria-label={`Tampilkan ${SECTION_LABELS[sectionId] || sectionId}`}
+                          className="touch-target inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[var(--storefront-accent)] hover:bg-black/[0.05] dark:hover:bg-white/[0.08]"
+                        >
+                          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                          Tampilkan
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Add Section Pills */}

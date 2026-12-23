@@ -3,6 +3,7 @@ import {
   addCanvasSection,
   createCanvasHistory,
   getAvailableCanvasSections,
+  getHiddenCanvasSections,
   hasUnpublishedCanvasOrder,
   addCanvasSectionToTheme,
   moveCanvasSection,
@@ -15,6 +16,7 @@ import {
   publishCanvasSectionOrder,
   undoCanvasHistory,
   updateCanvasSectionOrder,
+  setCanvasSectionVisibility,
 } from "../src/lib/canvas-sections";
 import type { CanvasSectionId } from "../src/types/catalove";
 import { DEFAULT_THEME_CONFIG } from "../src/lib/data/universal-presets";
@@ -93,6 +95,38 @@ assert.deepEqual(
     .canvas_draft_order,
   ["hero", "pricing", "feed"],
   "reordering operates on the latest draft section list"
+);
+
+const visibilityBase = {
+  ...DEFAULT_THEME_CONFIG,
+  section_order: ["hero", "feed", "pricing"] as CanvasSectionId[],
+  canvas_draft_order: ["hero", "feed", "pricing"] as CanvasSectionId[],
+  hidden_sections: [] as CanvasSectionId[],
+  section_configs: { feed: { title: "Koleksi" } },
+};
+const feedHidden = setCanvasSectionVisibility(visibilityBase, "feed", false, valid, ["hero"]);
+assert.deepEqual(feedHidden.hidden_sections, ["feed"]);
+assert.deepEqual(feedHidden.canvas_draft_order, ["hero", "feed", "pricing"]);
+assert.deepEqual(getHiddenCanvasSections(feedHidden, valid, ["hero"]), ["feed"]);
+assert.deepEqual(normalizeCanvasSections(feedHidden.canvas_draft_order, valid, ["hero"], feedHidden.hidden_sections), ["hero", "pricing"]);
+assert.equal(
+  hasUnpublishedCanvasOrder(feedHidden, valid, ["hero"]),
+  true,
+  "hiding a published section is recognized as an unpublished change"
+);
+
+const hiddenReordered = updateCanvasSectionOrder(feedHidden, "move-up", "pricing", valid, ["hero"]);
+assert.deepEqual(hiddenReordered.canvas_draft_order, ["pricing", "feed", "hero"]);
+assert.deepEqual(hiddenReordered.hidden_sections, ["feed"]);
+assert.deepEqual(hiddenReordered.section_configs, visibilityBase.section_configs);
+
+const feedRestored = setCanvasSectionVisibility(hiddenReordered, "feed", true, valid, ["hero"]);
+assert.deepEqual(feedRestored.hidden_sections, []);
+assert.deepEqual(feedRestored.canvas_draft_order, ["pricing", "feed", "hero"]);
+assert.deepEqual(
+  setCanvasSectionVisibility({ ...DEFAULT_THEME_CONFIG, canvas_draft_order: ["hero"] }, "hero", false, valid, ["hero"]).hidden_sections,
+  [],
+  "the final visible section cannot be hidden"
 );
 assert.equal(
   hasUnpublishedCanvasOrder(
