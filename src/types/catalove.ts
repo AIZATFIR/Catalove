@@ -299,6 +299,8 @@ export interface OrderRequest {
 
 export interface BusinessSettings {
   catalog_revision?: string;
+  /** Ephemeral, non-persisted recovery notes for the active editor session. */
+  catalog_document_recovery_issues?: string[];
   store_name: string;
   store_tagline: string;
   seller_whatsapp: string;

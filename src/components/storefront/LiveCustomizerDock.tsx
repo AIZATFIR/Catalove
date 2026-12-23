@@ -893,6 +893,14 @@ export function LiveCustomizerDock() {
               Susunan section dipulihkan otomatis.
             </p>
           )}
+          {!!settings.catalog_document_recovery_issues?.length && (
+            <div role="status" className="rounded-2xl bg-amber-500/10 px-3 py-2 text-xs leading-relaxed text-amber-900 dark:text-amber-100">
+              <p>Beberapa bagian katalog dipulihkan supaya tetap bisa diedit.</p>
+              <ul className="mt-1 list-disc pl-4">
+                {settings.catalog_document_recovery_issues.map((issue, index) => <li key={`${index}:${issue}`}>{issue}</li>)}
+              </ul>
+            </div>
+          )}
 
           <p className="sr-only" aria-live="polite">
             {liveAnnouncement}

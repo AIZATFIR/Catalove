@@ -10,7 +10,11 @@ import {
 } from "@/lib/store-routing";
 import { DEFAULT_TENANT_SECTION_ORDER } from "@/lib/storefront-sections";
 import { DEFAULT_CANVAS_DRAFT_ORDER } from "@/lib/canvas-sections";
-import { hydrateThemeFromCatalogDocument, themeWithCatalogDocumentFromLegacy } from "@/lib/catalog-document";
+import {
+  hydrateThemeFromCatalogDocument,
+  inspectCatalogDocument,
+  themeWithCatalogDocumentFromLegacy,
+} from "@/lib/catalog-document";
 import type { CanvasSectionId } from "@/types/catalove";
 
 function sectionFallback(storeSlug: string, settings: BusinessSettings): CanvasSectionId[] {
@@ -24,8 +28,10 @@ function sectionFallback(storeSlug: string, settings: BusinessSettings): CanvasS
 }
 
 function hydrateSettings(settings: BusinessSettings, storeSlug: string): BusinessSettings {
+  const recovery = inspectCatalogDocument(settings.theme_config.catalog_document);
   return {
     ...settings,
+    catalog_document_recovery_issues: recovery.issues.map((issue) => issue.message),
     theme_config: hydrateThemeFromCatalogDocument(
       settings.theme_config,
       sectionFallback(storeSlug, settings),
@@ -36,6 +42,7 @@ function hydrateSettings(settings: BusinessSettings, storeSlug: string): Busines
 function prepareSettingsForSave(settings: BusinessSettings, storeSlug: string): BusinessSettings {
   return {
     ...settings,
+    catalog_document_recovery_issues: undefined,
     theme_config: themeWithCatalogDocumentFromLegacy(
       settings.theme_config,
       sectionFallback(storeSlug, settings),

@@ -90,27 +90,70 @@ const catalogDocumentV2Schema = z.object({
   sections: documentSectionsSchema,
 }).strict();
 
-function uniqueSections(sections: CatalogDocumentSection[]): CatalogDocumentSection[] {
+export interface CatalogDocumentRecoveryIssue {
+  code: "invalid_document" | "duplicate_section_id" | "duplicate_section_type";
+  message: string;
+}
+
+function uniqueSections(sections: CatalogDocumentSection[]): {
+  sections: CatalogDocumentSection[];
+  issues: CatalogDocumentRecoveryIssue[];
+} {
   const seenIds = new Set<string>();
   const seenSingletons = new Set<CanvasSectionId>();
-  return sections.filter((section) => {
-    if (seenIds.has(section.id) || seenSingletons.has(section.type)) return false;
+  const issues: CatalogDocumentRecoveryIssue[] = [];
+  const unique = sections.filter((section) => {
+    if (seenIds.has(section.id)) {
+      issues.push({ code: "duplicate_section_id", message: "Section duplikat dipulihkan; satu salinan dipakai." });
+      return false;
+    }
+    if (seenSingletons.has(section.type)) {
+      issues.push({ code: "duplicate_section_type", message: "Jenis section yang sama muncul lebih dari sekali; satu salinan dipakai." });
+      return false;
+    }
     seenIds.add(section.id);
     seenSingletons.add(section.type);
     return true;
   });
+  return { sections: unique, issues };
+}
+
+export function inspectCatalogDocument(value: unknown): {
+  document: CatalogDocument | null;
+  issues: CatalogDocumentRecoveryIssue[];
+} {
+  if (value === undefined || value === null) return { document: null, issues: [] };
+  const parsedV2 = catalogDocumentV2Schema.safeParse(value);
+  if (parsedV2.success) {
+    const normalized = uniqueSections(parsedV2.data.sections as CatalogDocumentSection[]);
+    return {
+      document: normalized.sections.length
+        ? { ...parsedV2.data, sections: normalized.sections } as CatalogDocumentV2
+        : null,
+      issues: normalized.issues,
+    };
+  }
+  const parsedV1 = catalogDocumentV1Schema.safeParse(value);
+  if (parsedV1.success) {
+    const normalized = uniqueSections(parsedV1.data.sections as CatalogDocumentSection[]);
+    return {
+      document: normalized.sections.length
+        ? { ...parsedV1.data, sections: normalized.sections } as CatalogDocumentV1
+        : null,
+      issues: normalized.issues,
+    };
+  }
+  return {
+    document: null,
+    issues: [{
+      code: "invalid_document",
+      message: "Dokumen katalog perlu dipulihkan. Data kompatibilitas dipakai agar isi katalog tetap tersedia.",
+    }],
+  };
 }
 
 export function parseCatalogDocument(value: unknown): CatalogDocument | null {
-  const parsedV2 = catalogDocumentV2Schema.safeParse(value);
-  if (parsedV2.success) {
-    const sections = uniqueSections(parsedV2.data.sections as CatalogDocumentSection[]);
-    return sections.length ? { ...parsedV2.data, sections } as CatalogDocumentV2 : null;
-  }
-  const parsedV1 = catalogDocumentV1Schema.safeParse(value);
-  if (!parsedV1.success) return null;
-  const sections = uniqueSections(parsedV1.data.sections as CatalogDocumentSection[]);
-  return sections.length ? { ...parsedV1.data, sections } as CatalogDocumentV1 : null;
+  return inspectCatalogDocument(value).document;
 }
 
 function uniqueKnownSections(values: unknown): CanvasSectionId[] {

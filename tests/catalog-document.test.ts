@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {
   createCatalogDocumentFromLegacyTheme,
   hydrateThemeFromCatalogDocument,
+  inspectCatalogDocument,
   parseCatalogDocument,
   themeWithCatalogDocumentFromLegacy,
 } from "../src/lib/catalog-document";
@@ -53,7 +54,18 @@ assert.equal(migratedV1.color_theme, "minimal_slate", "v1 migration keeps the le
 
 assert.equal(parseCatalogDocument({ version: 3, sections: [] }), null);
 assert.equal(
+  inspectCatalogDocument({ version: 3, sections: [] }).issues[0]?.code,
+  "invalid_document",
+  "invalid persisted documents produce a safe recovery diagnostic"
+);
+assert.equal(
   parseCatalogDocument({ version: 2, theme: document.theme, sections: [{ id: "bad", type: "not-a-section", visible: true, config: {} }] }),
   null,
 );
+const duplicateRecovery = inspectCatalogDocument({
+  ...document,
+  sections: [document.sections[0], { ...document.sections[0], id: "another-id" }],
+});
+assert.equal(duplicateRecovery.document?.sections.length, 1);
+assert.equal(duplicateRecovery.issues[0]?.code, "duplicate_section_type");
 console.log("✅ Versioned catalog documents migrate legacy order/config safely and keep stable section/block IDs");
