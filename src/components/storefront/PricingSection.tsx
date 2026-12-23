@@ -67,26 +67,22 @@ const PLAN_DETAILS: Record<
     name: "Business",
     price: "Rp 299rb",
     priceLabel: "Harga mulai untuk setup satu kali; bukan total akhir atau biaya bulanan server.",
-    tagline: "Dibantu menyiapkan katalog agar siap dipakai.",
+    tagline: "Setup satu kali, dibantu sampai siap.",
     features: [
-      "Bantuan setup awal dan input katalog sesuai scope yang disepakati",
-      "Warna, susunan halaman, dan identitas brand disiapkan bersama",
-      "Akses admin untuk mengubah produk, foto, harga, varian, status siap/PO, dan waktu persiapan sendiri",
-      "Katalog siap dibagikan dengan alur WhatsApp setelah layanan produksi siap",
-      "Jika layanan produksi dibuka, server bersama dikelola Catalove; biaya rutinnya disepakati terpisah. Domain khusus opsional",
+      "Isi awal produk sesuai penawaran",
+      "Warna, halaman, dan identitas brand",
+      "Pemilik bisa mengubah katalog sendiri",
     ],
   },
   enterprise: {
     name: "Enterprise",
     price: "Rp 799rb",
     priceLabel: "Harga mulai untuk setup satu kali; bukan total akhir atau biaya bulanan server.",
-    tagline: "Pendampingan dan branding khusus sesuai kebutuhan brand.",
+    tagline: "Pendampingan dan branding sesuai kebutuhan.",
     features: [
-      "Semua bantuan setup Business sesuai scope yang disepakati",
-      "Kurasi katalog awal berdasarkan materi yang kamu sediakan",
-      "Penyesuaian branding dan konten dirinci sebelum pengerjaan",
-      "Timeline, jumlah revisi, dan serah-terima disepakati tertulis",
-      "Jika layanan produksi dibuka, server bersama dikelola Catalove; biaya rutinnya disepakati terpisah. Domain khusus opsional",
+      "Termasuk bantuan setup Business",
+      "Kurasi produk dan penyesuaian brand",
+      "Ruang lingkup, revisi, dan jadwal tertulis",
     ],
   },
 };
@@ -124,7 +120,7 @@ export function PricingSection({
   const pricingCfg = settings.theme_config?.section_configs?.pricing;
   const headingText = pricingCfg?.title ?? "Paket & Skema";
   const subtitleText = pricingCfg?.subtitle ??
-    "Coba demo tanpa biaya. Untuk setup atau branding, tanyakan lewat WhatsApp sebelum ada biaya tertulis.";
+    "Coba editor dengan produk contoh. Aktifkan Pro untuk katalog publik.";
 
   const updatePricingConfig = (field: "title" | "subtitle", value: string) => {
     const activeTheme = settings.theme_config || DEFAULT_THEME_CONFIG;
@@ -181,61 +177,26 @@ export function PricingSection({
           )}
         </div>
 
-        <aside className="grid min-w-0 gap-4 rounded-3xl bg-[var(--storefront-surface)] p-5 text-sm sm:grid-cols-[auto_1fr] sm:items-start sm:p-7" aria-label="Status layanan dan penjelasan biaya">
-          <span className="inline-flex w-fit max-w-full items-center rounded-full bg-[var(--storefront-background)] px-3.5 py-1.5 text-xs font-semibold text-[var(--storefront-accent)]">Preview · belum menerima order produksi</span>
-          <div className="min-w-0 space-y-2 text-[var(--storefront-ink)]">
-            <p className="font-semibold">Belum ada pembayaran atau tagihan sekarang.</p>
-            <p className="leading-relaxed opacity-80">Demo bisa dijelajahi, tetapi katalog klien dan pesanan sungguhan belum dibuka. Tombol WhatsApp hanya untuk bertanya; kami belum menerima pembayaran untuk layanan produksi.</p>
-          </div>
+        <aside className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-[var(--storefront-surface)] px-4 py-3 text-sm text-[var(--storefront-ink)]" aria-label="Status layanan">
+          <span className="font-semibold text-[var(--storefront-accent)]">Preview</span>
+          <p>Demo privat tersedia. Pro belum bisa dibeli; WhatsApp hanya untuk bertanya.</p>
         </aside>
 
-        <section
-          aria-labelledby="fee-summary-heading"
-          className="space-y-6 border-y border-black/[0.05] dark:border-white/[0.07] py-7 sm:py-9"
-        >
-          <div className="max-w-2xl min-w-0 space-y-2">
-            <h3 id="fee-summary-heading" className="break-words font-serif text-2xl font-medium text-[var(--storefront-ink)] sm:text-3xl">
-              Rincian biayanya sebelum kamu setuju.
-            </h3>
-            <p className="text-sm sm:text-base leading-relaxed text-[var(--storefront-ink)] opacity-80">
-              Belum ada tagihan sekarang. Kalau layanan produksi nanti dibuka, semua nominal dan tanggalnya disepakati tertulis lebih dulu.
-            </p>
-          </div>
-          <dl className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="min-w-0 space-y-1.5">
-              <dt className="text-xs font-semibold uppercase tracking-wide text-[var(--storefront-accent)]">Sekarang</dt>
-              <dd className="text-lg font-semibold text-[var(--storefront-ink)]">Rp0</dd>
-              <dd className="text-sm leading-relaxed text-[var(--storefront-ink)] opacity-80">Demo untuk dijelajahi. Belum ada pembayaran, akun Free baru, atau order produksi.</dd>
-            </div>
-            <div className="min-w-0 space-y-1.5">
-              <dt className="text-xs font-semibold uppercase tracking-wide text-[var(--storefront-accent)]">Setup katalog</dt>
-              <dd className="text-lg font-semibold text-[var(--storefront-ink)]">Mulai Rp299rb / Rp799rb</dd>
-              <dd className="text-sm leading-relaxed text-[var(--storefront-ink)] opacity-80">Biaya pekerjaan satu kali. Harga akhir mengikuti produk, branding, dan revisi yang ditulis di penawaran.</dd>
-            </div>
-            <div className="min-w-0 space-y-1.5">
-              <dt className="text-xs font-semibold uppercase tracking-wide text-[var(--storefront-accent)]">Layanan bulanan</dt>
-              <dd className="text-lg font-semibold text-[var(--storefront-ink)]">Rp47.000 / bulan</dd>
-              <dd className="text-sm leading-relaxed text-[var(--storefront-ink)] opacity-80">Harga awal Pro untuk menerbitkan katalog. Pembayaran dibuka sesuai status checkout. Catalove yang membayar provider.</dd>
-            </div>
-            <div className="min-w-0 space-y-1.5">
-              <dt className="text-xs font-semibold uppercase tracking-wide text-[var(--storefront-accent)]">Domain khusus</dt>
-              <dd className="text-lg font-semibold text-[var(--storefront-ink)]">Opsional</dd>
-              <dd className="text-sm leading-relaxed text-[var(--storefront-ink)] opacity-80">Biaya registrasi, perpanjangan, dan pihak yang membayar dicantumkan terpisah jika dipilih.</dd>
-            </div>
-          </dl>
-          <p className="border-l-2 border-[var(--storefront-accent)]/50 pl-4 text-sm leading-relaxed text-[var(--storefront-ink)]">
-            <strong>Total sebelum aktif:</strong> setup satu kali + layanan bulanan yang disepakati + domain atau pekerjaan tambahan bila dipilih. Tagihan rutin baru mulai pada tanggal layanan aktif yang kamu setujui.
-          </p>
-        </section>
+        <div id="fee-summary-heading" className="flex flex-wrap gap-x-5 gap-y-2 border-y border-black/[0.05] py-4 text-sm text-[var(--storefront-ink)] dark:border-white/[0.07]" aria-label="Ringkasan harga">
+          <span><strong>Gratis</strong> · preview lokal</span>
+          <span><strong>Pro Rp47.000/bulan</strong> · belum tersedia</span>
+          <span><strong>Setup</strong> · mulai Rp299rb / Rp799rb</span>
+          <span>Domain khusus opsional</span>
+        </div>
 
-        <div className="grid gap-5 md:grid-cols-3 items-stretch">
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4 items-stretch">
           <article className="flex min-w-0 flex-col justify-between rounded-2xl bg-[var(--storefront-surface)] p-6 sm:p-8">
             <div className="space-y-4">
               <p className="text-xs font-semibold text-[var(--storefront-accent)]">Mulai tanpa biaya</p>
               <h3 className="font-serif text-2xl font-medium text-[var(--storefront-ink)]">Gratis</h3>
-              <p className="text-sm leading-relaxed text-[var(--storefront-ink)] opacity-80">Coba editor tanpa akun dengan produk contoh. Draft hanya tersimpan di browser ini tanpa iklan pihak ketiga di tokomu.</p>
+              <p className="text-sm leading-relaxed text-[var(--storefront-ink)] opacity-80">Coba tanpa akun dengan produk contoh. Draft tersimpan di browser ini, tanpa iklan.</p>
               <ul className="space-y-3 text-sm text-[var(--storefront-ink)] opacity-90">
-                {["Pilih tema dan susun desain dengan produk contoh", "Draft tersimpan di browser ini", "Pro membuka produk nyata, unggah foto, dan tautan publik"].map((feature) => (
+                {["Ubah tampilan katalog contoh", "Produk nyata dan tautan publik perlu Pro"].map((feature) => (
                   <li key={feature} className="flex items-start gap-2.5"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--storefront-accent)]" /><span className="min-w-0 break-words">{feature}</span></li>
                 ))}
               </ul>
@@ -249,6 +210,16 @@ export function PricingSection({
               </Link>
               <Link href="/admin/checkout" className="touch-target rounded-full bg-[var(--storefront-background)] px-5 py-3.5 text-center text-sm font-semibold">Lihat Pro Rp47.000/bulan</Link>
             </div>
+          </article>
+
+          <article className="flex min-w-0 flex-col justify-between rounded-2xl bg-[var(--storefront-surface)] p-6 sm:p-8">
+            <div className="space-y-4">
+              <p className="text-xs font-semibold text-[var(--storefront-accent)]">Untuk katalog publik</p>
+              <h3 className="font-serif text-2xl font-medium text-[var(--storefront-ink)]">Pro</h3>
+              <p className="font-serif text-3xl font-semibold tabular-nums text-[var(--storefront-ink)]">Rp47.000<span className="font-sans text-sm font-normal"> / bulan</span></p>
+              <p className="text-sm leading-relaxed text-[var(--storefront-ink)] opacity-80">Untuk produk nyata, foto produk, dan tautan katalog yang bisa dibagikan. Pembelian belum tersedia.</p>
+            </div>
+            <Link href="/admin/checkout" className="touch-target mt-8 inline-flex min-h-12 items-center justify-center rounded-full bg-[var(--storefront-background)] px-5 py-3.5 text-sm font-semibold">Detail Pro</Link>
           </article>
 
           {(["business", "enterprise"] as CatalovePlanId[]).map((plan) => {

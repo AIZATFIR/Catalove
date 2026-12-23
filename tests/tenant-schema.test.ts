@@ -27,6 +27,7 @@ assert.deepEqual(migrationFiles, [
   "202612080008_expired_pro_catalog_cleanup.sql",
   "202612080009_atomic_product_create.sql",
   "202612080010_preserve_catalog_variants.sql",
+  "202612080011_pro_catalog_write_policies.sql",
 ]);
 const migration = readFileSync(join(root, "supabase/migrations/202611260001_store_tenants.sql"), "utf8");
 const demoMigration = readFileSync(join(root, "supabase/migrations/202611260002_seed_catalove_demo_catalog.sql"), "utf8");

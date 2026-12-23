@@ -33,7 +33,7 @@ import {
   validateProductFormInput,
 } from "@/lib/admin/product-edit";
 import { flushBusinessSettings, readBusinessSettings, saveBusinessSettings } from "@/lib/business-settings";
-import { assignProductOrderPath, getEnabledOrderPaths, toggleEnabledOrderPath } from "@/lib/order-paths";
+import { assignProductOrderPath } from "@/lib/order-paths";
 import type { WorkflowMode } from "@/types/catalove";
 
 interface UploadedImageItem {
@@ -69,7 +69,6 @@ export default function NewProductDraftPage() {
   const [compareAtPrice, setCompareAtPrice] = useState<string>("");
   const [orderPath, setOrderPath] = useState<WorkflowMode>(() => settings.workflow_mode || "whatsapp_direct");
   const [hasChosenOrderPath, setHasChosenOrderPath] = useState(false);
-  const [enabledOrderPaths, setEnabledOrderPaths] = useState<WorkflowMode[]>(() => getEnabledOrderPaths(settings));
   const [externalCheckoutUrl, setExternalCheckoutUrl] = useState("");
   const [leadTime, setLeadTime] = useState<number>(0);
   const [flavorNotesStr, setFlavorNotesStr] = useState("");
@@ -81,13 +80,6 @@ export default function NewProductDraftPage() {
   const [aiLoading, setAiLoading] = useState(false);
 
   useEffect(() => {
-    setEnabledOrderPaths(getEnabledOrderPaths(settings));
-    if (!hasChosenOrderPath) {
-      setOrderPath(settings.workflow_mode || "whatsapp_direct");
-    }
-  }, [settings, hasChosenOrderPath]);
-
-  useEffect(() => {
     cakeService.getCategories().then((cats) => {
       setCategories(cats);
       if (cats.length > 0) {
@@ -96,16 +88,9 @@ export default function NewProductDraftPage() {
     });
   }, []);
 
-  const handleEnablePathForStore = async (pathToEnable: WorkflowMode) => {
-    const latest = readBusinessSettings();
-    const updated = getEnabledOrderPaths(latest).includes(pathToEnable)
-      ? latest
-      : toggleEnabledOrderPath(latest, pathToEnable);
-    saveBusinessSettings(updated);
-    await flushBusinessSettings();
-    setEnabledOrderPaths(getEnabledOrderPaths(updated));
-    setFeedbackMessage("Alur pembelian diaktifkan untuk toko.");
-  };
+  useEffect(() => {
+    if (!hasChosenOrderPath) setOrderPath(settings.workflow_mode || "whatsapp_direct");
+  }, [hasChosenOrderPath, settings.workflow_mode]);
 
   const handleQuickAddCategory = async () => {
     if (!newCategoryName.trim()) return;
@@ -413,10 +398,10 @@ export default function NewProductDraftPage() {
         </Link>
         <div>
           <h1 className="font-serif text-2xl font-bold text-cocoa-950 dark:text-white">
-            Tambah Produk Baru
+            Tambah produk
           </h1>
           <p className="text-xs text-cocoa-600 dark:text-stone-300">
-            Isi nama, kategori, deskripsi, harga, dan upload foto produk.
+            Foto, nama, harga, lalu pilih cara pesan.
           </p>
         </div>
       </div>
@@ -432,7 +417,7 @@ export default function NewProductDraftPage() {
       <div className="rounded-3xl bg-white dark:bg-[#211B19] border border-caramel-200/80 dark:border-white/10 shadow-soft p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
           <label className="text-xs font-bold uppercase tracking-wider text-cocoa-900 dark:text-[#FAF4EE] block">
-            1. Foto Produk ({images.length} foto dipilih)
+            Foto produk{images.length ? ` · ${images.length}` : ""}
           </label>
           <span className="text-[11px] text-cocoa-500 dark:text-[#C5B5A8]">
             Pilih satu foto utama
@@ -440,13 +425,13 @@ export default function NewProductDraftPage() {
         </div>
 
         {/* Upload Zone */}
-        <label className="touch-target border-2 border-dashed border-caramel-300 dark:border-white/20 hover:border-caramel-500 rounded-2xl p-6 flex flex-col items-center justify-center cursor-pointer bg-vanilla-50/60 dark:bg-white/5 hover:bg-butter-50 dark:hover:bg-white/10 transition-all text-center">
-          <MotionIcon icon={UploadCloud} size={32} className="mb-2 text-caramel-600 dark:text-[#D1A686]" />
-          <span className="font-bold text-xs text-cocoa-900 dark:text-[#FAF4EE]">
-            Sentuh untuk Pilih Foto dari Galeri HP / Kamera
+        <label className="touch-target min-h-36 border-2 border-dashed border-caramel-300 dark:border-white/20 hover:border-caramel-500 rounded-2xl p-6 flex flex-col items-center justify-center cursor-pointer bg-vanilla-50/60 dark:bg-white/5 hover:bg-butter-50 dark:hover:bg-white/10 transition-all text-center">
+          <MotionIcon icon={UploadCloud} size={36} className="mb-2 text-caramel-600 dark:text-[#D1A686]" />
+          <span className="font-semibold text-base text-cocoa-900 dark:text-[#FAF4EE]">
+            Tambah foto
           </span>
           <span className="text-[11px] text-cocoa-500 dark:text-[#C5B5A8] mt-1">
-            Bisa pilih 1 hingga 10 foto sekaligus
+            Pilih dari galeri atau kamera · hingga 10 foto
           </span>
           <input
             type="file"
@@ -559,23 +544,67 @@ export default function NewProductDraftPage() {
       {/* SECTION 2: PRODUCT DATA FORM */}
       <div className="rounded-3xl bg-white dark:bg-[#211B19] border border-caramel-200/80 dark:border-white/10 shadow-soft p-5 sm:p-6 space-y-4">
         <label className="text-xs font-bold uppercase tracking-wider text-cocoa-900 dark:text-[#FAF4EE] block border-b border-caramel-100 dark:border-white/10 pb-2">
-          2. Informasi Produk
+          Produk
         </label>
 
         {/* Name */}
         <div className="space-y-1">
-          <label className="block text-xs font-bold text-cocoa-800 dark:text-stone-200">
-            Nama Produk <span className="text-rose-500">*</span>
+          <label className="block text-sm font-semibold text-cocoa-800 dark:text-stone-200">
+            Nama produk <span className="text-rose-500">*</span>
           </label>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Contoh: Linen Oversized Shirt / Paket Branding / Signature Cake"
+            placeholder="Contoh: Buket bunga pastel"
             required
-            className="w-full px-4 py-2.5 rounded-2xl bg-vanilla-50 dark:bg-[#2C2421] border border-caramel-300 dark:border-white/15 text-xs font-semibold text-cocoa-900 dark:text-stone-100 focus:outline-none focus:border-caramel-600"
+            className="w-full min-h-14 px-4 py-3 rounded-2xl bg-vanilla-50 dark:bg-[#2C2421] border border-caramel-300 dark:border-white/15 text-base font-semibold text-cocoa-900 dark:text-stone-100 focus:outline-none focus:border-caramel-600"
           />
         </div>
+
+        <div className="space-y-1">
+          <label className="block text-sm font-semibold text-cocoa-800 dark:text-stone-200">
+            Harga ({currencySymbol}) <span className="text-rose-500">*</span>
+          </label>
+          <input
+            type="number"
+            min="1000"
+            step="1000"
+            inputMode="numeric"
+            value={basePrice || ""}
+            onChange={(e) => setBasePrice(Math.max(0, Number(e.target.value)))}
+            placeholder="Contoh: 85000"
+            required
+            className="w-full min-h-14 px-4 py-3 rounded-2xl bg-vanilla-50 dark:bg-[#2C2421] border border-caramel-300 dark:border-white/15 text-base font-semibold tabular-nums text-cocoa-900 dark:text-stone-100 focus:outline-none focus:border-caramel-600"
+          />
+        </div>
+
+        <div className="space-y-1">
+          <label htmlFor="new-product-order-path" className="block text-sm font-semibold text-cocoa-800 dark:text-stone-200">
+            Cara pesan
+          </label>
+          <select
+            id="new-product-order-path"
+            value={orderPath}
+            onChange={(e) => {
+              setHasChosenOrderPath(true);
+              setOrderPath(e.target.value as WorkflowMode);
+            }}
+            className="w-full min-h-14 px-4 py-3 rounded-2xl bg-vanilla-50 dark:bg-[#2C2421] border border-caramel-300 dark:border-white/20 text-base font-semibold text-cocoa-900 dark:text-stone-100 focus:outline-none focus:border-caramel-600"
+          >
+            {PRODUCT_ORDER_PATH_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <details className="group rounded-2xl border border-caramel-200/80 dark:border-white/10 bg-vanilla-50/50 dark:bg-white/[0.03] p-4">
+          <summary className="min-h-11 flex cursor-pointer items-center justify-between gap-3 font-semibold text-sm text-cocoa-900 dark:text-stone-100">
+            Rincian produk <span className="text-xs font-normal text-cocoa-500 dark:text-stone-400">Opsional</span>
+          </summary>
+          <div className="mt-4 space-y-4">
 
         {/* Tagline & Badge */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -605,23 +634,8 @@ export default function NewProductDraftPage() {
           </div>
         </div>
 
-        {/* Base Price & Compare At Price */}
+        {/* Comparison price */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="space-y-1">
-            <label className="block text-xs font-bold text-cocoa-800 dark:text-stone-200">
-              Harga Dasar ({currencySymbol}) <span className="text-rose-500">*</span>
-            </label>
-            <input
-              type="number"
-              min="1000"
-              step="1000"
-              value={basePrice || ""}
-              onChange={(e) => setBasePrice(Math.max(0, Number(e.target.value)))}
-              placeholder="Contoh: 185000"
-              required
-              className="w-full px-4 py-2.5 rounded-2xl bg-vanilla-50 dark:bg-[#2C2421] border border-caramel-300 dark:border-white/15 text-xs font-bold tabular-nums text-cocoa-900 dark:text-stone-100 focus:outline-none focus:border-caramel-600"
-            />
-          </div>
           <div className="space-y-1">
             <label className="block text-xs font-bold text-cocoa-800 dark:text-stone-200">
               Harga Coret / Sebelum Diskon (Opsional)
@@ -636,49 +650,6 @@ export default function NewProductDraftPage() {
               className="w-full px-4 py-2.5 rounded-2xl bg-vanilla-50 dark:bg-[#2C2421] border border-caramel-300 dark:border-white/15 text-xs tabular-nums text-cocoa-900 dark:text-stone-100 focus:outline-none focus:border-caramel-600"
             />
           </div>
-        </div>
-
-        <div className="space-y-1.5">
-          <label
-            htmlFor="new-product-order-path"
-            className="block text-xs font-bold text-cocoa-800 dark:text-stone-200"
-          >
-            Alur utama produk
-          </label>
-          <select
-            id="new-product-order-path"
-            value={orderPath}
-            onChange={(e) => {
-              setHasChosenOrderPath(true);
-              setOrderPath(e.target.value as WorkflowMode);
-            }}
-            className="w-full px-3 py-2.5 rounded-2xl bg-vanilla-50 dark:bg-[#2C2421] border border-caramel-300 dark:border-white/20 text-xs font-semibold text-cocoa-900 dark:text-stone-100 focus:outline-none focus:border-caramel-600"
-          >
-            {PRODUCT_ORDER_PATH_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-                {!enabledOrderPaths.includes(option.value) ? " (belum aktif di toko)" : ""}
-              </option>
-            ))}
-          </select>
-          {!enabledOrderPaths.includes(orderPath) ? (
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-2.5 text-[11px] text-amber-900 dark:text-amber-200 space-y-1">
-              <p>
-                Alur ini belum aktif di pengaturan toko. Saat produk disimpan, alur ini akan ikut diaktifkan untuk toko.
-              </p>
-              <button
-                type="button"
-                onClick={() => void handleEnablePathForStore(orderPath)}
-                className="font-semibold underline underline-offset-4 hover:opacity-80"
-              >
-                Aktifkan di toko sekarang
-              </button>
-            </div>
-          ) : (
-            <p className="text-[11px] text-cocoa-500 dark:text-stone-400">
-              Produk ini memiliki satu alur utama. Tujuan checkout eksternal tetap diatur terpisah di bawah.
-            </p>
-          )}
         </div>
 
         <ExternalCheckoutUrlField value={externalCheckoutUrl} onChange={setExternalCheckoutUrl} />
@@ -910,6 +881,8 @@ export default function NewProductDraftPage() {
             ))}
           </div>
         </div>
+          </div>
+        </details>
       </div>
 
       {/* Action Buttons */}
@@ -918,10 +891,10 @@ export default function NewProductDraftPage() {
           type="button"
           onClick={() => void handleSave()}
           isLoading={isSubmitting}
-          className="w-full sm:flex-1 py-3.5"
+          className="min-h-14 w-full sm:flex-1 py-4 text-base"
         >
           <CheckCircle2 className="w-4 h-4 mr-1.5" />
-          <span>Terbitkan Sekarang ke Toko</span>
+          <span>Terbitkan produk</span>
         </Button>
 
         <Button
@@ -929,7 +902,7 @@ export default function NewProductDraftPage() {
           variant="outline"
           onClick={() => void handleSaveDraft()}
           isLoading={isSubmitting}
-          className="w-full sm:w-auto px-6 py-3.5"
+          className="min-h-12 w-full sm:w-auto px-6 py-3.5"
         >
           <span>Simpan Sebagai Draf</span>
         </Button>

@@ -2,7 +2,7 @@
 
 ## What this project is
 
-Catalove is a self-service digital catalog for small sellers who have multiple products, variants, preorder/custom details, or an existing audience on social media. A seller shares one stable Catalove link from Instagram, WhatsApp, Linktree, or other channels. The seller updates products and catalog presentation themselves; Catalove does not promise to generate traffic.
+Catalove is a self-service digital catalog link for local and social sellers who have multiple products, variants, preorder/custom details, or an existing audience on social media. A seller shares one stable Catalove link from Instagram, WhatsApp, Linktree, or other channels, adds products from a phone and routes buyers to WhatsApp or their existing checkout. The seller and buyer arrange local pickup/delivery/courier directly; Catalove does not provide courier dispatch, take a marketplace transaction commission, or promise to generate traffic.
 
 The product has two related experiences:
 
@@ -14,6 +14,9 @@ SofizCake is a separate project and must not be changed while working in this re
 ## Product direction
 
 - Keep first use simple: choose a starting catalog, add products, pick how buyers should continue, share one link.
+- Foreground photo, product name, price and one primary buyer path. Keep variants, prep time, category, custom fields and presentation controls available as optional details. Use large touch targets, short labels and labeled icons.
+- Free remains private sample preview with local draft only. Real products and public sharing require active Pro at Rp47.000/month; do not replace this with a free public plan.
+- Area-based marketplace discovery is a future opt-in possibility after standalone catalog and seller flows are reliable. It is not current scope.
 - A seller can enable more than one buyer path. A path is the product's process and destination, not only “WhatsApp on/off.” Examples: ask for a quote in WhatsApp, preorder with a requested date then confirm in WhatsApp, direct product inquiry, or an external checkout.
 - Each product has one clear primary action selected from the store's enabled paths. Additional contact links may be secondary. Never present a WhatsApp handoff as a paid, booked, accepted, or confirmed order.
 - Give sellers real control over product fields, imagery, brand colors, typography, supported layouts, sections, text blocks, and section order. The page editor is structured and responsive; do not create a brittle arbitrary x/y canvas.
@@ -78,4 +81,4 @@ For a full takeover across the remaining catalog build, start with the [Catalove
 3. Write a failing regression test for a confirmed behavior gap, implement the smallest fix, then run the relevant test, lint, and build checks.
 4. Inspect on a phone-sized and desktop viewport. Verify settings survive reload where persistence is intended and that errors remain visible when saves fail.
 5. Update the roadmap checkboxes/status and note any release blocker in `docs/product/`.
-6. Stop before deployment or remote database changes; report what needs live verification separately.
+6. Deployment is authorized after verification by the project owner. Confirm Git branch/remote and Vercel project before pushing; report live database, payment and production readiness separately from a successful preview deployment.

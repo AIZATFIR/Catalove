@@ -1,12 +1,12 @@
 # Catalove Catalog Creator — PRD
 
-**Status:** Draft for product-owner review  
-**Date:** 8 December 2026  
+**Status:** Active product direction; implementation and live readiness still being verified
+**Date:** 23 December 2026
 **Scope:** Make the existing Catalove storefront editor and product setup a dependable, self-serve catalog creator. This is a product specification, not a claim that production hosting or live order intake is ready.
 
 ## 1. Product intent
 
-Catalove gives social sellers one catalog link they can keep current themselves. A seller can share it from Instagram, WhatsApp, or another channel; buyers browse real products and move into the seller's chosen order path with useful details already selected. The seller can change the catalog from a phone without asking a developer to edit a website or regenerate a PDF.
+Catalove gives social sellers one catalog link they can keep current themselves. A seller can share it in an Instagram/TikTok bio, WhatsApp, or another channel; buyers browse real products and move into the seller's chosen order path with useful details already selected. The seller can add products and change photos, prices, variants or availability from a phone without asking a developer to edit a website or regenerate a PDF.
 
 Catalove does not promise to generate traffic. The initial value is reducing friction and stale information for people who have already discovered the seller. WhatsApp remains the default handoff because many custom and preorder purchases need a conversation; other flows can be enabled when a seller uses them.
 
@@ -18,6 +18,8 @@ Catalove does not promise to generate traffic. The initial value is reducing fri
 4. **The editor protects the published catalog.** Unsaved edits, saving state, errors, undo, and preview/published state must be visible.
 5. **Flexible structure, constrained layout.** Sellers can add, reorder, hide, edit, and remove content blocks; responsive rules prevent arbitrary positioning from breaking mobile layouts.
 6. **Costs and responsibility are explicit.** Storage, external media, order persistence, uptime, and licensing are not represented as unlimited or automatically solved.
+7. **First use is fast and obvious.** Use large, familiar controls with short labels. Ask for the few details needed to publish first; keep optional product fields and brand controls one tap away.
+8. **Catalove is not a marketplace or courier.** Sellers may agree local pickup, delivery, courier cost, custom work or payment directly with a buyer. Catalove does not add marketplace commission or promise delivery coverage.
 
 ## 2. Users and jobs
 
@@ -43,9 +45,22 @@ These examples are product patterns, not a claim that every UMKM has the same ne
 
 ## 3. Positioning and boundaries
 
-**Position:** an editable social-selling catalog with flexible order handoffs, more product-aware than a link list or PDF and lighter than a full commerce/fulfillment suite.
+**Position:** a self-serve social-selling catalog link with clear product choices and flexible order handoffs, more useful than a link list or PDF and lighter than marketplace onboarding or a full commerce/fulfillment suite.
 
-**Not in the first creator MVP:** traffic generation, ads, payment processing, automatic stock decrement, a full order-management/fulfillment board, custom domain provisioning, arbitrary code/CSS, pixel-perfect free positioning, or guaranteed production uptime. These may become separate roadmap decisions after seller validation and infrastructure readiness.
+**Not in the first creator MVP:** traffic generation, ads, payment processing for a seller's buyers, automatic stock decrement, a full order-management/fulfillment board, area-based marketplace discovery, courier dispatch, custom domain provisioning, arbitrary code/CSS, pixel-perfect free positioning, or guaranteed production uptime. Area-based discovery may be researched after the catalog and seller workflow are reliable.
+
+## 3.1 Seller setup and product entry UX
+
+The seller's first useful task is to make a product card, not learn a website builder. The setup path should:
+
+1. Start from a clear **Tambah produk** action with a large photo-picker target that works with a phone gallery or camera.
+2. Ask for **photo, product name and price** first. These are enough to make a useful preview card.
+3. Offer an obvious buyer path: **Chat WhatsApp**, **Pre-order/custom**, **Pilih beberapa produk**, or **Checkout yang sudah dipakai**. The seller can select more than one store path and choose the primary one per product.
+4. Keep category, variants, preparation time, pickup/delivery notes, custom questions, tags and extra specifications under **Rincian produk**. Reveal only fields relevant to the chosen path where practical.
+5. Save and show the preview immediately, then lead into adding the next product or choosing a catalog style. Explain that changes stay in the private draft until the seller publishes.
+6. Use consistent large buttons and short text. Every icon-only control needs an accessible name and a tooltip/help label; destructive actions require clear recovery/confirmation.
+
+Do not promise a “3 minute setup” until observed timing with independent sellers supports that claim. Track the task separately for a first product and for a populated catalog.
 
 WhatsApp is a handoff to the seller's own account. Catalove should not say it processes or confirms a sale when it only pre-fills and opens a message. A buyer's handoff must explain what will happen next.
 
@@ -195,7 +210,7 @@ For drag-and-drop, the current official dnd-kit React docs describe sensors and 
 
 ### Post-MVP, gated by seller evidence and production readiness
 
-- Automatic stock reservations/decrement, capacity calendar enforcement, cart/payment, order status pages, staff roles, analytics, ad placement, custom domains, audio file uploads, and more design controls.
+- Automatic stock reservations/decrement, capacity calendar enforcement, Catalove buyer payment, order status pages, staff roles, analytics, ad placement, area-based marketplace discovery, custom domains, audio file uploads, and more design controls.
 - Production order intake requires verified owner authentication/recovery, current migrations, tenant isolation, backups/recovery, deployed order round-trip, privacy/terms/retention, monitoring and support process. Preview Supabase Free is not an acceptable production promise.
 
 ## 8. Acceptance criteria

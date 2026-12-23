@@ -74,6 +74,19 @@ begin
   assert (select name from public.product_variants where id = saved_variant) = 'Medium';
   assert (select price from public.product_variants where id = saved_variant) = 2000;
 
+  set local role authenticated;
+  assert exists (select 1 from public.products where id = 'pro-test-product');
+  update public.products set name = 'Direct edit' where id = 'pro-test-product';
+  get diagnostics affected = row_count;
+  assert affected = 0;
+  begin
+    insert into public.product_availability (store_id, product_id, availability_date, status)
+    values (pro_store_id,'pro-test-product',current_date,'sold_out');
+    raise sqlstate 'P1234' using message = 'Browser wrote a paid catalog directly';
+  exception when insufficient_privilege then null;
+  end;
+  reset role;
+
   select catalog_revision into settings_revision from public.business_settings where store_id = pro_store_id;
   update public.business_settings set store_tagline = 'Versi terbaru'
     where store_id = pro_store_id and catalog_revision = settings_revision;

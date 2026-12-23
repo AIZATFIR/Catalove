@@ -151,5 +151,6 @@ echo "✅ Catalove migrations, demo catalog, legacy backfill, RLS, quotas, tenan
   cat "$repo_root/supabase/migrations/202612080008_expired_pro_catalog_cleanup.sql"
   cat "$repo_root/supabase/migrations/202612080009_atomic_product_create.sql"
   cat "$repo_root/supabase/migrations/202612080010_preserve_catalog_variants.sql"
+  cat "$repo_root/supabase/migrations/202612080011_pro_catalog_write_policies.sql"
   cat "$repo_root/supabase/tests/pro_store_access.sql"
 } | docker exec -i "$container_name" psql -U postgres -v ON_ERROR_STOP=1

@@ -6,11 +6,11 @@
 
 ## The goal
 
-Build Catalove into a dependable, self-service catalog standard for sellers who need more room and control than a social bio link or a PDF, but do not need to commission a custom website for every update.
+Build Catalove into the dependable, easy-to-edit catalog link sellers can put in their social bio. It should feel more useful than a PDF or link list and much lighter to set up than commissioning a website or joining a marketplace.
 
-A seller should be able to make a polished, trustworthy catalog for many products, variants, made-to-order items, preorders, custom requests, and products that do not fit a conventional marketplace checkout. They share one stable link on social media or in chat, update the catalog themselves, and help an already-interested buyer choose how to continue.
+A seller should be able to start with a few taps, add many products and variants from a phone, choose how each product is sold, and publish one stable link. Buyers browse the current catalog, choose what they want, and continue in WhatsApp or a seller's existing checkout. This is especially useful for local and made-to-order sellers whose delivery, price, quantity, date, or custom details are agreed directly with the buyer. Catalove does not take a marketplace commission or arrange courier service; seller and buyer agree those details themselves.
 
-Catalove's first job is **usefulness and trust**: make product information clear, make routine catalog edits possible without a coder, preserve a seller's control, and help buyers send a useful inquiry. Catalove does not create social traffic or promise more sales. Traffic still comes from the seller's existing channels, recommendations, or other campaigns.
+Catalove's first job is **usefulness and trust**: remove the work of repeatedly sending PDFs and answering the same product questions, make routine edits possible without a coder, and help buyers send a useful inquiry. Catalove does not create social traffic or promise more sales. Traffic still comes from the seller's existing channels, recommendations, or other campaigns.
 
 ## Owner's words and specific intent
 
@@ -21,6 +21,12 @@ The following short excerpts are kept in the owner's own wording. They are sourc
 > “gausah juga bikin web baru panggil SE dan harus tiap ada saran dikit manggil codernya. revisi trs. usernya punya kontrol interface”
 
 > “jadi catalove buat standar catalog di cantolin aja ya ke socmed, buat produk yg gabs dimasukkin ecommerce dan alurnya gt pesennya”
+
+> “super mudah upload2 tentuin produknya, tombol2 gede, obvious iconnya tanpa kebanyakan teks”
+
+> “ga perlu gojek karena dia lokal, atau simply seperti sablon2 an, dan juga ga perlu biaya kurir dan persenan gojek yg tinggi”
+
+> “sementara jadiin referensi yg orang pake kek lynk id, cataloev bakal dipake di bio org2 yg jualan”
 
 > “feature drag2 dan edit catalog webnya, perllu deep, karena agak tricky dan buggy terakhir ilang2 dan blm pernah bener2 work mulus kek catalog creator dengan semua elemen web yg necessary bisa dicostum, section diganti2”
 
@@ -55,6 +61,19 @@ The seller controls:
 - where optional secondary contact links lead.
 
 The buyer can browse on a phone, understand the product and its stated availability, choose the next action, and start a conversation with enough relevant detail. The seller remains responsible for confirming final availability, price, payment, fulfillment, and the order.
+
+## Simple start, complete control
+
+- The first screen in the seller editor asks for the next concrete thing: add a product, choose a preset, or set how buyers should contact the seller.
+- Product entry starts with the photo, product name, price, and one clear order action. Variants, custom questions, delivery notes, tags, comparison price and styling stay available as optional details.
+- Use large touch targets and familiar icons with short labels. Do not require sellers to understand editor terminology such as “canvas”, “section registry”, or “document schema”.
+- Save the catalog link once and reuse it. Product links, prices and availability can change without asking followers to save a new PDF.
+- Local fulfillment is arranged by the seller. A product may offer pickup, seller delivery, courier agreed directly, preorder, custom quotation, WhatsApp, or an existing checkout; Catalove is not a courier or marketplace.
+- Keep a lightweight self-serve path for many small sellers and offer explicitly scoped setup/branding help to businesses that want it. Do not gate the basic buyer catalog behind needless complexity.
+
+## Future marketplace hypothesis
+
+Area-based discovery could help local sellers and nearby buyers later. It is not part of the current catalog MVP: first establish a reliable seller-controlled catalog and prove that buyers can find information and contact the right seller. Any marketplace must be opt-in, permissioned and transparent about location and ranking; it must not silently turn private catalogs into public listings.
 
 ## Buyer paths: flexible by seller and product
 

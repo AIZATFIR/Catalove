@@ -2,12 +2,18 @@
 
 Product goal and owner intent: [Product Vision](PRODUCT_VISION.md).
 
-**Status:** Approved direction; implementation in progress
+**Status:** Active direction; implementation and live-readiness audit in progress (updated 2026-12-23)
 **Companion PRD:** [Catalog Creator PRD](../superpowers/specs/2026-12-08-catalove-catalog-creator-prd.md)  
 **Requirement IDs:** [Structured requirements](catalog-creator-requirements.json)
 **Project guide:** [Catalove Project Guide](../../PROJECT_GUIDE.md)
 
 This roadmap orders work so the editor becomes dependable before it gains more controls. It is intentionally staged: a polished editor that loses changes is not useful, and a beautiful storefront that sends an incomplete WhatsApp message does not solve the seller's job.
+
+## Current product simplification — make the next action obvious
+
+The core audience is social and local sellers who want a proper catalog link, can arrange pickup, delivery, custom work or courier directly with buyers, and do not need marketplace onboarding or commission. Catalove does not dispatch couriers, take a cut from seller transactions, or guarantee incoming traffic. Area-based marketplace discovery is a later opt-in hypothesis.
+
+The first seller task should foreground **photo → product name → price → how the buyer continues**. Keep categories, variants, preparation time, custom prompts, tags and technical/design options available but collapsed until needed. Prefer large, labeled mobile controls and a one-task-at-a-time path. This is the immediate UX gap and has P0 priority.
 
 ## Release model
 
@@ -48,7 +54,9 @@ This roadmap orders work so the editor becomes dependable before it gains more c
 
 ### Current status
 
-**Preview build locally verified (uncommitted worktree); interactive browser & live production gates open.** Core catalog creator, product path parity, WhatsApp buyer handoff, and audio-removal changes pass all automated local checks and build cleanly. Interactive Chrome desktop/360px walkthrough, live Supabase migrations/RLS verification, tenant DB checks, security hardening pass, and deployment remain intentionally out of scope until authorized.
+**Previous preview build locally verified; interactive browser & live production gates open.** Core catalog creator, product path parity, WhatsApp buyer handoff, and audio-removal changes had passed automated local checks. This turn explicitly authorizes GitHub push and Vercel deployment after the current feature work is complete. Interactive desktop/360px walkthrough and the current full test/build suite still need rerunning. Live Supabase migrations/RLS verification, tenant DB checks, and production payment/order readiness remain separate gates.
+
+**2026-12-23 release correction:** free use is a private sample-only preview with local draft; real products and sharing require active Pro at Rp47.000/month. Do not replace this with a free public 10-product plan. Public client catalogs cannot be claimed live while Supabase is inactive or QRIS merchant/webhook configuration is incomplete.
 
 ## Milestone 1 — Catalog document and section registry
 

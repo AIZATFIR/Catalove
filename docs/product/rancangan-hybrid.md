@@ -1,5 +1,15 @@
 # Audit dan rancangan teknis Catalove Hybrid
 
+## Arah produk aktif — 23 Desember 2026
+
+Catalove diprioritaskan sebagai katalog untuk social commerce dan penjual lokal: pemilik bisa mulai dari HP, masukin foto/nama/harga, memilih cara pesan, lalu menyebar satu link di bio. Pembeli memilih produk dan melanjutkan ke WhatsApp atau checkout penjual yang sudah ada. Penjual dan pembeli menyepakati pengambilan/pengiriman langsung; Catalove tidak menyiapkan kurir atau mengambil komisi transaksi.
+
+Free tetap pratinjau privat dengan contoh dan draft lokal. Produk nyata, terbit, dan berbagi link memerlukan Pro Rp47.000/bulan. Jasa setup Business/Enterprise adalah jalur tambahan untuk pelanggan yang meminta bantuan branding. Marketplace berbasis area, ads, analitik dan pengelolaan stok otomatis tetap di luar build awal.
+
+**UX P0:** tampilkan foto, nama, harga, dan cara pesan lebih dulu; rincian opsional dilipat. Tombol cukup besar untuk HP dan memakai label ringkas. Klaim “toko dalam tiga menit” hanya boleh dipakai setelah diuji dengan penjual tanpa bantuan.
+
+**Bukti browser lokal 23 Desember:** tombol tambah section Katalog membentuk section kedua; enam produk contoh muncul; setelah reload lalu kembali ke Canvas Mode, section dan produk contoh tetap ada pada draft lokal. Ini bukti satu alur editor dasar saja, bukan validasi semua field, WhatsApp, akun, publikasi atau deployment.
+
 Kajian statis atas main di b19d036. Rujukan baris mengikuti revisi tersebut. Belum ada pengujian browser, pengecekan database live atau transaksi pada sesi perencanaan ini.
 
 ## Gap dari kode saat ini

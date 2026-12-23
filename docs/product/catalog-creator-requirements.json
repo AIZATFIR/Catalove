@@ -3,9 +3,9 @@
   "document_type": "product_requirements",
   "product": "Catalove",
   "initiative": "catalog_creator",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "approved_direction_in_progress",
-  "updated_at": "2026-12-08",
+  "updated_at": "2026-12-23",
   "source_of_truth": "docs/product/PRODUCT_VISION.md",
   "constraints": {
     "default_buyer_handoff": "whatsapp",
@@ -41,6 +41,19 @@
         "A product cannot select a path disabled at store level without a clear prompt to enable it.",
         "The storefront renders one primary action per product and any secondary contact is visually subordinate.",
         "Existing products receive a stable default compatible with current behavior."
+      ]
+    },
+    {
+      "id": "CAT-SETUP-003",
+      "priority": "P0",
+      "area": "seller_setup",
+      "requirement": "A seller can add a useful first product from a phone without navigating optional catalog fields first.",
+      "acceptance": [
+        "The initial product form foregrounds photo, product name, price, availability and one primary buyer path.",
+        "Photo selection uses an obvious touch target and supports the device gallery/camera picker.",
+        "Variants, category, custom questions, tags and extended specifications remain available under a clearly labeled optional-details area.",
+        "The form keeps entered values visible when validation or upload fails and exposes a retry path.",
+        "Core actions have large touch targets, concise labels and accessible names; icon-only controls are labeled."
       ]
     },
     {
@@ -239,7 +252,9 @@
     "Automatically reserve/decrement inventory or enforce capacity.",
     "Unlimited media storage or Catalove-hosted music uploads.",
     "Arbitrary HTML, scripts, CSS, or unconstrained pixel positioning.",
-    "Ads as a required monetization or cost subsidy in this MVP."
+    "Ads as a required monetization or cost subsidy in this MVP.",
+    "Courier dispatch or marketplace commission in the catalog MVP.",
+    "Area-based public marketplace discovery before the standalone catalog workflow is validated."
   ],
   "release_gates": [
     "Legacy catalog normalization and section operations preserve data.",
@@ -249,5 +264,5 @@
     "Preview limitations are accurate and no production order promise is made."
   ],
   "product_vision": "docs/product/PRODUCT_VISION.md",
-  "goal": "A dependable self-service catalog standard: one stable social link, seller-controlled product/presentation edits, and clear product-specific next steps for products that do not fit standard ecommerce."
+  "goal": "A dependable and easy-to-edit catalog link for social sellers: add products from a phone, choose the buyer's next step, keep one stable bio link current, and arrange local/custom fulfillment directly between seller and buyer."
 }

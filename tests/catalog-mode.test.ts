@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { shouldInitializeDemoCatalog, shouldUseLocalCatalogOverride } from "../src/lib/services/catalog-mode";
 import { INDUSTRY_PRESETS } from "../src/lib/data/universal-presets";
+const storefrontHome = fs.readFileSync(path.join(process.cwd(), "src/app/(storefront)/page.tsx"), "utf8");
 
 assert.equal(
   shouldUseLocalCatalogOverride(true, null),
@@ -23,6 +24,10 @@ assert.equal(
   shouldInitializeDemoCatalog(0),
   true,
   "the marketing demo should initialize its local sample catalog once"
+);
+assert.ok(
+  storefrontHome.includes('pathname === "/" || isCanvasSandbox ? INDUSTRY_PRESETS.general.products : []'),
+  "the marketing page should paint its sample catalog before local preview hydration completes"
 );
 assert.equal(
   shouldInitializeDemoCatalog(3),

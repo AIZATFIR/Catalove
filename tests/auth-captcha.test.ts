@@ -30,7 +30,7 @@ assert.match(register, /Tanya lewat WhatsApp/);
 assert.match(register, /buildCataloveInquiryWhatsAppUrl/);
 assert.match(pricing, /href="\/canvas"/);
 assert.match(pricing, /Coba gratis/);
-assert.match(hero, /PUBLIC_SIGNUP_ENABLED \? "\/admin\/register" : "\/catalog"/);
+assert.match(hero, /PUBLIC_SIGNUP_ENABLED \? "\/admin\/register" : "\/canvas"/);
 assert.match(hero, /"Jelajahi demo katalog"/);
 assert.match(navbar, /PUBLIC_SIGNUP_ENABLED \? "\/admin\/register" : "\/catalog"/);
 assert.match(navbar, /"Lihat demo"/);

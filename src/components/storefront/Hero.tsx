@@ -66,26 +66,29 @@ export function Hero({
       settings.hero_title === "Katalog online yang terasa seperti brandmu." ||
       settings.hero_title === "Katalog rapi untuk produk yang terus bertambah."
     )
-      ? "Standar baru katalog brandmu."
-      : settings.hero_title ?? "Standar baru katalog brandmu.";
+      ? "Satu link katalog. Semua produk rapi."
+      : settings.hero_title ?? "Satu link katalog. Semua produk rapi.";
   const subtitle =
     isCataloveLandingPage && (
       settings.hero_subtitle === "Pesan Catalove mu untuk brand mu sendiri." ||
       settings.hero_subtitle === "Atur foto, kategori, harga, varian, dan ketersediaan di satu tempat. Pengunjung bisa mencari katalog sebelum menghubungi penjual. Saat ini, layanan klien dan pesanan sungguhan belum dibuka." ||
       settings.hero_subtitle === "Jelajahi demo katalog. Saat layanan produksi tersedia, brandmu bisa menata produk dan mengarahkan pengunjung untuk bertanya lewat WhatsApp." ||
+      settings.hero_subtitle === "Untuk usaha kecil dengan banyak produk atau varian yang jualan lewat media sosial dan WhatsApp." ||
       settings.hero_subtitle?.startsWith("Template web katalog siap pakai") ||
       settings.hero_subtitle?.includes("pesanan langsung lewat WhatsApp")
     )
-      ? "Untuk usaha kecil dengan banyak produk atau varian yang jualan lewat media sosial dan WhatsApp."
-      : settings.hero_subtitle ?? "Untuk usaha kecil dengan banyak produk atau varian yang jualan lewat media sosial dan WhatsApp.";
+      ? "Tampilkan produk dengan rapi. Pembeli pilih, lalu lanjut ke WhatsApp atau alur tokomu."
+      : settings.hero_subtitle ?? "Tampilkan produk dengan rapi. Pembeli pilih, lalu lanjut ke WhatsApp atau alur tokomu.";
   const defaultPrimaryCta =
-    isCataloveLandingPage && (!settings.hero_primary_cta || settings.hero_primary_cta === "Pesan Catalove")
-      ? "Buat katalog gratis"
+    isCataloveLandingPage && (!settings.hero_primary_cta || settings.hero_primary_cta === "Pesan Catalove" || settings.hero_primary_cta === "Jelajahi demo katalog")
+      ? "Coba editor"
       : settings.hero_primary_cta ?? "Buat katalog gratis";
   const primaryCta = isCataloveLandingPage && !PUBLIC_SIGNUP_ENABLED && defaultPrimaryCta === "Buat katalog gratis"
-    ? "Jelajahi demo katalog"
+    ? "Coba editor"
     : defaultPrimaryCta;
-  const secondaryCta = settings.hero_secondary_cta ?? "Sample";
+  const secondaryCta = settings.hero_secondary_cta === "Sample"
+    ? "Lihat contoh"
+    : settings.hero_secondary_cta ?? "Lihat contoh";
 
   const headingSizeClass =
     HEADING_SCALE_CLASSES[headingScale] || HEADING_SCALE_CLASSES.lg;
@@ -157,8 +160,8 @@ export function Hero({
         </div>
       ) : isCataloveLandingPage ? (
         <Link
-          href={PUBLIC_SIGNUP_ENABLED ? "/admin/register" : "/catalog"}
-          className="touch-target inline-flex min-h-12 items-center justify-center rounded-full bg-[var(--storefront-accent)] px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:brightness-95"
+          href={PUBLIC_SIGNUP_ENABLED ? "/admin/register" : "/canvas"}
+          className="touch-target inline-flex min-h-14 items-center justify-center rounded-full bg-[var(--storefront-accent)] px-8 py-4 text-base font-semibold text-white transition-colors hover:brightness-95"
         >
           <span>{primaryCta}</span>
         </Link>
@@ -211,6 +214,11 @@ export function Hero({
           <ArrowDown aria-hidden="true" className="h-4 w-4" />
         </button>
       )}
+      {isCataloveLandingPage && !isCanvasMode && !PUBLIC_SIGNUP_ENABLED && (
+        <p className="w-full text-xs leading-5 text-[var(--storefront-ink)] opacity-65">
+          Preview privat · draft di perangkat ini · katalog publik perlu Pro
+        </p>
+      )}
     </div>
   );
 
@@ -222,7 +230,7 @@ export function Hero({
           <div className={`relative z-10 order-1 flex min-w-0 max-w-full flex-col gap-6 ${isCentered ? "items-center text-center" : "items-start text-left"}`}>
             <div className="min-w-0 w-full space-y-3.5">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--storefront-accent)]">
-                New Standard of Catalog
+                Katalog untuk usaha lokal
               </p>
               {isCanvasMode ? (
                 <textarea rows={2} value={title} onChange={(e) => updateHeroField("hero_title", e.target.value)} aria-label="Edit judul utama Hero" className={`w-full max-w-2xl resize-none rounded-xl border border-dashed border-[var(--storefront-accent)] bg-white/70 px-3 py-2 font-serif font-medium tracking-tight text-[var(--storefront-ink)] focus:outline-none ${headingSizeClass}`} />

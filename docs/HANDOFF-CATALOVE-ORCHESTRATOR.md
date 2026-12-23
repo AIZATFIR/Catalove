@@ -1,15 +1,15 @@
 # Catalove — Handoff for the Next Orchestrator
 
-**Prepared:** 8 December 2026
+**Updated:** 23 December 2026
 **Repository:** `/home/aizatfir/Project/Catalove`
-**Branch:** `catalove/hosted-catalog-platform`
+**Branch:** `catalove/hybrid-preview` (verify again with Git before starting)
 **Role requested:** This file is context for the user's own next agent to take over as product/build orchestrator. Continue through implementation, integration, and verification. Do not stop after reviewing or writing plans. No agent was handed off by this document automatically; the user will give it to their chosen agent.
 
 > Start here when taking over. Then read the linked product vision, project guide, PRD, requirements, roadmap, and implementation plan before editing.
 
 ## 1. Mission
 
-Continue building Catalove until its core catalog creation and buyer handoff features work smoothly enough to use and demonstrate. Improve reliability, seller control, buyer clarity, and commercial trust. Complete and verify the remaining local features. **Deployment and pushing are out of scope for this handoff**; the user will handle them separately with their own agent/process.
+Continue building Catalove until its core catalog creation and buyer handoff features work smoothly enough to use and demonstrate. Improve reliability, seller control, buyer clarity, and commercial trust. Complete and verify local features, then push the authorized Catalove branch and deploy its Vercel preview. Keep production service and payment claims blocked until the live database and merchant integrations are verified.
 
 **Do not declare success because the docs are complete or because the app builds.** Trace, implement, and verify the remaining accepted plan tasks against the actual UI and persistence behavior. Keep this handoff current as evidence changes.
 
@@ -21,11 +21,17 @@ Core promise:
 
 > One stable link to a seller-controlled catalog that stays current and makes the next step clear.
 
-### Latest owner request — keep this goal locked
+### Latest owner direction — keep this goal locked
 
 The owner asked: “lanjutin ya selain deployment, urusin yg lainnya yg blm kelar. sampe bener2 kepake nya gmn ni catalove akhirnya,. mending km taro jelas. jelasin yg mw beli ntar gmn di web. kan masih abu2 di aku gmn urusan server nanti.,, soalnya biayaa itu”.
 
-Interpretation for the incoming agent: finish the useful build work other than deployment, bring the catalog editor/buyer flow toward genuinely usable and verified behavior, and make the service purchase path and hosting costs understandable on the website. Do not treat the source vision below as marketing copy; preserve it as product direction and advance it only with evidence.
+Interpretation: Catalove is the easy social catalog link sellers can put in their bio. Start with one obvious task, let an owner add products from a phone, and move an interested buyer to WhatsApp or the seller's existing checkout. Keep paid setup/branding for businesses that want personal help. Do not claim traffic growth.
+
+The owner explicitly chose a private, local sample preview for free; real products and sharing require Pro at Rp47.000/month. Drafts stay local. Only published Pro catalogs and referenced media are stored server-side. No free public 10-product plan, no post-expiry server retention. Automatic Pro activation is intended through verified QRIS provider events, but is not live until merchant credentials, webhooks and Supabase are configured and validated.
+
+Local and custom businesses can arrange pickup, delivery, courier, quantity, timing and payment directly with buyers. Catalove does not dispatch couriers, take seller-transaction commission, or replace every seller's checkout. Area-based marketplace discovery is a later opt-in hypothesis, not current scope.
+
+Immediate usability direction: large, familiar mobile controls; short labels; product photo/name/price/order path first; variants, category, prep time, custom fields and style options remain available under optional details. Do not call the product a “3-minute setup” until seller observation supports that claim.
 
 The owner's core requests, retained from the conversation and consolidated in [`PRODUCT_VISION.md`](product/PRODUCT_VISION.md), are:
 
@@ -47,7 +53,7 @@ The seller must be able to update their own products and catalog presentation fr
 
 Buying process and destination are separate concepts. A seller can enable multiple reusable buying paths, assign one obvious primary action to each product, and configure where it leads. WhatsApp matters for Indonesian small sellers but must not define the whole product. The CTA may start a WhatsApp draft, open a seller-owned HTTPS checkout, or use another validated channel. Catalove must never claim that an inquiry is paid, reserved, accepted, booked, or confirmed when it is only a handoff.
 
-Catalove helps an already-interested visitor browse and continue. **It does not promise traffic or sales growth.** Keep Free useful but capped; paid setup/branding is separate from recurring service/hosting. Ads are not a funding assumption. Never bundle copyrighted songs. Optional direct external audio URL was selected only if implemented safely, with explicit user play and seller rights confirmation; no upload/storage, autoplay, embedded player HTML, or server-side fetch.
+Catalove helps an already-interested visitor browse and continue. **It does not promise traffic or sales growth.** Free is sample preview only; Pro Rp47.000/month gates real products and public sharing; custom setup/branding is separate. Ads are not a funding assumption. Never bundle copyrighted songs. Optional direct external audio URL requires explicit user play and seller rights confirmation; no upload/storage, autoplay, embedded player HTML, or server-side fetch.
 
 Read the source record: [`PRODUCT_VISION.md`](product/PRODUCT_VISION.md). The owner’s own short quotes are preserved there; use them as intent, not as product copy.
 
@@ -55,13 +61,13 @@ Read the source record: [`PRODUCT_VISION.md`](product/PRODUCT_VISION.md). The ow
 
 Explain the model in plain terms in UI and project docs, and keep it truthful:
 
-1. **Now:** Catalove is a preview. The dedicated Supabase project was last reported Free, signup and real order intake are gated, backup/restore and current remote state are not verified. Do not invite real sellers to depend on it or collect payment/real buyer details.
+1. **Now:** Catalove is a preview. The dedicated Supabase project `vrugrxcajlkhsvmnayfc` was most recently reported **inactive**; database queries timed out. Signup, billing, and real order intake are not verified live. Do not invite real sellers to depend on it or collect real buyer details.
 2. **When client service is ready:** Catalove owns and pays the shared production server/provider bill. The client does not create a Supabase/Google Cloud account and must never receive a surprise provider invoice. Catalove charges only fees explicitly set out in the client’s written quote.
 3. **One-time setup:** the displayed Business “mulai Rp299rb” and Enterprise “mulai Rp799rb” are indicative one-time setup starting prices, not a server plan, not a final quote, and not payment for indefinite hosting.
-4. **Recurring service:** the monthly amount is deliberately **not set yet** because production infrastructure and real usage have not been measured. Before client acceptance, the quote must show Catalove’s fee, billing period, product/photo/traffic limits, what support/backup actually includes, optional domain/renewal, start date, cancellation/export, and any extra scope. The fee begins only on the agreed date. If Catalove cannot calculate and fund the recurring service cost, remain preview-only; do not sell production hosting.
+4. **Pro:** owner-selected price is Rp47.000 per month. The product intends server-side automatic payment verification/activation, but no payment provider is considered ready until merchant setup, dynamic QRIS, webhook authenticity, amount matching, reconciliation, refund flow and live tests pass. Never mark an account paid from a screenshot or browser claim. Clarify service limits and stop sales if costs cannot be funded.
 5. **Domain:** optional; price, ownership, registration and renewal responsibility must be stated separately.
 6. **Request-to-purchase flow:** visitor browses demo → asks about a plan via WhatsApp (an editable information request only) → when service is actually ready, Catalove qualifies needs → sends complete written quote → client explicitly accepts → only then paid setup/data intake starts → private draft → client checks pricing, imagery, mobile layout and handoff → client approves publication → owner receives editor/support/export handoff. No website auto-charge or binding purchase currently exists.
-7. **Host:** Vercel is the current deployment target for the Catalove app. The repo’s longer-term direction for third-party hosted client catalogs is Cloud Run Jakarta + dedicated Catalove Supabase, which is still not operationally deployed/verified. This handoff excludes deploy/push. Do not silently change providers, upgrade paid plans, apply remote DB migrations, or open real client order intake.
+7. **Host:** Vercel is the current app deployment target. Push/deploy of the authorized Catalove branch is approved. Deployment does not apply database migrations or make the product production-ready. Do not upgrade paid plans, apply remote DB migrations while Supabase is inactive, or open real client order intake.
 
 ### Purchase and server-cost clarity required in the website
 
@@ -69,7 +75,7 @@ Explain the model in plain terms in UI and project docs, and keep it truthful:
 - State that “mulai Rp299rb” (Business) and “mulai Rp799rb” (Enterprise) are indicative one-time setup starting prices. Explain plainly what setup may cover and that final scope/price is quoted before work begins. These prices do not buy perpetual hosting.
 - Explain the sequence: browse preview → send an information request via WhatsApp → discuss needs → receive a written quote covering setup and any recurring service/domain costs and terms → explicitly accept → only then begin paid setup and data intake. The inquiry CTA is not checkout, a binding order, or a charge.
 - Explain server responsibility: Catalove plans to own/pay shared provider infrastructure; clients should not need provider accounts or receive surprise provider invoices. But Catalove has not measured production usage/costs, so recurring hosting/service price, limits, and included support/backup are not finalized. Do not imply live hosting is available until those are measured, priced, and verified.
-- Make the pricing section, FAQ, WhatsApp prefilled message, quote template, and operational docs agree. Do not invent a monthly amount or imply ads will cover costs.
+- Make the pricing section, FAQ, WhatsApp prefilled message, quote template, and operational docs agree with Pro Rp47.000/month, Business/Enterprise setup starting prices, clear limits, and no assumed ad funding.
 - A potential buyer must leave knowing what is known, what remains unpriced, and that no payment or production service starts until the written quote is accepted. Keep copy concise and scannable, especially on mobile.
 
 Public PricingSection already contains preview status, plan starting prices, a fee breakdown, a server-cost disclosure, a WhatsApp inquiry, and FAQ. Inspect it before changing: improve contradictions or usability only with evidence. It currently states no payment/order production, signup is closed in this build, monthly service fee unset, and Supabase Pro from US$25 is a provider baseline shared by Catalove (not per client). Source details: [`SELLING-CATALOVE.md`](SELLING-CATALOVE.md), [`CATALOVE-PILOT-COSTING.md`](CATALOVE-PILOT-COSTING.md), [`CATALOVE-QUOTE-TEMPLATE.md`](CATALOVE-QUOTE-TEMPLATE.md), [`CLIENT-LIFECYCLE-AND-TRUST.md`](CLIENT-LIFECYCLE-AND-TRUST.md), [`COMMERCIAL-OPERATIONS.md`](COMMERCIAL-OPERATIONS.md). Treat prices/rates as dated research; browse official provider sources before updating changeable costs.
@@ -89,9 +95,15 @@ The plan is a live checklist. Update it and the roadmap only when a work item is
 
 ## 5. Current repository facts at handoff
 
-- Branch: `catalove/hosted-catalog-platform`.
-- Recent committed history: `8ec1916 docs: refresh Catalove pilot cost references`, `7091e28 docs: specify Catalove catalog creator MVP`, `5f05870 feat: prepare Catalove preview and client onboarding`.
-- There are **uncommitted changes** from the previous agent/user session. Preserve and inspect them. Do not reset, checkout, stash, or overwrite wholesale.
+- Current branch at 23 Dec: `catalove/hybrid-preview`, tracking `origin/catalove/hybrid-preview`. Recent commit: `1c8a10e fix: preserve variant IDs when publishing catalog edits`.
+- The worktree has uncommitted changes from the current implementation. Preserve them; do not reset or overwrite. Re-run `git status` before continuing.
+- Current changes include an RLS guard migration for direct browser writes to paid catalog tables, a simplified phone product-entry form, a direct-to-editor preview CTA, and aligned product vision/PRD/requirements/handoff docs. See the live diff for exact paths.
+- Local checks completed so far: `npm run test:tenant-db` passed against the isolated Docker fixture; `git diff --check` and product JSON parse passed; typecheck passed; full test suite passed. `npm run lint` exited 0 with existing repository warnings. The final production build and final Vercel deployment are still pending.
+- Local browser evidence: adding Katalog in the sample canvas produced the second section and six demo products; after reload and re-entering Canvas Mode both remained in the browser draft. This does not verify all mobile editing controls, a real tenant, server publish, or buyer handoff.
+- Live blocker: Supabase project `vrugrxcajlkhsvmnayfc` is inactive, so database-backed Pro/catalog reads and migration application are unavailable. Do not infer production persistence from the local browser draft.
+- Deployment/push: user explicitly authorized pushing Catalove's current feature branch and deploying its Vercel preview after local verification. Verify the linked project and resulting deployment, then distinguish preview deployment from production readiness.
+
+Historical facts below may be stale. Re-run branch, remote, status and deployment checks before acting.
 - Current `git status --short` before handoff:
 
   ```text
@@ -117,7 +129,7 @@ The plan is a live checklist. Update it and the roadmap only when a work item is
   - Added product-specific WhatsApp buyer handoffs (`buildProductInquiryWhatsAppUrl` in `src/lib/utils/store-whatsapp.ts`), gated interactive inquiry details in `OrderForm.tsx`, and isolated showcase owner WhatsApp numbers in `DiscoveryFeed.tsx` and `catalog/page.tsx` (`tests/whatsapp-url.test.ts`).
   - Removed `public/audio/` bundled MP3s and legacy `Skiper25` / `playlist-data` / `BakeryMusicPlayer` files; added strict HTTPS external audio URL support with `preload="none"`, tap-only play, and required seller rights attestation (`src/lib/utils/external-audio.ts`, `ExternalAudioPlayer.tsx`, `Navbar.tsx`, `admin/settings/page.tsx`, `api/settings/route.ts`, `tests/external-audio.test.ts`).
   - Verified full `npm test` (41 test scripts exit `0`), `npx tsc --noEmit` (exit `0`), `npm run lint` (exit `0`), `npm run build` (exit `0`, 29/29 static pages), `git diff --check` (clean), JSON parse valid, and standalone SSR HTTP `200` on `/`, `/catalog`, `/admin/login`, and `/api/settings` on local port `3001` (later stopped).
-  - **Open local/live blockers:** Interactive Chrome desktop (`1280x800`) and phone (`360x800`) browser walkthrough was blocked because Chrome remote debugging is not active (`DevToolsActivePort ENOENT`). Live Supabase migrations/RLS verification, tenant DB checks, security hardening pass, and deployment/push remain closed/deferred.
+  - Historical note: an earlier run could not connect to Chrome DevTools. On 23 Dec a local browser check verified Katalog section add plus draft reload, but full desktop/mobile product and buyer journeys remain open. Live Supabase migration and production payment checks are blocked by inactive Supabase and missing verified merchant setup.
 
 ## 6. Required execution approach
 
@@ -132,7 +144,7 @@ For each behavior:
 5. Check desktop and phone UI when behavior changes; keyboard/touch and reduced motion where relevant.
 6. Run focused tests, full `npm test`, `npm run lint`, `npx tsc --noEmit`, `npm run build`; run tenant DB tests only with a known-safe local Docker DB. Report exact evidence and limitations.
 7. Update the roadmap/plan checkboxes from actual evidence, not intention.
-8. Do not deploy or push in this handoff. Complete local implementation and verification; report what remains for the user's separate deployment agent. Do not enable signup or real buyer orders, apply remote database changes, or incur new paid provider charges without explicit authorization and readiness evidence.
+8. Push the authorized feature branch and deploy its Vercel preview after local implementation and verification. Do not enable signup or real buyer orders, apply remote database changes, or incur new paid provider charges merely because preview deployment is authorized.
 
 ## 7. Implementation work still open
 
@@ -191,7 +203,7 @@ Likely references: `Navbar.tsx`, `BakeryMusicPlayer.tsx`, `skiper25.tsx`, `playl
 
 The user deferred broad security hardening until build is complete. Do not perform an expansive security audit now, and **never weaken or remove existing protections**. Preserve API-key secrecy, auth/authorization, tenant checks, rate limits, RLS, SQL parameterization and XSS protections. Once feature build is complete, report security hardening separately as the next required phase.
 
-Deployment/pushing are out of scope for this handoff. The user will pass this MD to their own agent for build work. Do not treat the build request as authorization to apply remote Supabase migrations, upgrade billing, enable signup, accept real orders, create clients, or make legal/financial commitments; keep those gates closed unless separately authorized and ready. Hand off concrete code/doc state, not credentials. Never request or repeat tokens/passwords.
+Git push and Vercel preview deployment are authorized for this Catalove branch. That authorization does not apply remote Supabase migrations, upgrade paid providers, enable signup, accept real orders, create clients, or make legal/financial commitments. Keep those gates closed until configured and verified. Hand off concrete code/doc state, not credentials. Never request or repeat tokens/passwords.
 
 ## 9. Acceptance evidence before handing back
 
@@ -202,7 +214,7 @@ At minimum, be able to show:
 - Browser evidence at phone and desktop for demo data, editor add/remove/re-add/reorder/undo/publish/reload, product edit/reload, configured buyer path and WhatsApp/external handoff.
 - A written, easily understood “what you pay and when” explanation consistent across site and seller docs.
 - An updated roadmap with evidence and explicit unresolved production gates.
-- No changes in SofizCake, no unintended remote data changes, no deployment, and no unsupported claims that Catalove is production-ready. State exactly what was verified and what still needs deployment/live checks.
+- No changes in SofizCake, no unintended remote database changes, and no unsupported claims that Catalove is production-ready. State separately what passed locally, what deployed as Vercel preview, and what still needs live Supabase/payment/order checks.
 
 ## 10. First actions for the incoming agent
 
@@ -211,4 +223,4 @@ At minimum, be able to show:
 3. Read `PROJECT_GUIDE.md`, this handoff, `PRODUCT_VISION.md`, PRD, requirements JSON, roadmap and plan.
 4. Check active dev server/browser without killing unknown sessions. Reproduce the empty feed and capture the storage/API condition.
 5. Resume the earliest open item in the implementation plan. Do not start with broad redesign or more planning.
-6. Keep going until every local feature that can be built is implemented and verified. Record external blockers precisely. Do not deploy/push; leave that work to the user's own agent. Keep remote database, billing, signup, and real-order gates closed unless separately authorized.
+6. Keep going until every local feature that can be built is implemented and verified. Record external blockers precisely. Then push the authorized Catalove branch and verify its Vercel preview. Keep remote database, billing, signup, and real-order gates closed unless configured and ready.

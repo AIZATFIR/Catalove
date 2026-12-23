@@ -1,5 +1,6 @@
 {
   "version": "0.1",
+  "product_direction": "Easy social catalog link for local sellers: simple private sample preview, quick phone product entry, direct WhatsApp or existing checkout, seller/buyer arrange local fulfillment, and area marketplace remains future opt-in.",
   "baseline": "b19d036",
   "status": "draft",
   "scope": [
@@ -18,6 +19,14 @@
     "kuota produk dan media Pro"
   ],
   "requirements": [
+    {
+      "id": "HY-QUICK-ENTRY",
+      "area": "Seller product entry",
+      "scenario": "Add a product from a phone with photo, name, price and buyer path; optionally open more details",
+      "expected": "The core task is short and obvious, optional variants/custom fields remain available, failed saves retain inputs, and no unrequested courier/marketplace step is added.",
+      "priority_proposed": "P0",
+      "verification": "automated_source_and_build_pending"
+    },
     {
       "id": "HY-TRY",
       "area": "Tamu",

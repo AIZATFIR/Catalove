@@ -70,11 +70,11 @@ export const INITIAL_SETTINGS: BusinessSettings = {
   nav_cta_text: "Pesan Catalove",
 
   hero_eyebrow: "Katalog digital",
-  hero_title: "Katalog rapi untuk produk yang terus bertambah.",
+  hero_title: "Satu link katalog. Semua produk rapi.",
   hero_subtitle:
-    "Untuk usaha kecil dengan banyak produk atau varian yang jualan lewat media sosial dan WhatsApp. Rapikan foto, harga, dan status siap/PO dalam satu katalog yang mudah dibagikan. Saat ini hanya demo; layanan klien dan pesanan sungguhan belum dibuka.",
+    "Tampilkan produk dengan rapi. Pembeli pilih, lalu lanjut ke WhatsApp atau alur tokomu.",
   hero_primary_cta: "Buat katalog gratis",
-  hero_secondary_cta: "Lihat Demo",
+  hero_secondary_cta: "Lihat contoh",
   hero_badge_1: "Template Web",
   hero_badge_2: "Siap Pakai",
   hero_badge_3: "Order WA",

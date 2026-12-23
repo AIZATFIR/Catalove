@@ -46,7 +46,7 @@ import type {
   SectionSpacingOption,
   SectionToneOption,
 } from "@/types/catalove";
-import { DEFAULT_THEME_CONFIG } from "@/lib/data/universal-presets";
+import { DEFAULT_THEME_CONFIG, INDUSTRY_PRESETS } from "@/lib/data/universal-presets";
 import {
   publishCanvasDraft,
   hasSavedCanvasSandbox,
@@ -217,8 +217,12 @@ export default function HomePage() {
     return () => window.removeEventListener("catalove-canvas-publish-conflict", showConflict);
   }, []);
   const [syncStatus, setSyncStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
-  const [products, setProducts] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [products, setProducts] = useState<Product[]>(() =>
+    pathname === "/" || isCanvasSandbox ? INDUSTRY_PRESETS.general.products : []
+  );
+  const [categories, setCategories] = useState<Category[]>(() =>
+    pathname === "/" || isCanvasSandbox ? INDUSTRY_PRESETS.general.categories : []
+  );
 
   useEffect(() => {
     const onSaving = () => setSyncStatus("saving");

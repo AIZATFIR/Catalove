@@ -18,10 +18,10 @@ function getDefaultSettings(storeSlug: string): BusinessSettings {
       store_name: "Brand Kamu",
       store_tagline: "Katalog produk brandmu.",
       hero_eyebrow: "Katalog Brand",
-      hero_title: "Katalog produk brandmu.",
+      hero_title: "Satu link katalog. Semua produk rapi.",
       hero_subtitle: "Ubah warna, font, tata letak, dan tambah section di Canvas Mode.",
       hero_primary_cta: "Pesan Sekarang",
-      hero_secondary_cta: "Sample",
+      hero_secondary_cta: "Lihat contoh",
       theme_config: {
         ...INITIAL_SETTINGS.theme_config,
         hero_style: "split_dynamic",
