@@ -83,11 +83,13 @@ import {
 } from "@/components/storefront/PricingSection";
 import { ALL_CANVAS_SECTIONS } from "@/lib/canvas-section-registry";
 import { getAllowedStorefrontSections } from "@/lib/storefront-sections";
+import { restoreCatalogSectionSnapshot, snapshotCatalogSections } from "@/lib/catalog-document";
 import { getStoreSlugFromPath, isCanvasSandboxPath, isTenantStorefrontPath } from "@/lib/store-routing";
 import type {
   BodyScaleOption,
   BusinessSettings,
   CanvasSectionId,
+  CatalogDocumentSection,
   CardStyleOption,
   CatalogLayoutOption,
   ColorThemeOption,
@@ -102,17 +104,10 @@ import type {
 
 type DockTab = "posisi" | "warna" | "model" | "brand";
 
-type SectionDraftSnapshot = Pick<
-  ThemeConfig,
-  "canvas_draft_order" | "hidden_sections" | "section_configs"
->;
+type SectionDraftSnapshot = { sections: CatalogDocumentSection[] };
 
 function snapshotFromTheme(theme: ThemeConfig): SectionDraftSnapshot {
-  return {
-    canvas_draft_order: theme.canvas_draft_order ? [...theme.canvas_draft_order] : undefined,
-    hidden_sections: theme.hidden_sections ? [...theme.hidden_sections] : undefined,
-    section_configs: theme.section_configs ? { ...theme.section_configs } : undefined,
-  };
+  return { sections: snapshotCatalogSections(theme, DEFAULT_CANVAS_ORDER) };
 }
 
 const SECTION_LABELS: Record<CanvasSectionId, string> =
@@ -497,6 +492,17 @@ export function LiveCustomizerDock() {
     if (announcement) setLiveAnnouncement(announcement);
   };
 
+  const commitSectionSnapshot = (snapshot: SectionDraftSnapshot, announcement: string) => {
+    const latest = readEditorSettings();
+    const restoredTheme = restoreCatalogSectionSnapshot(
+      { ...DEFAULT_THEME_CONFIG, ...(latest.theme_config || {}) },
+      snapshot.sections,
+      DEFAULT_CANVAS_ORDER
+    );
+    saveEditorSettings({ ...latest, theme_config: restoredTheme });
+    setLiveAnnouncement(announcement);
+  };
+
   const updateTheme = (patch: Partial<typeof activeTheme>) => {
     commitThemePatch(patch);
   };
@@ -637,14 +643,14 @@ export function LiveCustomizerDock() {
     if (sectionHistory.past.length === 0) return;
     const prevState = undoCanvasHistory(sectionHistory);
     setSectionHistory(prevState);
-    commitThemePatch(prevState.present, "Perubahan section sebelumnya dipulihkan.", false);
+    commitSectionSnapshot(prevState.present, "Perubahan section sebelumnya dipulihkan.");
   };
 
   const handleRedoSection = () => {
     if (sectionHistory.future.length === 0) return;
     const nextState = redoCanvasHistory(sectionHistory);
     setSectionHistory(nextState);
-    commitThemePatch(nextState.present, "Perubahan section diterapkan ulang.", false);
+    commitSectionSnapshot(nextState.present, "Perubahan section diterapkan ulang.");
   };
 
 

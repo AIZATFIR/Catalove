@@ -224,3 +224,27 @@ export function hydrateThemeFromCatalogDocument(
     catalog_document: migratedDocument,
   };
 }
+
+export function snapshotCatalogSections(
+  theme: ThemeConfig,
+  fallback: readonly CanvasSectionId[],
+): CatalogDocumentSection[] {
+  const document = hydrateThemeFromCatalogDocument(theme, fallback).catalog_document;
+  return document?.version === 2
+    ? JSON.parse(JSON.stringify(document.sections)) as CatalogDocumentSection[]
+    : [];
+}
+
+export function restoreCatalogSectionSnapshot(
+  theme: ThemeConfig,
+  sections: CatalogDocumentSection[],
+  fallback: readonly CanvasSectionId[],
+): ThemeConfig {
+  const hydrated = hydrateThemeFromCatalogDocument(theme, fallback);
+  const document = hydrated.catalog_document;
+  if (document?.version !== 2) return hydrated;
+  return hydrateThemeFromCatalogDocument({
+    ...hydrated,
+    catalog_document: { ...document, sections: JSON.parse(JSON.stringify(sections)) as CatalogDocumentSection[] },
+  }, fallback);
+}

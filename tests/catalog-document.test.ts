@@ -4,6 +4,8 @@ import {
   hydrateThemeFromCatalogDocument,
   inspectCatalogDocument,
   parseCatalogDocument,
+  restoreCatalogSectionSnapshot,
+  snapshotCatalogSections,
   themeWithCatalogDocumentFromLegacy,
 } from "../src/lib/catalog-document";
 import { DEFAULT_THEME_CONFIG } from "../src/lib/data/universal-presets";
@@ -51,6 +53,19 @@ const migratedV1 = hydrateThemeFromCatalogDocument(
 );
 assert.equal(migratedV1.catalog_document?.version, 2);
 assert.equal(migratedV1.color_theme, "minimal_slate", "v1 migration keeps the legacy theme selection");
+
+const sectionSnapshot = snapshotCatalogSections(saved, ["hero"]);
+const changedCurrentTheme = themeWithCatalogDocumentFromLegacy({
+  ...legacy,
+  color_theme: "minimal_slate",
+  canvas_draft_order: ["hero", "feed"],
+  hidden_sections: [],
+  section_configs: { hero: { title: "Baru" } },
+}, ["hero"]);
+const restoredSections = restoreCatalogSectionSnapshot(changedCurrentTheme, sectionSnapshot, ["hero"]);
+assert.deepEqual(restoredSections.canvas_draft_order, ["hero", "feed", "custom_content"]);
+assert.equal(restoredSections.section_configs?.hero?.title, "Etalase A");
+assert.equal(restoredSections.color_theme, "minimal_slate", "undo restores section records without rolling back unrelated design changes");
 
 assert.equal(parseCatalogDocument({ version: 3, sections: [] }), null);
 assert.equal(
