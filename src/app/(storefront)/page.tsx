@@ -513,6 +513,7 @@ export default function HomePage() {
             products={products}
             categories={categories}
             isCanvasMode={isCanvasMode}
+            canEditProductData={!isCanvasSandbox}
           />
         );
       case "featured_split":

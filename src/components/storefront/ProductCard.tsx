@@ -71,6 +71,7 @@ interface ProductCardProps {
   onQuickView?: (product: Product) => void;
   masonryMode?: boolean;
   isCanvasMode?: boolean;
+  canEditProductData?: boolean;
   canMoveLeft?: boolean;
   canMoveRight?: boolean;
   onMoveProduct?: (productId: string, direction: "left" | "right") => void;
@@ -85,6 +86,7 @@ export function ProductCard({
   onQuickView,
   masonryMode = true,
   isCanvasMode = false,
+  canEditProductData = true,
   canMoveLeft = false,
   canMoveRight = false,
   onMoveProduct,
@@ -214,7 +216,7 @@ export function ProductCard({
       } ${isCanvasMode ? "ring-1 ring-[var(--storefront-accent)]" : ""}`}
       {...(!isCanvasMode ? { "data-gsap-reveal": "" } : {})}
     >
-      {isCanvasMode && (
+      {isCanvasMode && canEditProductData && (
         <div
           onClick={(e) => e.stopPropagation()}
           className="mb-2 flex items-center justify-between gap-1 rounded-xl bg-stone-900 px-2 py-1 text-xs font-semibold text-white"
@@ -280,7 +282,7 @@ export function ProductCard({
         onTouchStart={handleImagePointerDown}
         className={`relative ${chosenRatio} overflow-hidden ${frameRoundedClass} bg-[#F0E8DE] dark:bg-[#2C2421] transition-all duration-500`}
       >
-        {isCanvasMode ? (
+        {isCanvasMode && canEditProductData ? (
           <button
             type="button"
             onClick={() => setShowPhotoPicker((prev) => !prev)}
@@ -311,7 +313,7 @@ export function ProductCard({
           </Link>
         )}
 
-        {isCanvasMode && showPhotoPicker && (
+        {isCanvasMode && canEditProductData && showPhotoPicker && (
           <div
             onClick={(e) => e.stopPropagation()}
             className="absolute inset-0 z-30 flex flex-col justify-between bg-stone-950/90 p-2.5 text-white backdrop-blur-md"
@@ -474,7 +476,7 @@ export function ProductCard({
       </div>
 
       {/* Inline Canvas Editor vs Normal Meta Link */}
-      {isCanvasMode ? (
+      {isCanvasMode && canEditProductData ? (
         <div
           onClick={(e) => e.stopPropagation()}
           className={`${isFlushCard ? "px-3 pb-3 pt-2.5" : "pt-2.5"} space-y-1.5`}

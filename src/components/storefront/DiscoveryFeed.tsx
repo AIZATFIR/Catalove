@@ -53,6 +53,7 @@ interface DiscoveryFeedProps {
   subtitle?: string;
   hideHeader?: boolean;
   isCanvasMode?: boolean;
+  canEditProductData?: boolean;
 }
 
 export function DiscoveryFeed({
@@ -64,6 +65,7 @@ export function DiscoveryFeed({
   subtitle,
   hideHeader = false,
   isCanvasMode = false,
+  canEditProductData = true,
 }: DiscoveryFeedProps) {
   const pathname = usePathname() || "/";
   const router = useRouter();
@@ -206,7 +208,7 @@ export function DiscoveryFeed({
                   {title || (isLandingPage ? "Coba Langsung" : settings.catalog_title || "Sample")}
                 </h2>
               </div>
-              {isCanvasMode && (
+              {isCanvasMode && canEditProductData && (
                 <button
                   type="button"
                   onClick={handleAddProduct}
@@ -390,6 +392,7 @@ export function DiscoveryFeed({
                 masonryMode={true}
                 onQuickView={(p) => setQuickViewProduct(p)}
                 isCanvasMode={isCanvasMode}
+                canEditProductData={canEditProductData}
                 canMoveLeft={idx > 0}
                 canMoveRight={idx < filteredProducts.length - 1}
                 onMoveProduct={handleMoveProduct}
@@ -410,6 +413,7 @@ export function DiscoveryFeed({
                 aspectRatioClass="aspect-[4/5]"
                 onQuickView={(p) => setQuickViewProduct(p)}
                 isCanvasMode={isCanvasMode}
+                canEditProductData={canEditProductData}
                 canMoveLeft={idx > 0}
                 canMoveRight={idx < filteredProducts.length - 1}
                 onMoveProduct={handleMoveProduct}

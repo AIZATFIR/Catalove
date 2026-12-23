@@ -10,6 +10,9 @@ const pricing = read("src/components/storefront/PricingSection.tsx");
 const previewNewProductRoute = read("src/app/(storefront)/canvas/products/new/page.tsx");
 const previewEditProductRoute = read("src/app/(storefront)/canvas/products/[id]/page.tsx");
 const previewProductGate = read("src/components/admin/PreviewProductGate.tsx");
+const storefrontPage = read("src/app/(storefront)/page.tsx");
+const discoveryFeed = read("src/components/storefront/DiscoveryFeed.tsx");
+const productCard = read("src/components/storefront/ProductCard.tsx");
 
 assert.match(terms, /Ketentuan Penggunaan/);
 assert.match(terms, /preview/i);
@@ -36,5 +39,11 @@ assert.doesNotMatch(previewEditProductRoute, /NewProductDraftForm/);
 assert.match(previewProductGate, /Preview gratis memakai katalog contoh/);
 assert.match(previewProductGate, /belum bisa menambah atau mengedit produk usaha sendiri/);
 assert.match(previewProductGate, /Pro belum tersedia untuk dibeli/);
+assert.match(storefrontPage, /canEditProductData={!isCanvasSandbox}/);
+assert.match(discoveryFeed, /isCanvasMode && canEditProductData/);
+assert.match(discoveryFeed, /canEditProductData={canEditProductData}/);
+assert.match(productCard, /isCanvasMode && canEditProductData/);
+assert.match(productCard, /onDeleteProduct/);
+assert.match(productCard, /onUpdateProduct/);
 
 console.log("✅ Public preview terms describe current limits and avoid unsupported paid-service promises");
