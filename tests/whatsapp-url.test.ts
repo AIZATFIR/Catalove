@@ -70,6 +70,19 @@ assert.equal(buildStoreContactWhatsAppUrl("", "Toko Bunga Melati"), null, "Missi
 assert.equal(buildStoreContactWhatsAppUrl("123", "Toko Bunga Melati"), null, "Invalid merchant number must not create a broken WhatsApp link");
 assert.ok(buildStoreContactWhatsAppUrl("0812-3456-7890", "Toko Bunga Melati")?.startsWith("https://wa.me/6281234567890?text="), "Indonesian local phone numbers must be normalized to country code 62");
 
+const personalizedCartUrl = generateCartWhatsAppUrl({
+  storeName: "Studio Buket",
+  whatsappNumber: "081234567890",
+  items: [
+    { name: "Buket Bunga", variantName: "Medium", notes: "Kartu: Untuk Ibu", quantity: 1, subtotal: 85000 },
+    { name: "Buket Bunga", variantName: "Medium", notes: "Kartu: Untuk Rani", quantity: 1, subtotal: 85000 },
+  ],
+  totalAmount: 170000,
+});
+const personalizedCartMessage = decodeURIComponent(personalizedCartUrl!.split("?text=")[1]);
+assert.equal(personalizedCartMessage.match(/Buket Bunga \(Medium\)/g)?.length, 2, "same product and variant with separate custom answers remain two cart lines");
+assert.ok(personalizedCartMessage.includes("Kartu: Untuk Ibu") && personalizedCartMessage.includes("Kartu: Untuk Rani"), "both line-specific answers reach the seller's WhatsApp draft");
+
 const enterpriseInquiry = buildCataloveInquiryWhatsAppUrl("628111222333", "enterprise");
 assert.ok(decodeURIComponent(enterpriseInquiry.split("?text=")[1]).includes("Enterprise"), "Enterprise inquiry must name the selected package");
 assert.ok(decodeURIComponent(enterpriseInquiry.split("?text=")[1]).includes("Rp799rb"), "Enterprise inquiry must include its starting price");
