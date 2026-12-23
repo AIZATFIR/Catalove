@@ -196,7 +196,7 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 
 **Current branch check (2026-12-29):** `c3c3902` is pushed to `catalove/hybrid-preview`. The full local `npm test`, `npx tsc --noEmit`, lint (0 errors; 72 warnings), and production build passed for this commit. Vercel CLI refused a new Preview deployment because the team reached its 100-deployments-per-day limit; the most recent Ready Preview is from `fcd5ff9`, before the latest section-control polish. Production has no environment variables and `/api/health` returns `{"status":"unavailable"}`. The Supabase dashboard session is signed out, so remote schema, RLS and live billing cannot be verified or enabled from this session.
 
-**Touch target polish (2026-12-29):** the Canvas add-section choices in the customizer now use a two-column grid with 48px minimum-height buttons, a clear add icon, focus-visible state and short labels. This improves the touch targets without changing the catalog document operations or section content. The change is included in `c3c3902` and passed local test, type, lint and build checks; a Vercel preview is pending the deployment quota reset.
+**Touch target polish (2026-12-29):** the Canvas add-section choices in the page now use section-specific icons, 56px minimum-height buttons, clear focus-visible state and short labels. The customizer panel also uses a two-column grid with 48px minimum-height choices. These controls call the existing stable-ID section operations; the change does not alter document content or persistence. Full local test, type, lint (0 errors; 72 warnings), and production build checks pass. A Vercel preview is pending the deployment quota reset.
 
 ## Milestone 3B — Configurable custom quote
 

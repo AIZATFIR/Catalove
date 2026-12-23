@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { CanvasConflictNotice } from "@/components/storefront/CanvasConflictNotice";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowDown, ArrowLeft, ArrowUp, ChevronDown, Plus, Sliders, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, BadgeCheck, BadgeDollarSign, Blocks, BookOpen, ChevronDown, CircleHelp, Image, Images, List, ListOrdered, Megaphone, MessageCircle, Plus, ShoppingBag, Sliders, Star, Trash2, Type } from "lucide-react";
 import { Navbar } from "@/components/storefront/Navbar";
 import { Hero } from "@/components/storefront/Hero";
 import { CakeScrollShowcase } from "@/components/storefront/CakeScrollShowcase";
@@ -78,6 +78,24 @@ const SECTION_TITLE_MAP: Record<CanvasSectionId, string> = ALL_CANVAS_SECTIONS.r
 );
 
 const VALID_SECTION_IDS = CANVAS_SECTION_ID_SET;
+
+const SECTION_ICON_MAP = {
+  hero: Type,
+  feed: ShoppingBag,
+  featured_split: Star,
+  collection_index: List,
+  statement_banner: Type,
+  lookbook: BookOpen,
+  showcase: Image,
+  carousel: Images,
+  process_steps: ListOrdered,
+  feature_comparison: BadgeCheck,
+  sponsor_slot: Megaphone,
+  faq_minimal: CircleHelp,
+  pricing: BadgeDollarSign,
+  cta: MessageCircle,
+  custom_content: Blocks,
+} satisfies Record<CanvasSectionId, typeof Type>;
 
 function assertNeverCanvasSection(sectionId: never): never {
   throw new Error(`Missing Canvas renderer for section: ${sectionId}`);
@@ -1059,9 +1077,16 @@ export default function HomePage() {
                     key={sec.id}
                     type="button"
                     onClick={() => handleCanvasSectionAction("add", sec.id)}
-                    className="inline-flex min-h-12 items-center gap-2 border border-[var(--storefront-line)] bg-[var(--storefront-background)] px-3 text-left text-xs font-semibold text-[var(--storefront-ink)] transition-colors hover:border-[var(--storefront-accent)] hover:text-[var(--storefront-accent)] sm:text-sm"
+                    className="inline-flex min-h-14 items-center gap-3 border border-[var(--storefront-line)] bg-[var(--storefront-background)] px-3 text-left text-sm font-semibold text-[var(--storefront-ink)] transition-colors hover:border-[var(--storefront-accent)] hover:text-[var(--storefront-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--storefront-accent)]"
                   >
-                    <Plus className="h-4 w-4 shrink-0 text-[var(--storefront-accent)]" aria-hidden="true" />
+                    {(() => {
+                      const SectionIcon = SECTION_ICON_MAP[sec.id];
+                      return (
+                        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center bg-[var(--storefront-surface)] text-[var(--storefront-accent)]" aria-hidden="true">
+                          <SectionIcon className="h-4 w-4" />
+                        </span>
+                      );
+                    })()}
                     <span>{sec.title}</span>
                   </button>
                 ))}
