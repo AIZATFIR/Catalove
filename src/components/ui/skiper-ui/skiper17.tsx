@@ -155,6 +155,8 @@ export function StickyCard002({
                   {card.slug && (
                     <Link
                       href={getProductDetailPath(pathname, card.slug)}
+                      tabIndex={-1}
+                      aria-hidden="true"
                       className="touch-target shrink-0 inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white backdrop-blur-md transition-colors hover:bg-white hover:text-stone-950"
                     >
                       <span>Detail</span>
@@ -168,7 +170,15 @@ export function StickyCard002({
         </div>
       </div>
       <ul className="sr-only" aria-label="Pilihan produk unggulan">
-        {cards.map((card) => <li key={card.id}>{card.title}</li>)}
+        {cards.map((card) => (
+          <li key={card.id}>
+            {card.slug ? (
+              <Link href={getProductDetailPath(pathname, card.slug)}>
+                Lihat detail {card.title}
+              </Link>
+            ) : card.title}
+          </li>
+        ))}
       </ul>
     </div>
   );
