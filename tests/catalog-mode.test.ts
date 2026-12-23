@@ -39,9 +39,9 @@ assert.equal(
   true,
   "the Catalove marketing homepage must restore its sample catalog even after a prior empty local preview"
 );
-assert.equal(getProductCreatePath("/"), "/canvas/products/new", "homepage preview product creation stays local");
-assert.equal(getProductCreatePath("/canvas"), "/canvas/products/new", "canvas preview uses the no-account product builder");
-assert.equal(getProductCreatePath("/canvas/products/new"), "/canvas/products/new", "nested canvas preview stays local");
+assert.equal(getProductCreatePath("/"), "/canvas/products/new", "homepage preview sends product attempts to the private-preview Pro gate");
+assert.equal(getProductCreatePath("/canvas"), "/canvas/products/new", "canvas preview sends product attempts to the private-preview Pro gate");
+assert.equal(getProductCreatePath("/canvas/products/new"), "/canvas/products/new", "nested canvas preview stays inside the private-preview Pro gate");
 assert.equal(getProductCreatePath("/s/toko-a"), "/admin/products/new", "tenant product creation stays on the authenticated admin path");
 
 console.log("✅ Catalog persistence mode tests passed!");

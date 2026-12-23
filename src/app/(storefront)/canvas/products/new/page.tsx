@@ -1,5 +1,6 @@
-import { NewProductDraftForm } from "@/components/admin/NewProductDraftForm";
+import { PreviewProductGate } from "@/components/admin/PreviewProductGate";
+import { isProCheckoutEnabled } from "@/lib/billing/midtrans";
 
 export default function CanvasNewProductPage() {
-  return <NewProductDraftForm localPreview />;
+  return <PreviewProductGate proCheckoutAvailable={isProCheckoutEnabled()} />;
 }

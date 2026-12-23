@@ -7,6 +7,9 @@ const terms = read("src/app/(storefront)/terms/page.tsx");
 const privacy = read("src/app/(storefront)/privacy/page.tsx");
 const footer = read("src/components/storefront/Footer.tsx");
 const pricing = read("src/components/storefront/PricingSection.tsx");
+const previewNewProductRoute = read("src/app/(storefront)/canvas/products/new/page.tsx");
+const previewEditProductRoute = read("src/app/(storefront)/canvas/products/[id]/page.tsx");
+const previewProductGate = read("src/components/admin/PreviewProductGate.tsx");
 
 assert.match(terms, /Ketentuan Penggunaan/);
 assert.match(terms, /preview/i);
@@ -26,5 +29,12 @@ assert.doesNotMatch(terms, /TODO|TBD|\[nama badan usaha\]/i);
 assert.match(privacy, /deployment Vercel yang tersedia saat ini belum memiliki koneksi database atau autentikasi penjual/i);
 assert.doesNotMatch(privacy, /project Supabase Catalove untuk preview berada di Singapura/i);
 assert.match(privacy, /draft lokal bertahan/i);
+assert.match(previewNewProductRoute, /PreviewProductGate/);
+assert.match(previewEditProductRoute, /PreviewProductGate/);
+assert.doesNotMatch(previewNewProductRoute, /NewProductDraftForm/);
+assert.doesNotMatch(previewEditProductRoute, /NewProductDraftForm/);
+assert.match(previewProductGate, /Preview gratis memakai katalog contoh/);
+assert.match(previewProductGate, /belum bisa menambah atau mengedit produk usaha sendiri/);
+assert.match(previewProductGate, /Pro belum tersedia untuk dibeli/);
 
 console.log("✅ Public preview terms describe current limits and avoid unsupported paid-service promises");

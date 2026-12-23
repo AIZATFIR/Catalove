@@ -64,12 +64,19 @@ The buyer can browse on a phone, understand the product and its stated availabil
 
 ## Simple start, complete control
 
-- The first screen in the seller editor asks for the next concrete thing: add a product, choose a preset, or set how buyers should contact the seller.
+- After Pro is active, the first screen in the seller editor asks for the next concrete thing: add a product, choose a preset, or set how buyers should contact the seller. Before that, the no-account visitor stays in the sample preview.
 - Product entry starts with the photo, product name, price, and one clear order action. Variants, custom questions, delivery notes, tags, comparison price and styling stay available as optional details.
 - Use large touch targets and familiar icons with short labels. Do not require sellers to understand editor terminology such as “canvas”, “section registry”, or “document schema”.
 - Save the catalog link once and reuse it. Product links, prices and availability can change without asking followers to save a new PDF.
 - Local fulfillment is arranged by the seller. A product may offer pickup, seller delivery, courier agreed directly, preorder, custom quotation, WhatsApp, or an existing checkout; Catalove is not a courier or marketplace.
 - Keep a lightweight self-serve path for many small sellers and offer explicitly scoped setup/branding help to businesses that want it. Do not gate the basic buyer catalog behind needless complexity.
+
+## Preview and Pro boundary
+
+- A visitor without an active Pro account can browse the example catalog and try visual customization with sample content. The preview cannot be shared as a seller catalog.
+- Creating, editing, importing or uploading products for a real business requires active Pro. The preview must not present a locally stored personal catalog as a usable free plan.
+- An active Pro seller's unpublished draft may remain in the current browser. Only a reviewed published catalog and its referenced media are stored by Catalove. Do not delete local drafts when access changes; explain their device-only storage honestly.
+- Until Google sign-in, live database and payment setup are available, show Pro as unavailable and keep the sample preview usable.
 
 ## Future marketplace hypothesis
 

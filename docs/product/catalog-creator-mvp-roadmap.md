@@ -11,7 +11,7 @@ This roadmap orders work so the editor becomes dependable before it gains more c
 
 ## Release sequence from the approved product direction
 
-1. **Release A — dependable catalog creator:** private no-account preview/draft, easy product setup/edit, section operations, theme customization, mobile/desktop preview, manual availability, WhatsApp product/cart handoff, external checkout and clear publish state.
+1. **Release A — dependable catalog creator:** private no-account sample preview and visual customization; active Pro product setup/edit; section operations, theme customization, mobile/desktop preview, manual availability, WhatsApp product/cart handoff, external checkout and clear publish state.
 2. **Release B — paid pilot readiness:** Google OAuth, Pro billing at Rp47.000/month, verified QRIS callbacks, server-published catalog/media only, live database migrations/RLS, quotas, backup/restore, expiry/deletion lifecycle, monitoring and end-to-end checks. Code-only completion does not close this release.
 3. **Release C — custom quote and catalog import:** typed price inputs/rules for custom products and reviewed CSV/XLSX import. PDF/image extraction stays out until source accuracy and human review are demonstrably reliable.
 4. **Release D — growth capabilities:** aggregate analytics, premium themes, custom domains and reseller/distributor catalogs. Build only after seller evidence and operating cost/permissions are clear.
@@ -22,11 +22,11 @@ The owner's opportunity note is recorded in the PRD appendix. Interactive quotat
 
 The core audience is social and local sellers who want a proper catalog link, can arrange pickup, delivery, custom work or courier directly with buyers, and do not need marketplace onboarding or commission. Catalove does not dispatch couriers, take a cut from seller transactions, or guarantee incoming traffic. Area-based marketplace discovery is a later opt-in hypothesis.
 
-The first seller task should foreground **photo → product name → price → how the buyer continues**. Keep categories, variants, preparation time, custom prompts, tags and technical/design options available but collapsed until needed. Prefer large, labeled mobile controls and a one-task-at-a-time path. This is the immediate UX gap and has P0 priority.
+For an active Pro seller, the first product task should foreground **photo → product name → price → how the buyer continues**. The no-account preview uses sample products only. Keep categories, variants, preparation time, custom prompts, tags and technical/design options available but collapsed until needed. Prefer large, labeled mobile controls and a one-task-at-a-time path. This is the immediate UX gap and has P0 priority.
 
 ## Release model
 
-- **Preview MVP:** can be used with sample/pilot content after its current host, auth and data boundaries are understood. The existing Free database is not a promise of continuous production service or backups.
+- **Preview MVP:** can be used with sample content only after its current host and data boundaries are understood. The existing Free database is not a promise of continuous production service or backups.
 - **Production pilot:** requires separate operational gates: reliable owner authentication/recovery, currently applied migrations, verified tenant isolation, backup/restore process, deployed host, media limits, a complete production order journey, privacy/terms/retention, monitoring, support contact and transparent client terms.
 - A code change or local test does not prove the live deployment. Do not label a production pilot ready until the actual project and public URL are checked.
 
@@ -74,6 +74,8 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 **Section settings draft boundary follow-up (2026-12-23):** the shared inspector helper now reads Canvas draft settings while editing, merges section config patches without discarding other sections/theme values, and writes tenant Canvas changes to browser-local draft storage. Outside Canvas Mode, the existing business settings writer remains in use. Tests cover merge preservation and the tenant Canvas/non-Canvas/sandbox writer boundary. Commit `f7e6fc6` is pushed and its Vercel Preview is Ready; the branch alias redirects through SSO. Runtime tenant publishing and multi-device visibility still require the unavailable Supabase deployment and must not be inferred from these local tests.
 
 **Quick product entry and mobile editor follow-up (2026-12-23):** removed the scroll-drawn flourish from `/canvas` and `/admin` so it cannot cross editor controls. On a 390×844 mobile viewport, the product form was observed without the overlaid line. Product photo selection now enforces the displayed 10-photo maximum for gallery files and HTTPS URLs; URL input rejects non-HTTPS schemes. Unit coverage verifies capacity, overflow, URL protocol and form validation. Full mobile file-picker/upload/save remains open; the local browser has no real seller publish path.
+
+**Preview product boundary correction (2026-12-23):** the local sandbox routes `/canvas/products/new` and `/canvas/products/[id]` no longer open the seller product form. They show a short Pro gate; the sample catalog and visual customization remain available. Existing local browser records are not deleted by this route change. Server product writes already require an active catalog-access check; UI routes now match the owner's private sample Preview and Pro-only real product decision. Regression coverage asserts both sandbox routes render the gate. Google sign-in, Pro purchase, transfer of local drafts and published server catalog remain unavailable until live providers/configuration exist.
 
 **2026-12-23 release correction:** free use is a private sample-only preview with local draft; real products and sharing require active Pro at Rp47.000/month. Do not replace this with a free public 10-product plan. Public client catalogs cannot be claimed live while Supabase is inactive or QRIS merchant/webhook configuration is incomplete.
 

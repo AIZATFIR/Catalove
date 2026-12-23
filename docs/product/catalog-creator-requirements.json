@@ -260,11 +260,12 @@
       "id": "CAT-PREVIEW-001",
       "priority": "P0",
       "area": "preview_and_publish",
-      "requirement": "A visitor can create a private no-account draft and can publish real products only through an active Pro account.",
+      "requirement": "A no-account visitor can preview sample content only; creating or editing a real seller catalog requires active Pro.",
       "acceptance": [
-        "Preview uses sample or local draft data and is visibly private.",
-        "Drafts are stored in that browser only and can be exported/imported by the owner.",
-        "Product detail links opened from the local builder remain inside the canvas sandbox and never resolve through a public seller route.",
+        "Preview uses the sample catalog and visual customization and is visibly private.",
+        "The no-account preview does not add, edit, import or upload a seller's own products.",
+        "An active Pro seller's unpublished draft stays in that browser; storage on the server begins at explicit publish.",
+        "Product detail links opened from the sample preview remain inside the canvas sandbox and never resolve through a public seller route.",
         "No public slug or share action is exposed before a successful Pro publish.",
         "Only the last validated published snapshot and referenced media are server-side."
       ]

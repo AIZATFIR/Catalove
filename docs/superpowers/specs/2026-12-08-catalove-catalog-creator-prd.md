@@ -11,7 +11,7 @@ updated: 2026-12-23
 
 This PRD is the product source of truth for Catalove's seller workflow, buyer handoff, operating model, and sequence from a private preview to a dependable paid catalog service. It combines the owner's direction in [Product Vision](../../product/PRODUCT_VISION.md), the product opportunity notes supplied in the conversation, and the current repository plan. Implementation status lives in the [MVP roadmap](../../product/catalog-creator-mvp-roadmap.md); requirements IDs live in [catalog-creator-requirements.json](../../product/catalog-creator-requirements.json). Code and local tests do not prove live database, payment, or production readiness.
 
-The project has two product layers: a **private local preview** that anyone can try without an account, and a **published seller catalog** backed by a signed-in Pro account. The preview cannot be shared as a real seller catalog. Draft changes remain on the device. Only a published Pro catalog and the media it references are stored by Catalove. A payment flow may activate Pro only after an authenticated provider notification is verified against a server-created invoice. Until provider credentials and a live database are configured and exercised, signup, payment, publishing, and production buyer orders must remain clearly unavailable.
+The project has two product layers: a **private sample preview** that anyone can try without an account, and a **seller catalog** backed by an active Pro account. The preview cannot be shared as a real seller catalog and cannot create, edit, import, or upload a seller's own products. A Pro seller's unpublished draft may remain on that device. Only a published Pro catalog and the media it references are stored by Catalove. A payment flow may activate Pro only after an authenticated provider notification is verified against a server-created invoice. Until provider credentials and a live database are configured and exercised, signup, payment, publishing, and production buyer orders must remain clearly unavailable.
 
 ## 1. Vision
 
@@ -55,7 +55,7 @@ Catalove v1 is not an open marketplace, courier network, payment processor for s
 
 ### UJ-1: Nisa builds a local catalog draft on her phone
 
-Nisa sells custom printed shirts through Instagram and WhatsApp. She opens Catalove, tries the private editor without account creation, adds a photo, name, and starting price, selects available size/material fields, chooses a WhatsApp inquiry path, and previews the result. A clear preview notice tells her the draft lives in this browser and the link cannot be shared. If she leaves, the local draft is restored on that device; she can export it for backup.
+Nisa sells custom printed shirts through Instagram and WhatsApp. She opens Catalove without an account, tries the example catalog, and changes its sample theme and sections to understand the buyer experience. She cannot add or upload her own products in Preview. The preview clearly says it is private and cannot be shared as her store. Product entry becomes available after Pro is active; her unpublished Pro draft remains on that device.
 
 ### UJ-2: Nisa upgrades and publishes a stable link
 
@@ -75,8 +75,8 @@ Bima uploads a supported CSV or spreadsheet and optionally maps a folder of phot
 
 ## 4. Glossary
 
-- **Local Draft:** private catalog and design data stored only in the current browser/device until the seller explicitly publishes a Pro catalog.
-- **Preview:** private sample or Local Draft experience; it cannot be represented as a public seller catalog.
+- **Local Draft:** unpublished Pro catalog and design data stored only in the current browser/device until the seller explicitly publishes a Pro catalog.
+- **Preview:** private sample catalog and visual customization experience for visitors without active Pro; it cannot create real seller products or be represented as a public seller catalog.
 - **Published Catalog:** the last complete seller-approved catalog snapshot and its referenced product media stored for an active Pro account.
 - **Order Path:** the process a buyer follows, such as product inquiry, preorder, custom quote, cart handoff, or external checkout.
 - **Destination:** the channel receiving the buyer after the chosen Order Path, such as WhatsApp or a validated external checkout.
@@ -90,7 +90,7 @@ Bima uploads a supported CSV or spreadsheet and optionally maps a folder of phot
 
 **Description:** The no-account Preview is usable for trying the builder and sample content. It is not a free hosted storefront. Real seller catalog data and a shareable link require active Pro. Real published data is isolated by tenant and only the published snapshot plus referenced media is stored server-side.
 
-- **FR-1 Preview:** A visitor can create and edit a Local Draft without creating an account. It persists on the same device, is clearly marked private, and has export/import backup. There is no public slug or share action in Preview.
+- **FR-1 Preview:** A visitor can browse and customize sample content without an account. It is clearly marked private and has no public slug or share action. Product create/edit/import and seller image upload are unavailable until active Pro. Preview changes must not be represented as a seller's real catalog.
 - **FR-1a Local product preview routes:** Product cards, search/recommendation surfaces, related products, and cart item links opened from the sandbox stay under `/canvas/` so the browser reads the `canvas-sandbox` draft. These URLs must not be presented as published or shareable seller links.
 - **FR-2 Pro purchase:** A seller can review the Rp47.000/month offer, service limits, data responsibility, and cancellation/expiry behavior before paying. Prices, user IDs, and entitlements are decided server-side.
 - **FR-3 Activation:** Pro activates only after a signed, idempotent payment-provider event is reconciled with an unexpired server invoice for the authenticated account. Browser redirects or client-supplied status cannot activate Pro.
@@ -161,7 +161,7 @@ Bima uploads a supported CSV or spreadsheet and optionally maps a folder of phot
 
 ## 7. Monetization and operating model
 
-- **Preview:** Rp0, no account, sample or local draft only, not shareable; no server catalog/media storage.
+- **Preview:** Rp0, no account, sample catalog and visual customization only, not shareable; no seller product create/edit/import and no server catalog/media storage.
 - **Pro:** Rp47.000/month, real catalog, published link, media quota and clear support/service limits. All features and limits must be visible before payment. QRIS auto-verification is the intended payment flow but remains unavailable until a merchant account, credentials, signed notification, live Supabase, and reconciliation checks are configured.
 - **Business setup:** from Rp299.000 one-time as an individually scoped setup service, not a promise of recurring hosting.
 - **Enterprise setup:** from Rp799.000 one-time pending written scope. White-label/reseller recurring prices and premium themes are hypotheses, not current offers.
@@ -172,7 +172,7 @@ Bima uploads a supported CSV or spreadsheet and optionally maps a folder of phot
 
 ### Release A — Complete dependable catalog creator (current build goal)
 
-Private Local Draft, product CRUD parity, manual availability, multiple order paths, structured editor operations and persistence state, curated themes, WhatsApp cart/product handoff, external checkout, preview/publish semantics, readable pricing/service boundary, and regressions for reload and failures.
+Private sample Preview with visual customization, plus product CRUD for active Pro sellers; manual availability, multiple order paths, structured editor operations and persistence state, curated themes, WhatsApp cart/product handoff, external checkout, preview/publish semantics, readable pricing/service boundary, and regressions for reload and failures.
 
 **Exit:** independent seller can create, customize, review and test buyer handoff on desktop and phone; all data is either explicitly local or saved to the correct authenticated tenant; no control is fake; suite/build pass.
 

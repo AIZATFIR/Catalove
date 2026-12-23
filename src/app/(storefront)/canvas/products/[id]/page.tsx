@@ -1,6 +1,6 @@
-import { NewProductDraftForm } from "@/components/admin/NewProductDraftForm";
+import { PreviewProductGate } from "@/components/admin/PreviewProductGate";
+import { isProCheckoutEnabled } from "@/lib/billing/midtrans";
 
-export default async function CanvasEditProductPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  return <NewProductDraftForm localPreview productId={id} />;
+export default function CanvasEditProductPage() {
+  return <PreviewProductGate proCheckoutAvailable={isProCheckoutEnabled()} />;
 }
