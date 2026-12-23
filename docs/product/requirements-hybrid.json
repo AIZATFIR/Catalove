@@ -186,7 +186,7 @@
       "scenario": "Import a seller CSV, review names/prices/categories/descriptions, then add product photos and save",
       "expected": "Accept UTF-8 CSV with Indonesian or English headers, quoted commas and comma/semicolon/tab delimiters; cap at 100 rows and 200 KB; validate each row; show skipped-row reasons; keep imported text in an editable review list; use idempotent request IDs for safe retry.",
       "priority_proposed": "P1",
-      "verification": "parser_unit_test_passed; CSV_template_and_file_picker_implemented; browser_file_picker_and_authenticated_Pro_save_pending"
+      "verification": "parser_unit_tests_passed; descriptions_editable_in_review_form; selected_photos_stay_local_until_save_except_explicit_AI_request; product_description_optional; browser_file_picker_authenticated_Pro_save_upload_recovery_and_mobile_flow_pending"
     },
     {
       "id": "HY-QUOTE",

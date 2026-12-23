@@ -46,7 +46,7 @@ export const ProductInputSchema = z.object({
   category_id: z.string().max(100).optional().nullable().or(z.literal("")),
   tagline: z.string().trim().max(160).optional().nullable().or(z.literal("")),
   badge: z.string().trim().max(40).optional().nullable().or(z.literal("")),
-  description: z.string().trim().min(10, "Deskripsi minimal 10 karakter").max(4000),
+  description: z.string().trim().max(4000).default(""),
   flavor_notes: z.array(z.string().max(80)).max(30).default([]),
   specs: z.array(ProductSpecInputSchema).max(50).optional().default([]),
   base_price: z.number().finite().min(1000, "Harga minimal Rp 1.000").max(999999999999),

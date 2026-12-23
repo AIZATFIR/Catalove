@@ -99,7 +99,7 @@ export default function BulkProductsPage() {
     setRows((current) => current.map((row) => row.key === key ? { ...row, ...changes } : row));
   };
 
-  const uploadSinglePhoto = async (rowKey: string, photoId: string, file: File) => {
+  const uploadSinglePhoto = async (rowKey: string, photoId: string, file: File): Promise<{ url: string; storagePath: string } | null> => {
     // Set status uploading
     setRows((current) =>
       current.map((row) =>
@@ -148,6 +148,7 @@ export default function BulkProductsPage() {
             : row
         )
       );
+      return { url: data.url, storagePath: data.storage_path };
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Gagal upload";
       setRows((current) =>
@@ -162,6 +163,7 @@ export default function BulkProductsPage() {
             : row
         )
       );
+      return null;
     }
   };
 
@@ -189,15 +191,8 @@ export default function BulkProductsPage() {
       )
     );
 
-    // Auto trigger upload in background
-    newPhotoItems.forEach((item) => {
-      if (item.file) {
-        uploadSinglePhoto(key, item.id, item.file);
-      }
-    });
-
     if (selectedFiles.length > remaining) {
-      setFeedback("Maksimal 10 foto per kue. Foto sisanya tidak ditambahkan.");
+      setFeedback("Maksimal 10 foto per produk. Foto sisanya tidak ditambahkan.");
     }
   };
 
@@ -237,6 +232,7 @@ export default function BulkProductsPage() {
   const removeRow = (key: string) => {
     const row = rows.find((item) => item.key === key);
     row?.photos.forEach((photo) => {
+      if (photo.uploadedUrl) void discardUnattachedStoreImage(photo.uploadedUrl).catch(() => undefined);
       URL.revokeObjectURL(photo.previewUrl);
       objectUrls.current.delete(photo.previewUrl);
     });
@@ -245,6 +241,10 @@ export default function BulkProductsPage() {
 
   const importCsv = async (file: File | undefined) => {
     if (!file) return;
+    if (file.size > 200 * 1024) {
+      setFeedback("File CSV terlalu besar. Maksimal 200 KB.");
+      return;
+    }
     let result: ReturnType<typeof parseCatalogCsv>;
     try {
       result = parseCatalogCsv(await file.text());
@@ -257,7 +257,7 @@ export default function BulkProductsPage() {
       return;
     }
 
-    const hasExistingRows = rows.some((row) => row.name.trim() || row.price.trim() || row.photos.length);
+    const hasExistingRows = rows.some((row) => row.name.trim() || row.price.trim() || row.description.trim() || row.photos.length);
     if (hasExistingRows && !window.confirm(`Tambahkan ${result.rows.length} produk dari CSV ke daftar ini? Baris yang sudah diisi tetap ada.`)) return;
 
     const mappedRows: BulkRow[] = result.rows.map((item) => {
@@ -272,7 +272,7 @@ export default function BulkProductsPage() {
         photoRequired: false,
       };
     });
-    setRows((current) => [...current.filter((row) => row.name.trim() || row.price.trim() || row.photos.length), ...mappedRows]);
+    setRows((current) => [...current.filter((row) => row.name.trim() || row.price.trim() || row.description.trim() || row.photos.length), ...mappedRows]);
     const unknownCategory = result.rows.some((item) => item.categoryName && !categories.some((category) => category.name.toLowerCase() === item.categoryName.toLowerCase()));
     setFeedback([
       `${mappedRows.length} produk siap ditinjau. Tambah foto jika ada, lalu simpan.`,
@@ -283,17 +283,23 @@ export default function BulkProductsPage() {
 
   const requestAiSuggestions = async (rowKey: string) => {
     const row = rows.find((r) => r.key === rowKey);
-    const firstUploaded = row?.photos.find((p) => p.status === "success" && p.storagePath?.startsWith("stores/"));
-
-    if (!firstUploaded?.storagePath) {
-      setFeedback("Tunggu minimal satu foto selesai diunggah sebelum meminta saran AI.");
-      return;
-    }
-
     setAiLoadingKey(rowKey);
     setFeedback("");
 
     try {
+      let firstUploaded = row?.photos.find((p) => p.status === "success" && p.storagePath?.startsWith("stores/"));
+      if (!firstUploaded) {
+        const localPhoto = row?.photos.find((p) => p.file && p.status !== "uploading");
+        if (localPhoto?.file) {
+          const uploaded = await uploadSinglePhoto(rowKey, localPhoto.id, localPhoto.file);
+          if (uploaded) firstUploaded = { ...localPhoto, ...uploaded, status: "success" };
+        }
+      }
+
+      if (!firstUploaded?.storagePath) {
+        setFeedback("Pilih foto produk dulu sebelum meminta saran AI.");
+        return;
+      }
       const res = await fetch(withStoreSlug("/api/ai/organize"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -354,20 +360,29 @@ export default function BulkProductsPage() {
 
     try {
       for (const row of filled) {
+        const readyPhotos: PhotoItem[] = [];
+        for (const photo of row.photos) {
+          if (photo.uploadedUrl || photo.storagePath?.startsWith("stores/")) {
+            readyPhotos.push(photo);
+            continue;
+          }
+          if (!photo.file) continue;
+          const uploaded = await uploadSinglePhoto(row.key, photo.id, photo.file);
+          if (!uploaded) throw new Error(`Foto untuk ${row.name.trim()} belum berhasil diunggah. Perbaiki lalu simpan lagi.`);
+          readyPhotos.push({ ...photo, ...uploaded, status: "success" });
+        }
         await cakeService.createProduct({
           name: row.name.trim(),
           category_id: row.categoryId,
-          description: row.description.trim().length >= 10
-            ? row.description.trim()
-            : `${row.name.trim()} produk pilihan dengan kualitas terjaga.`,
-          flavor_notes: row.flavorNotes.length > 0 ? row.flavorNotes : ["Best Seller", "Kualitas Premium"],
+          description: row.description.trim(),
+          flavor_notes: row.flavorNotes,
           specs: [],
           base_price: Number(row.price),
           minimum_lead_time_days: Number(row.leadTime),
           is_active: true,
           is_featured: false,
           variants: [],
-          images: row.photos.map((p, index) => ({
+          images: readyPhotos.map((p, index) => ({
             storage_path: p.uploadedUrl || p.storagePath || p.previewUrl,
             alt_text: `${row.name.trim()} foto ${index + 1}`,
             is_primary: index === 0,
@@ -484,6 +499,7 @@ export default function BulkProductsPage() {
             <label className="block text-xs font-semibold text-cocoa-700 dark:text-stone-200">
               Nama produk
               <input
+                disabled={saving}
                 value={row.name}
                 onChange={(event) => updateRow(row.key, { name: event.target.value })}
                 placeholder="Contoh: Buket mawar"
@@ -494,6 +510,7 @@ export default function BulkProductsPage() {
             <label className="block text-xs font-semibold text-cocoa-700 dark:text-stone-200">
               Harga (Rp)
               <input
+                disabled={saving}
                 inputMode="numeric"
                 value={row.price}
                 onChange={(event) => updateRow(row.key, { price: event.target.value.replace(/\D/g, "") })}
@@ -506,6 +523,7 @@ export default function BulkProductsPage() {
               <label className="block text-xs font-semibold text-cocoa-700 dark:text-stone-200">
                 Kategori
                 <select
+                  disabled={saving}
                   value={row.categoryId}
                   onChange={(event) => updateRow(row.key, { categoryId: event.target.value })}
                   className="mt-1 w-full border-b border-caramel-300 bg-transparent py-2 text-sm text-cocoa-950 focus:border-caramel-700 focus:outline-none dark:border-white/20 dark:text-white dark:bg-stone-900"
@@ -524,6 +542,7 @@ export default function BulkProductsPage() {
               <label className="block text-xs font-semibold text-cocoa-700 dark:text-stone-200">
                 Persiapan (hari)
                 <input
+                  disabled={saving}
                   type="number"
                   min={0}
                   max={30}
@@ -534,12 +553,26 @@ export default function BulkProductsPage() {
               </label>
             </div>
 
+            <label className="col-span-full block text-xs font-semibold text-cocoa-700 dark:text-stone-200">
+              Detail produk <span className="font-normal text-cocoa-500 dark:text-stone-400">opsional</span>
+              <textarea
+                disabled={saving}
+                rows={2}
+                maxLength={4000}
+                value={row.description}
+                onChange={(event) => updateRow(row.key, { description: event.target.value })}
+                placeholder="Bahan, ukuran, isi paket, atau informasi yang pembeli perlu tahu"
+                className="mt-1 w-full resize-y border-b border-caramel-300 bg-transparent px-0 py-2 text-sm text-cocoa-950 placeholder:text-cocoa-400 focus:border-caramel-700 focus:outline-none dark:border-white/20 dark:text-white dark:focus:border-[#C88A42]"
+              />
+            </label>
+
             <div className="flex items-center gap-2">
-              <label className="touch-target flex-1 inline-flex cursor-pointer items-center justify-center gap-2 border border-caramel-300 px-3 text-xs font-semibold text-cocoa-800 hover:bg-vanilla-100 dark:border-white/20 dark:text-stone-200 dark:hover:bg-stone-900">
+              <label className={`touch-target flex-1 inline-flex items-center justify-center gap-2 border border-caramel-300 px-3 text-xs font-semibold text-cocoa-800 dark:border-white/20 dark:text-stone-200 ${saving ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:bg-vanilla-100 dark:hover:bg-stone-900"}`}>
                 <MotionIcon icon={UploadCloud} size={16} />
                 <span>{row.photos.length ? `${row.photos.length}/10 foto` : "Pilih foto produk"}</span>
                 <input
                   type="file"
+                  disabled={saving}
                   accept="image/*"
                   multiple
                   onChange={(event) => {
@@ -547,15 +580,15 @@ export default function BulkProductsPage() {
                     event.currentTarget.value = "";
                   }}
                   className="sr-only"
-                  aria-label={`Pilih beberapa foto untuk ${row.name || `kue ${index + 1}`}`}
+                  aria-label={`Pilih beberapa foto untuk ${row.name || `produk ${index + 1}`}`}
                 />
               </label>
 
-              {row.photos.some((p) => p.status === "success" && p.storagePath?.startsWith("stores/")) && (
+              {row.photos.length > 0 && (
                 <button
                   type="button"
                   onClick={() => requestAiSuggestions(row.key)}
-                  disabled={aiLoadingKey === row.key}
+                  disabled={saving || aiLoadingKey === row.key}
                   title="Foto akan diproses Google Gemini untuk membuat saran. Periksa hasilnya sebelum disimpan."
                   aria-label="Kirim foto produk ke Google Gemini untuk saran deskripsi dan tag"
                   className="touch-target inline-flex items-center justify-center border border-caramel-300 px-2 text-caramel-800 hover:bg-caramel-100 dark:border-white/20 dark:text-caramel-400"
@@ -572,6 +605,7 @@ export default function BulkProductsPage() {
             <button
               type="button"
               onClick={() => removeRow(row.key)}
+              disabled={saving}
               aria-label={`Hapus baris ${index + 1}`}
               className="touch-target inline-flex items-center justify-center text-cocoa-500 hover:text-rose-700 dark:text-stone-400 dark:hover:text-rose-400"
             >
@@ -586,13 +620,14 @@ export default function BulkProductsPage() {
                     <button
                       type="button"
                       onClick={() => setCoverPhoto(row.key, photo.id)}
+                      disabled={saving}
                       title="Ketuk untuk jadikan foto sampul"
                       aria-label={`Jadikan foto ${photoIndex + 1} sebagai sampul`}
                       className="absolute inset-0"
                     >
                       <ProductImage
                         src={photo.uploadedUrl || photo.previewUrl}
-                        alt={`${row.name || "Kue"}, foto ${photoIndex + 1}`}
+                        alt={`${row.name || "Produk"}, foto ${photoIndex + 1}`}
                         sizes="80px"
                         className="object-cover"
                       />
@@ -612,6 +647,7 @@ export default function BulkProductsPage() {
                         <button
                           type="button"
                           onClick={() => photo.file && uploadSinglePhoto(row.key, photo.id, photo.file)}
+                          disabled={saving}
                           className="underline font-bold"
                         >
                           Coba lagi
@@ -634,6 +670,7 @@ export default function BulkProductsPage() {
                     <button
                       type="button"
                       onClick={() => removePhoto(row.key, photo.id)}
+                      disabled={saving}
                       title="Hapus foto"
                       aria-label={`Hapus foto ${photoIndex + 1}`}
                       className="absolute right-0 top-0 inline-flex h-6 w-6 items-center justify-center bg-white/90 text-cocoa-900 shadow-sm z-20 hover:bg-white"
@@ -657,9 +694,10 @@ export default function BulkProductsPage() {
         <button
           type="button"
           onClick={() => setRows((current) => [...current, makeRow()])}
+          disabled={saving}
           className="touch-target inline-flex items-center gap-2 border-b border-caramel-500 text-sm font-semibold text-cocoa-800 dark:text-stone-200"
         >
-          <Plus size={16} /> Tambah baris kue
+          <Plus size={16} /> Tambah produk
         </button>
 
         <button
@@ -671,7 +709,7 @@ export default function BulkProductsPage() {
           {saving ? (
             <span className="inline-flex items-center gap-2">
               <Loader2 size={16} className="animate-spin" />
-              <span>Menyimpan ke katalog online...</span>
+              <span>Mengunggah foto & menyimpan...</span>
             </span>
           ) : (
             `Simpan ${rows.filter((row) => row.name.trim() || row.price.trim()).length} produk ke katalog`

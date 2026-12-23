@@ -168,7 +168,7 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 - Quoted commas, semicolon delimiters, blank rows, invalid values, duplicate retries, 101 rows, malformed quotes and oversize files produce a clear and bounded result.
 - Seller can edit, remove, add photos and save the reviewed rows on a phone; a failed save preserves edits and retry does not duplicate prior successes.
 
-**Implementation status:** parser, bounded template and file-picker flow are implemented locally. Unit tests cover parsing and validation. Pro-authenticated save, file-picker interaction and mobile browser verification are still open.
+**Implementation status:** parser, bounded template and review form are implemented locally. CSV descriptions are editable, no generic marketing text is generated, and selected photo files stay in the browser until Save (unless the seller explicitly requests an AI suggestion). Save uploads each selected file and creates its product with the row's stable request ID. Product descriptions are optional. Unit tests cover CSV parsing/limits and the product validator accepts optional descriptions. Pro-authenticated save, actual file-picker interaction, upload failure recovery and mobile browser verification remain open because the preview has no working live auth/database connection.
 
 ## Milestone 3B — Configurable custom quote
 
