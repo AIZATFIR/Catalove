@@ -184,7 +184,10 @@ export function hydrateThemeFromCatalogDocument(
     ? document
     : { version: 2, theme: extractDocumentTheme(theme), sections: document.sections };
   const sectionConfigs = { ...(theme.section_configs || {}) };
-  for (const section of migratedDocument.sections) sectionConfigs[section.type] = section.config;
+  for (const section of migratedDocument.sections) {
+    if (Object.keys(section.config).length) sectionConfigs[section.type] = section.config;
+    else delete sectionConfigs[section.type];
+  }
   const order = migratedDocument.sections.map((section) => section.type);
   return {
     ...theme,

@@ -1,4 +1,8 @@
 import type { CanvasSectionId, ThemeConfig } from "@/types/catalove";
+import {
+  hydrateThemeFromCatalogDocument,
+  themeWithCatalogDocumentFromLegacy,
+} from "@/lib/catalog-document";
 
 export type CanvasSectionEdit = "add" | "remove" | "move-up" | "move-down";
 
@@ -195,31 +199,34 @@ export function updateCanvasSectionOrder(
   validIds: ReadonlySet<CanvasSectionId>,
   fallback: readonly CanvasSectionId[]
 ): ThemeConfig {
+  // A versioned document is the source for editor operations. Legacy arrays
+  // are hydrated only as a compatibility mirror for the existing renderer.
+  const sourceTheme = hydrateThemeFromCatalogDocument(theme, fallback);
   const allSections = normalizeCanvasSections(
-    theme.canvas_draft_order,
+    sourceTheme.canvas_draft_order,
     validIds,
     fallback,
     []
   );
-  const hidden = new Set((theme.hidden_sections || []).filter((sectionId) => validIds.has(sectionId)));
+  const hidden = new Set((sourceTheme.hidden_sections || []).filter((sectionId) => validIds.has(sectionId)));
 
   if (action === "add") {
-    return {
-      ...theme,
+    return themeWithCatalogDocumentFromLegacy({
+      ...sourceTheme,
       canvas_draft_order: addCanvasSection(allSections, id),
       hidden_sections: [...hidden].filter((sectionId) => sectionId !== id),
-    };
+    }, fallback);
   }
 
   const visible = allSections.filter((sectionId) => !hidden.has(sectionId));
 
   if (action === "remove") {
-    if (visible.length <= 1 || !allSections.includes(id)) return theme;
-    return {
-      ...theme,
+    if (visible.length <= 1 || !allSections.includes(id)) return sourceTheme;
+    return themeWithCatalogDocumentFromLegacy({
+      ...sourceTheme,
       canvas_draft_order: allSections.filter((sectionId) => sectionId !== id),
       hidden_sections: [...hidden].filter((sectionId) => sectionId !== id),
-    };
+    }, fallback);
   }
 
   const reorderedVisible = moveCanvasSection(
@@ -228,12 +235,12 @@ export function updateCanvasSectionOrder(
     action === "move-up" ? -1 : 1
   );
   let visibleIndex = 0;
-  return {
-    ...theme,
+  return themeWithCatalogDocumentFromLegacy({
+    ...sourceTheme,
     canvas_draft_order: allSections.map((sectionId) =>
       hidden.has(sectionId) ? sectionId : reorderedVisible[visibleIndex++]
     ),
-  };
+  }, fallback);
 }
 
 export function setCanvasSectionVisibility(
@@ -243,19 +250,24 @@ export function setCanvasSectionVisibility(
   validIds: ReadonlySet<CanvasSectionId>,
   fallback: readonly CanvasSectionId[]
 ): ThemeConfig {
-  const order = normalizeCanvasSections(theme.canvas_draft_order, validIds, fallback, []);
-  if (!order.includes(id)) return theme;
+  const sourceTheme = hydrateThemeFromCatalogDocument(theme, fallback);
+  const order = normalizeCanvasSections(sourceTheme.canvas_draft_order, validIds, fallback, []);
+  if (!order.includes(id)) return sourceTheme;
 
-  const hidden = new Set((theme.hidden_sections || []).filter((sectionId) => validIds.has(sectionId)));
+  const hidden = new Set((sourceTheme.hidden_sections || []).filter((sectionId) => validIds.has(sectionId)));
   if (visible) {
     hidden.delete(id);
   } else {
     const visibleCount = order.filter((sectionId) => !hidden.has(sectionId)).length;
-    if (!hidden.has(id) && visibleCount <= 1) return theme;
+    if (!hidden.has(id) && visibleCount <= 1) return sourceTheme;
     hidden.add(id);
   }
 
-  return { ...theme, canvas_draft_order: order, hidden_sections: [...hidden] };
+  return themeWithCatalogDocumentFromLegacy({
+    ...sourceTheme,
+    canvas_draft_order: order,
+    hidden_sections: [...hidden],
+  }, fallback);
 }
 
 export function getHiddenCanvasSections(
@@ -273,16 +285,17 @@ export function publishCanvasSectionOrder(
   validIds: ReadonlySet<CanvasSectionId>,
   fallback: readonly CanvasSectionId[]
 ): ThemeConfig {
-  return {
-    ...theme,
+  const sourceTheme = hydrateThemeFromCatalogDocument(theme, fallback);
+  return themeWithCatalogDocumentFromLegacy({
+    ...sourceTheme,
     section_order: normalizeCanvasSections(
-      theme.canvas_draft_order,
+      sourceTheme.canvas_draft_order,
       validIds,
       fallback,
-      theme.hidden_sections
+      sourceTheme.hidden_sections
     ),
     hidden_sections: [],
-  };
+  }, fallback);
 }
 
 export function hasUnpublishedCanvasOrder(

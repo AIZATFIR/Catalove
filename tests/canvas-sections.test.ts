@@ -92,6 +92,13 @@ assert.deepEqual(
   "consecutive edits use the latest saved draft instead of replacing an earlier section"
 );
 assert.deepEqual(
+  afterAddingPricing.catalog_document?.version === 2
+    ? afterAddingPricing.catalog_document.sections.map((section) => section.id)
+    : [],
+  ["section:hero", "section:feed", "section:pricing"],
+  "add operations persist sections under stable IDs in the canonical document"
+);
+assert.deepEqual(
   updateCanvasSectionOrder(afterAddingPricing, "remove", "feed", valid, ["hero"])
     .canvas_draft_order,
   ["hero", "pricing"],
@@ -114,6 +121,13 @@ const visibilityBase = {
 const feedHidden = setCanvasSectionVisibility(visibilityBase, "feed", false, valid, ["hero"]);
 assert.deepEqual(feedHidden.hidden_sections, ["feed"]);
 assert.deepEqual(feedHidden.canvas_draft_order, ["hero", "feed", "pricing"]);
+assert.equal(
+  feedHidden.catalog_document?.version === 2
+    ? feedHidden.catalog_document.sections.find((section) => section.id === "section:feed")?.visible
+    : true,
+  false,
+  "hide operations update canonical document visibility"
+);
 assert.deepEqual(getHiddenCanvasSections(feedHidden, valid, ["hero"]), ["feed"]);
 assert.deepEqual(normalizeCanvasSections(feedHidden.canvas_draft_order, valid, ["hero"], feedHidden.hidden_sections), ["hero", "pricing"]);
 assert.equal(
@@ -177,6 +191,13 @@ const withConfig = {
 };
 const afterRemovingFeed = updateCanvasSectionOrder(withConfig, "remove", "feed", valid, ["hero"]);
 assert.deepEqual(afterRemovingFeed.canvas_draft_order, ["hero", "pricing"]);
+assert.deepEqual(
+  afterRemovingFeed.catalog_document?.version === 2
+    ? afterRemovingFeed.catalog_document.sections.map((section) => section.type)
+    : [],
+  ["hero", "pricing"],
+  "remove operations update canonical section records and leave re-addable legacy config intact"
+);
 assert.equal(afterRemovingFeed.color_theme, "matcha_sage");
 assert.equal(afterRemovingFeed.font_heading, "syne");
 assert.deepEqual(
