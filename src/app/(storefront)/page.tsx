@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { CanvasConflictNotice } from "@/components/storefront/CanvasConflictNotice";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowDown, ArrowLeft, ArrowUp, Plus, Sliders, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, ChevronDown, Plus, Sliders, Trash2 } from "lucide-react";
 import { Navbar } from "@/components/storefront/Navbar";
 import { Hero } from "@/components/storefront/Hero";
 import { CakeScrollShowcase } from "@/components/storefront/CakeScrollShowcase";
@@ -772,14 +772,23 @@ export default function HomePage() {
               {/* Slim Full-Width Canvas Control Header */}
               <div className="bg-[var(--storefront-surface)] px-3.5 sm:px-8 py-2.5">
                 <div className="mx-auto max-w-[1600px] flex flex-wrap items-center justify-between gap-2 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 min-w-0">
-                    <span className="rounded-full bg-[var(--storefront-accent)] px-3 py-1 text-xs font-semibold text-white">
+                  <div className="flex flex-wrap items-center gap-3 min-w-0">
+                    <span className="text-sm font-semibold text-[var(--storefront-ink)]">
                       {stepNum} · {SECTION_TITLE_MAP[sectionId]}
                     </span>
                   </div>
 
                   {/* Per-Section Style & Tone Controls */}
                   <div className="flex flex-wrap items-center gap-2 min-w-0">
+                    <details className="group relative inline-block min-w-0">
+                      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center rounded-lg border border-black/10 bg-[var(--storefront-background)] px-4 text-sm font-semibold text-[var(--storefront-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--storefront-accent)] [&::-webkit-details-marker]:hidden">
+                        <span>Tampilan</span>
+                        <ChevronDown aria-hidden="true" className="ml-2 h-4 w-4 transition-transform group-open:rotate-180" />
+                      </summary>
+                      <div
+                        style={{ width: "min(calc(100vw - 2rem), 48rem)" }}
+                        className="absolute right-0 top-full z-40 mt-2 flex max-h-[70vh] max-w-[calc(100vw-2rem)] flex-wrap items-center gap-2 overflow-y-auto rounded-lg border border-black/10 bg-[var(--storefront-background)] p-3 shadow-lg [&_button]:min-h-10 [&_select]:min-h-10"
+                      >
                     {sectionId === "hero" && (
                       <>
                         <select
@@ -978,18 +987,20 @@ export default function HomePage() {
                         ))}
                       </div>
                     )}
+                      </div>
+                    </details>
 
                     {/* Per-Section Move Up/Down/Remove Controls */}
-                    <div className="inline-flex items-center gap-1 rounded-full bg-[var(--storefront-background)] p-1">
+                    <div className="inline-flex items-center gap-1">
                       <button
                         type="button"
                         disabled={idx === 0}
                         onClick={() => handleCanvasSectionAction("move-up", sectionId)}
                         aria-label={`Geser atas ${SECTION_TITLE_MAP[sectionId]}`}
                         title="Geser ke atas"
-                        className="rounded-full p-1.5 disabled:opacity-30 hover:text-[var(--storefront-accent)]"
+                        className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-black/10 bg-[var(--storefront-background)] disabled:opacity-30 hover:text-[var(--storefront-accent)]"
                       >
-                        <ArrowUp className="h-3.5 w-3.5" />
+                        <ArrowUp className="h-4 w-4" />
                       </button>
                       <button
                         type="button"
@@ -997,9 +1008,9 @@ export default function HomePage() {
                         onClick={() => handleCanvasSectionAction("move-down", sectionId)}
                         aria-label={`Geser bawah ${SECTION_TITLE_MAP[sectionId]}`}
                         title="Geser ke bawah"
-                        className="rounded-full p-1.5 disabled:opacity-30 hover:text-[var(--storefront-accent)]"
+                        className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-black/10 bg-[var(--storefront-background)] disabled:opacity-30 hover:text-[var(--storefront-accent)]"
                       >
-                        <ArrowDown className="h-3.5 w-3.5" />
+                        <ArrowDown className="h-4 w-4" />
                       </button>
                       <button
                         type="button"
@@ -1007,9 +1018,9 @@ export default function HomePage() {
                         onClick={() => handleCanvasSectionAction("remove", sectionId)}
                         aria-label={`Hapus ${SECTION_TITLE_MAP[sectionId]}`}
                         title="Hapus section"
-                        className="rounded-full p-1.5 text-rose-500 disabled:opacity-30 hover:bg-rose-500/10"
+                        className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-rose-500/20 bg-[var(--storefront-background)] text-rose-600 disabled:opacity-30 hover:bg-rose-500/10"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
 

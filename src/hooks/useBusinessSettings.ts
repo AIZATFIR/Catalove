@@ -2,7 +2,12 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { readBusinessSettings, fetchBusinessSettings, readCanvasDraft } from "@/lib/business-settings";
+import {
+  fetchBusinessSettings,
+  getDefaultBusinessSettings,
+  readBusinessSettings,
+  readCanvasDraft,
+} from "@/lib/business-settings";
 import { getStoreSlugFromPath, isCanvasSandboxPath, isTenantStorefrontPath } from "@/lib/store-routing";
 import type { BusinessSettings } from "@/types/bakery";
 
@@ -13,12 +18,22 @@ function readSettingsForPathname(pathname: string | null): BusinessSettings {
   return readBusinessSettings();
 }
 
+function getInitialSettingsForPathname(pathname: string | null): BusinessSettings {
+  if (pathname && (isTenantStorefrontPath(pathname) || isCanvasSandboxPath(pathname))) {
+    return getDefaultBusinessSettings(getStoreSlugFromPath(pathname));
+  }
+  return getDefaultBusinessSettings();
+}
+
 export const CanvasPreviewSettings = createContext<BusinessSettings | null>(null);
 
 export function useBusinessSettings(includeCanvasDraft = false) {
   const previewSettings = useContext(CanvasPreviewSettings);
   const pathname = usePathname();
-  const [snapshot, setSnapshot] = useState(() => ({ pathname, settings: readSettingsForPathname(pathname) }));
+  const [snapshot, setSnapshot] = useState(() => ({
+    pathname,
+    settings: getInitialSettingsForPathname(pathname),
+  }));
   const settings = snapshot.pathname === pathname ? snapshot.settings : readSettingsForPathname(pathname);
 
   useEffect(() => {

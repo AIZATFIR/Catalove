@@ -56,6 +56,10 @@ function getDefaultSettings(storeSlug: string): BusinessSettings {
   };
 }
 
+export function getDefaultBusinessSettings(storeSlug?: string): BusinessSettings {
+  return getDefaultSettings(storeSlug || getCurrentStoreSlug());
+}
+
 interface StoreSettingsState {
   inMemorySettings: BusinessSettings | null;
   localEditRevision: number;
