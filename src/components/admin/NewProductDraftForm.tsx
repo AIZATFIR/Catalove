@@ -33,7 +33,7 @@ import {
   validateProductFormInput,
 } from "@/lib/admin/product-edit";
 import { flushBusinessSettings, readBusinessSettings, saveBusinessSettings } from "@/lib/business-settings";
-import { assignProductOrderPath } from "@/lib/order-paths";
+import { assignProductOrderPath, getProductOrderPath } from "@/lib/order-paths";
 import { usePathname } from "next/navigation";
 import { isCanvasSandboxPath } from "@/lib/store-routing";
 import { deleteLocalCatalogMedia, saveLocalCatalogMedia } from "@/lib/admin/local-catalog-media";
@@ -51,7 +51,7 @@ interface UploadedImageItem {
   errorMsg?: string;
 }
 
-export function NewProductDraftForm({ localPreview = false }: { localPreview?: boolean }) {
+export function NewProductDraftForm({ localPreview = false, productId }: { localPreview?: boolean; productId?: string }) {
   const router = useRouter();
   const pathname = usePathname() || "/";
   const isLocalPreview = localPreview || isCanvasSandboxPath(pathname);
@@ -94,12 +94,42 @@ export function NewProductDraftForm({ localPreview = false }: { localPreview?: b
         if (!active) return;
         setCategories(cats);
         if (cats.length > 0) setCategoryId(cats[0].id);
+        if (productId) {
+          const product = await cakeService.getProductById(productId);
+          if (!active) return;
+          if (!product) {
+            setFeedbackMessage("Produk ini tidak ditemukan di draft browser ini.");
+            return;
+          }
+          setName(product.name);
+          setTagline(product.tagline || "");
+          setBadge(product.badge || "");
+          setCategoryId(product.category_id || cats[0]?.id || "");
+          setDescription(product.description || "");
+          setBasePrice(product.base_price);
+          setCompareAtPrice(product.compare_at_price ? String(product.compare_at_price) : "");
+          setExternalCheckoutUrl(product.external_checkout_url || "");
+          setLeadTime(product.minimum_lead_time_days || 0);
+          setFlavorNotesStr((product.flavor_notes || []).join(", "));
+          setSpecs(product.specs || []);
+          setVariants((product.variants || []).map((variant) => ({ name: variant.name, price: variant.price })));
+          setOrderPath(getProductOrderPath(readBusinessSettings(), productId));
+          setImages((product.images || []).map((image) => ({
+            id: image.id,
+            previewUrl: image.storage_path,
+            uploadedUrl: image.storage_path,
+            storagePath: image.storage_path,
+            isPrimary: image.is_primary,
+            status: "success" as const,
+          })));
+          setHasChosenOrderPath(true);
+        }
       } catch (error) {
         if (active) setFeedbackMessage(error instanceof Error ? error.message : "Katalog lokal belum siap.");
       }
     })();
     return () => { active = false; };
-  }, [isLocalPreview]);
+  }, [isLocalPreview, productId]);
 
   useEffect(() => {
     if (!hasChosenOrderPath) setOrderPath(settings.workflow_mode || "whatsapp_direct");
@@ -255,6 +285,7 @@ export function NewProductDraftForm({ localPreview = false }: { localPreview?: b
   useEffect(() => {
     let active = true;
     const previews: string[] = [];
+    if (productId) return;
     void readProductDraft<ReturnType<typeof getDraftSnapshot>>(productDraftKey()).then((draft) => {
       if (!active || !draft) return;
       publishRequestId.current = draft.requestId;
@@ -286,11 +317,11 @@ export function NewProductDraftForm({ localPreview = false }: { localPreview?: b
       active = false;
       previews.forEach((url) => URL.revokeObjectURL(url));
     };
-  }, []);
+  }, [productId]);
 
   const handleSaveDraft = async () => {
     try {
-      await saveProductDraft(productDraftKey(), getDraftSnapshot());
+      await saveProductDraft(productDraftKey(productId), getDraftSnapshot());
       setFeedbackMessage("Draft tersimpan di browser ini.");
     } catch {
       setFeedbackMessage("Draft belum tersimpan. Periksa ruang penyimpanan browser.");
@@ -317,7 +348,7 @@ export function NewProductDraftForm({ localPreview = false }: { localPreview?: b
     let createdId: string | undefined;
     try {
       publishRequestId.current ??= crypto.randomUUID();
-      await saveProductDraft(productDraftKey(), getDraftSnapshot()).catch(() => undefined);
+      if (!productId) await saveProductDraft(productDraftKey(), getDraftSnapshot()).catch(() => undefined);
       const readyImages: string[] = [];
       for (const image of images) {
         if (image.file) {
@@ -350,7 +381,7 @@ export function NewProductDraftForm({ localPreview = false }: { localPreview?: b
         specs,
       });
 
-      const created = await cakeService.createProduct({
+      const productInput = {
         name: editBase.name,
         tagline: editBase.tagline || undefined,
         badge: editBase.badge || undefined,
@@ -378,10 +409,21 @@ export function NewProductDraftForm({ localPreview = false }: { localPreview?: b
           is_primary: img.isPrimary,
           display_order: idx + 1,
         })),
-      }, undefined, publishRequestId.current);
+      };
+      const originalProduct = productId ? await cakeService.getProductById(productId) : null;
+      const created = productId
+        ? await cakeService.updateProduct(productId, productInput)
+        : await cakeService.createProduct(productInput, undefined, publishRequestId.current);
 
       if (!created?.id) throw new Error("Produk belum berhasil diterbitkan.");
       createdId = created.id;
+      if (productId && originalProduct) {
+        const retained = new Set(created.images.map((image) => image.storage_path));
+        await Promise.allSettled(originalProduct.images
+          .map((image) => image.storage_path)
+          .filter((path) => path.startsWith("catalove-local-media://") && !retained.has(path))
+          .map(deleteLocalCatalogMedia));
+      }
       const savedImages = new Set(created.images.map((image) => image.storage_path));
       await Promise.allSettled(uploaded.filter((url) => !savedImages.has(url)).map(discardUnattachedStoreImage));
       if (createdId) {
@@ -389,14 +431,14 @@ export function NewProductDraftForm({ localPreview = false }: { localPreview?: b
         saveBusinessSettings(assignProductOrderPath(latestSettings, created.id, orderPath));
         const synced = await flushBusinessSettings();
         if (!synced) {
-          await removeProductDraft(productDraftKey()).catch(() => undefined);
+          if (!productId) await removeProductDraft(productDraftKey()).catch(() => undefined);
           router.replace(`/admin/products/${createdId}?orderPathSync=retry`);
           return;
         }
       }
 
       setIsSubmitting(false);
-      await removeProductDraft(productDraftKey()).catch(() => undefined);
+      if (!productId) await removeProductDraft(productDraftKey()).catch(() => undefined);
       router.push(isLocalPreview ? "/canvas" : "/admin/products");
     } catch (err: unknown) {
       setIsSubmitting(false);
@@ -420,11 +462,11 @@ export function NewProductDraftForm({ localPreview = false }: { localPreview?: b
         </Link>
         <div>
           <h1 className="font-serif text-2xl font-bold text-cocoa-950 dark:text-white">
-            {isLocalPreview ? "Tambah produk" : "Tambah produk"}
+            {productId ? "Edit produk" : "Tambah produk"}
           </h1>
           <p className="text-xs text-cocoa-600 dark:text-stone-300">
             {isLocalPreview
-              ? "Buat produk nyata dalam draft lokal. Belum ada yang dipublikasikan atau dibagikan."
+              ? productId ? "Ubah rincian, foto, dan varian di perangkat ini." : "Buat produk nyata dalam draft lokal. Belum ada yang dipublikasikan atau dibagikan."
               : "Foto, nama, harga, lalu pilih cara pesan."}
           </p>
         </div>
@@ -918,18 +960,18 @@ export function NewProductDraftForm({ localPreview = false }: { localPreview?: b
           className="min-h-14 w-full sm:flex-1 py-4 text-base"
         >
           <CheckCircle2 className="w-4 h-4 mr-1.5" />
-          <span>Terbitkan produk</span>
+          <span>{productId ? "Simpan perubahan" : "Simpan produk"}</span>
         </Button>
 
-        <Button
+        {!productId && <Button
           type="button"
           variant="outline"
           onClick={() => void handleSaveDraft()}
           isLoading={isSubmitting}
           className="min-h-12 w-full sm:w-auto px-6 py-3.5"
         >
-          <span>Simpan Sebagai Draf</span>
-        </Button>
+          <span>{productId ? "Simpan draft" : "Simpan Sebagai Draf"}</span>
+        </Button>}
       </div>
     </div>
   );

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -89,6 +90,7 @@ export function ProductCard({
   onUpdateProduct,
   onDeleteProduct,
 }: ProductCardProps) {
+  const pathname = usePathname() || "/";
   const settings = useBusinessSettings();
   const { addItem, toggleLike, isLiked } = useCart();
 
@@ -247,6 +249,15 @@ export function ProductCard({
               <ImageIcon className="h-3 w-3" />
               <span>Foto</span>
             </button>
+            {pathname.startsWith("/canvas") && (
+              <Link
+                href={`/canvas/products/${encodeURIComponent(product.id)}`}
+                onClick={(event) => event.stopPropagation()}
+                className="rounded-lg bg-white/10 px-2 py-0.5 hover:bg-white/20"
+              >
+                Detail
+              </Link>
+            )}
             <button
               type="button"
               onClick={() => onDeleteProduct?.(product.id)}
