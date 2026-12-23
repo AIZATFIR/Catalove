@@ -33,7 +33,7 @@ import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/utils/formatters";
 import { buildProductInquiryWhatsAppUrl } from "@/lib/utils/store-whatsapp";
 import { safeExternalCheckoutUrl } from "@/lib/utils/external-checkout";
-import { getProductDetailPath, getStoreSlugFromPath, isCataloveShowcaseStoreSlug } from "@/lib/store-routing";
+import { getProductDetailPath, getStoreSlugFromPath, isCanvasSandboxPath, isCataloveShowcaseStoreSlug } from "@/lib/store-routing";
 import { getProductCreatePath } from "@/lib/services/catalog-mode";
 import { getProductOrderPath } from "@/lib/order-paths";
 import { ProductCard, type CanvasProductPatch } from "@/components/storefront/ProductCard";
@@ -721,26 +721,28 @@ function TikTokVerticalFeed({
                     </span>
                   </button>
 
-                  {/* Share */}
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleShare(product);
-                    }}
-                    className="flex flex-col items-center gap-1"
-                  >
-                    <div className="w-11 h-11 rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-white flex items-center justify-center hover:bg-black/75 active:scale-90 transition-all">
-                      {copiedId === product.id ? (
-                        <Check className="w-5 h-5 text-emerald-400" />
-                      ) : (
-                        <Share2 className="w-5 h-5" />
-                      )}
-                    </div>
-                    <span className="text-xs font-semibold text-white drop-shadow">
-                      {copiedId === product.id ? "Disalin" : "Share"}
-                    </span>
-                  </button>
+                  {!isCanvasSandboxPath(pathname) && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleShare(product);
+                      }}
+                      className="flex flex-col items-center gap-1"
+                      aria-label={`Salin tautan ${product.name}`}
+                    >
+                      <div className="w-11 h-11 rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-white flex items-center justify-center hover:bg-black/75 active:scale-90 transition-all">
+                        {copiedId === product.id ? (
+                          <Check className="w-5 h-5 text-emerald-400" />
+                        ) : (
+                          <Share2 className="w-5 h-5" />
+                        )}
+                      </div>
+                      <span className="text-xs font-semibold text-white drop-shadow">
+                        {copiedId === product.id ? "Disalin" : "Share"}
+                      </span>
+                    </button>
+                  )}
                 </div>
 
                 {/* Bottom Gradient Product Info & Instant CTA */}
