@@ -69,6 +69,8 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 
 **Verification boundary:** product and section flows were observed on desktop only. Mobile layout and touch drag, quota limits, browser-storage failure/recovery, buyer cart WhatsApp handoff, and remote multi-device publish remain unverified. Local builds do not prove Vercel runtime behavior.
 
+**Section reorder follow-up (2026-12-23):** the Canvas section list now has a 44px-plus handle with dnd-kit pointer, long-press touch, and keyboard sensors. Move-up/down controls remain available. A local browser keyboard drag moved Hero below Katalog; Undo returned the list to Hero then Katalog. The interaction is included in the section history path and updates the same `canvas_draft_order` used by the existing section controls. Physical touch-device testing remains open. After the dependency audit fix, `npm test`, `npx tsc --noEmit`, and `npm run build` all passed; `npm audit` reports 0 vulnerabilities. Existing lint warnings remain at 75 with no errors. Deployment for this follow-up is pending push and Vercel build verification.
+
 **2026-12-23 release correction:** free use is a private sample-only preview with local draft; real products and sharing require active Pro at Rp47.000/month. Do not replace this with a free public 10-product plan. Public client catalogs cannot be claimed live while Supabase is inactive or QRIS merchant/webhook configuration is incomplete.
 
 ## Milestone 1 — Catalog document and section registry

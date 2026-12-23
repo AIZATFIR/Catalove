@@ -5,10 +5,28 @@ import Link from "next/link";
 import { CanvasConflictNotice } from "@/components/storefront/CanvasConflictNotice";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  closestCenter,
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  TouchSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import {
   ArrowDown,
   ArrowRight,
   ArrowUp,
   Check,
+  GripVertical,
   LayoutGrid,
   Loader2,
   Palette,
@@ -42,6 +60,7 @@ import {
   publishCanvasSectionOrder,
   pushCanvasHistory,
   recoverCanvasSectionOrder,
+  reorderCanvasSection,
   redoCanvasHistory,
   undoCanvasHistory,
   updateCanvasSectionOrder,
@@ -97,6 +116,93 @@ const SECTION_LABELS: Record<CanvasSectionId, string> =
     acc[item.id] = item.title;
     return acc;
   }, {} as Record<CanvasSectionId, string>);
+
+function SortableSectionRow({
+  id,
+  index,
+  total,
+  onMoveUp,
+  onMoveDown,
+  onRemove,
+}: {
+  id: CanvasSectionId;
+  index: number;
+  total: number;
+  onMoveUp: () => void;
+  onMoveDown: () => void;
+  onRemove: () => void;
+}) {
+  const label = SECTION_LABELS[id] || id;
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id });
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={{
+        transform: CSS.Transform.toString(transform),
+        transition,
+        zIndex: isDragging ? 10 : undefined,
+        opacity: isDragging ? 0.72 : 1,
+      }}
+      className="flex items-center justify-between gap-2 rounded-2xl bg-[var(--storefront-surface)] px-2 py-1.5 text-sm"
+    >
+      <div className="flex min-w-0 items-center gap-1.5">
+        <button
+          ref={setActivatorNodeRef}
+          type="button"
+          {...attributes}
+          {...listeners}
+          aria-label={`Tahan untuk geser ${label}`}
+          title="Tahan untuk mengubah urutan"
+          className="touch-target flex h-10 w-10 shrink-0 cursor-grab items-center justify-center rounded-xl text-[var(--storefront-muted)] hover:bg-black/[0.05] active:cursor-grabbing dark:hover:bg-white/[0.08]"
+          style={{ touchAction: "none" }}
+        >
+          <GripVertical className="h-4 w-4" aria-hidden="true" />
+        </button>
+        <span className="min-w-0 truncate font-medium">
+          {index + 1}. {label}
+        </span>
+      </div>
+      <div className="flex shrink-0 items-center gap-1">
+        <button
+          type="button"
+          disabled={index === 0}
+          onClick={onMoveUp}
+          aria-label={`Geser atas ${label}`}
+          className="touch-target rounded-lg p-2 hover:bg-black/[0.05] disabled:opacity-30 dark:hover:bg-white/[0.08]"
+        >
+          <ArrowUp className="h-3.5 w-3.5" />
+        </button>
+        <button
+          type="button"
+          disabled={index === total - 1}
+          onClick={onMoveDown}
+          aria-label={`Geser bawah ${label}`}
+          className="touch-target rounded-lg p-2 hover:bg-black/[0.05] disabled:opacity-30 dark:hover:bg-white/[0.08]"
+        >
+          <ArrowDown className="h-3.5 w-3.5" />
+        </button>
+        <button
+          type="button"
+          disabled={total <= 1}
+          onClick={onRemove}
+          aria-label={`Hapus ${label}`}
+          className="touch-target rounded-lg p-2 text-rose-500 hover:bg-rose-500/10 disabled:opacity-30"
+        >
+          <Trash2 className="h-3.5 w-3.5" />
+        </button>
+      </div>
+    </div>
+  );
+}
 
 const HERO_STYLES: { id: HeroStyleOption; label: string }[] = [
   { id: "split_dynamic", label: "Split Kanan" },
@@ -187,6 +293,11 @@ export function LiveCustomizerDock() {
   const [activeTab, setActiveTab] = useState<DockTab>("posisi");
   const [isCanvasMode, setIsCanvasMode] = useState(false);
   const settings = useBusinessSettings(isCanvasMode);
+  const sectionSensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 160, tolerance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
   const readEditorSettings = () => (isTenantStorefrontPath(pathname) ? readCanvasDraft() : null) ?? readBusinessSettings();
   const saveEditorSettings = isTenantStorefrontPath(pathname) ? saveCanvasDraft : saveBusinessSettings;
 
@@ -408,6 +519,30 @@ export function LiveCustomizerDock() {
       const newPos = nextOrder.indexOf(id) + 1;
       setLiveAnnouncement(`${label} dipindahkan ke posisi ${newPos} dari ${nextOrder.length}.`);
     }
+  };
+
+  const handleSectionDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return;
+    const fromId = String(active.id) as CanvasSectionId;
+    const toId = String(over.id) as CanvasSectionId;
+    if (!allowedSectionIds.has(fromId) || !allowedSectionIds.has(toId)) return;
+
+    const latest = readEditorSettings();
+    const theme = { ...DEFAULT_THEME_CONFIG, ...(latest.theme_config || {}) };
+    const currentOrder = recoverCanvasSectionOrder(
+      theme.canvas_draft_order,
+      allowedSectionIds,
+      DEFAULT_CANVAS_ORDER,
+      theme.hidden_sections
+    ).sections;
+    const nextOrder = reorderCanvasSection(currentOrder, fromId, toId);
+    if (nextOrder.every((id, index) => id === currentOrder[index])) return;
+
+    commitThemePatch(
+      { [orderField]: nextOrder },
+      `${SECTION_LABELS[fromId]} dipindahkan ke posisi ${nextOrder.indexOf(fromId) + 1}.`,
+      true
+    );
   };
 
   const handleAddSection = (id: CanvasSectionId) => {
@@ -794,47 +929,30 @@ export function LiveCustomizerDock() {
                     )}
                   </div>
                 </div>
-                <div className="space-y-1.5">
-                  {sectionOrder.map((secId, idx) => (
-                    <div
-                      key={secId}
-                      className="flex items-center justify-between gap-2 rounded-2xl bg-[var(--storefront-surface)] px-3 py-2 text-sm"
-                    >
-                      <span className="font-medium truncate min-w-0">
-                        {idx + 1}. {SECTION_LABELS[secId]}
-                      </span>
-                      <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          type="button"
-                          disabled={idx === 0}
-                          onClick={() => handleSectionOrderChange("move-up", secId)}
-                          aria-label={`Geser atas ${SECTION_LABELS[secId]}`}
-                          className="rounded-lg p-1.5 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] disabled:opacity-30"
-                        >
-                          <ArrowUp className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          disabled={idx === sectionOrder.length - 1}
-                          onClick={() => handleSectionOrderChange("move-down", secId)}
-                          aria-label={`Geser bawah ${SECTION_LABELS[secId]}`}
-                          className="rounded-lg p-1.5 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] disabled:opacity-30"
-                        >
-                          <ArrowDown className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          disabled={sectionOrder.length <= 1}
-                          onClick={() => handleRemoveSection(secId)}
-                          aria-label={`Hapus ${SECTION_LABELS[secId]}`}
-                          className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-500/10 disabled:opacity-30"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
+                <DndContext
+                  sensors={sectionSensors}
+                  collisionDetection={closestCenter}
+                  onDragEnd={handleSectionDragEnd}
+                >
+                  <SortableContext
+                    items={sectionOrder}
+                    strategy={verticalListSortingStrategy}
+                  >
+                    <div className="space-y-1.5">
+                      {sectionOrder.map((secId, idx) => (
+                        <SortableSectionRow
+                          key={secId}
+                          id={secId}
+                          index={idx}
+                          total={sectionOrder.length}
+                          onMoveUp={() => handleSectionOrderChange("move-up", secId)}
+                          onMoveDown={() => handleSectionOrderChange("move-down", secId)}
+                          onRemove={() => handleRemoveSection(secId)}
+                        />
+                      ))}
                     </div>
-                  ))}
-                </div>
+                  </SortableContext>
+                </DndContext>
               </div>
 
               {/* Add Section Pills */}
