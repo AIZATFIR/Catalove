@@ -10,6 +10,38 @@ import {
 } from "@/lib/store-routing";
 import { DEFAULT_TENANT_SECTION_ORDER } from "@/lib/storefront-sections";
 import { DEFAULT_CANVAS_DRAFT_ORDER } from "@/lib/canvas-sections";
+import { hydrateThemeFromCatalogDocument, themeWithCatalogDocumentFromLegacy } from "@/lib/catalog-document";
+import type { CanvasSectionId } from "@/types/catalove";
+
+function sectionFallback(storeSlug: string, settings: BusinessSettings): CanvasSectionId[] {
+  if (storeSlug === CANVAS_SANDBOX_SLUG) return [...DEFAULT_CANVAS_DRAFT_ORDER];
+  if (storeSlug !== DEFAULT_STORE_SLUG) return [...DEFAULT_TENANT_SECTION_ORDER];
+  return settings.theme_config.canvas_draft_order?.length
+    ? settings.theme_config.canvas_draft_order
+    : settings.theme_config.section_order?.length
+      ? settings.theme_config.section_order
+      : ["hero"];
+}
+
+function hydrateSettings(settings: BusinessSettings, storeSlug: string): BusinessSettings {
+  return {
+    ...settings,
+    theme_config: hydrateThemeFromCatalogDocument(
+      settings.theme_config,
+      sectionFallback(storeSlug, settings),
+    ),
+  };
+}
+
+function prepareSettingsForSave(settings: BusinessSettings, storeSlug: string): BusinessSettings {
+  return {
+    ...settings,
+    theme_config: themeWithCatalogDocumentFromLegacy(
+      settings.theme_config,
+      sectionFallback(storeSlug, settings),
+    ),
+  };
+}
 
 function getDefaultSettings(storeSlug: string): BusinessSettings {
   if (storeSlug === DEFAULT_STORE_SLUG) return INITIAL_SETTINGS;
@@ -141,18 +173,18 @@ function readStoredSettings(storeSlug: string): { available: boolean; value: str
 
 function readBusinessSettingsFor(storeSlug: string): BusinessSettings {
   const defaults = getDefaultSettings(storeSlug);
-  if (typeof window === "undefined") return defaults;
+  if (typeof window === "undefined") return hydrateSettings(defaults, storeSlug);
   const state = getStoreState(storeSlug);
   const stored = readStoredSettings(storeSlug);
   if (!stored.available || state.memoryOnlySettings || state.hasUnsyncedLocalSettings) {
-    return state.inMemorySettings ? { ...defaults, ...state.inMemorySettings } : defaults;
+    return hydrateSettings(state.inMemorySettings ? { ...defaults, ...state.inMemorySettings } : defaults, storeSlug);
   }
   if (!stored.value) {
     state.inMemorySettings = null;
-    return defaults;
+    return hydrateSettings(defaults, storeSlug);
   }
   try {
-    const parsed = { ...defaults, ...JSON.parse(stored.value) };
+    const parsed = hydrateSettings({ ...defaults, ...JSON.parse(stored.value) }, storeSlug);
     state.inMemorySettings = parsed;
     return parsed;
   } catch {
@@ -167,14 +199,15 @@ export function readBusinessSettings(storeSlug?: string): BusinessSettings {
 export function saveBusinessSettings(settings: BusinessSettings) {
   if (typeof window === "undefined") return;
   const storeSlug = getCurrentStoreSlug();
+  const normalized = prepareSettingsForSave(settings, storeSlug);
   const state = getStoreState(storeSlug);
-  state.inMemorySettings = { ...getDefaultSettings(storeSlug), ...settings };
+  state.inMemorySettings = normalized;
   state.hasUnsyncedLocalSettings = true;
   state.localEditRevision += 1;
   try {
     window.localStorage.setItem(
       getStoreScopedStorageKey("catalove-business-settings-v3", storeSlug),
-      JSON.stringify(settings)
+      JSON.stringify(normalized)
     );
     state.memoryOnlySettings = false;
   } catch {
@@ -189,7 +222,7 @@ export function saveBusinessSettings(settings: BusinessSettings) {
   window.dispatchEvent(new Event("catalove-settings-sync-saving"));
 
   // Each tenant gets its own serialized writer and captures its store slug.
-  getSettingsWriter(storeSlug, state).schedule(settings);
+  getSettingsWriter(storeSlug, state).schedule(normalized);
 }
 
 // Keep tenant canvas edits separate from the settings cache used by buyers.
@@ -215,9 +248,10 @@ export function readCanvasDraft(storeSlug = getCurrentStoreSlug()): BusinessSett
 
 export function saveCanvasDraft(settings: BusinessSettings) {
   const storeSlug = getCurrentStoreSlug();
-  canvasDrafts.set(storeSlug, settings);
+  const normalized = prepareSettingsForSave(settings, storeSlug);
+  canvasDrafts.set(storeSlug, normalized);
   try {
-    window.localStorage.setItem(canvasDraftKey(storeSlug), JSON.stringify(settings));
+    window.localStorage.setItem(canvasDraftKey(storeSlug), JSON.stringify(normalized));
   } catch {
     // The draft remains editable in memory for this session.
     window.dispatchEvent(new Event("catalove-canvas-storage-error"));
@@ -246,6 +280,11 @@ export async function publishCanvasDraft(
   if (publishingCanvasStores.has(storeSlug)) return false;
   publishingCanvasStores.add(storeSlug);
   const state = getStoreState(storeSlug);
+  const normalizedDraft = prepareSettingsForSave(draft, storeSlug);
+  const normalizedTheme = themeWithCatalogDocumentFromLegacy(
+    { ...getDefaultSettings(storeSlug).theme_config, ...publishedTheme },
+    sectionFallback(storeSlug, { ...getDefaultSettings(storeSlug), theme_config: publishedTheme }),
+  );
   const notify = (status: string) => {
     if (getCurrentStoreSlug() === storeSlug) window.dispatchEvent(new Event(status));
   };
@@ -257,7 +296,7 @@ export async function publishCanvasDraft(
     const response = await fetch(withStoreSlug("/api/settings", storeSlug), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...draft, theme_config: publishedTheme, expectedCatalogRevision: draft.catalog_revision ?? null }),
+      body: JSON.stringify({ ...normalizedDraft, theme_config: normalizedTheme, expectedCatalogRevision: draft.catalog_revision ?? null }),
     });
     const result = await response.json();
     if (response.status === 409) {
@@ -267,18 +306,18 @@ export async function publishCanvasDraft(
     if (!response.ok || !result?.success || !result.settings) throw new Error("Publish failed");
     if (state.localEditRevision === revision) {
       state.localEditRevision += 1;
-      state.inMemorySettings = { ...getDefaultSettings(storeSlug), ...result.settings };
+      state.inMemorySettings = hydrateSettings({ ...getDefaultSettings(storeSlug), ...result.settings }, storeSlug);
       try {
         window.localStorage.setItem(
           getStoreScopedStorageKey("catalove-business-settings-v3", storeSlug),
-          JSON.stringify(result.settings)
+          JSON.stringify(state.inMemorySettings)
         );
         state.memoryOnlySettings = false;
       } catch {
         state.memoryOnlySettings = true;
       }
     }
-    clearPublishedCanvasDraft(draft, storeSlug);
+    clearPublishedCanvasDraft(normalizedDraft, storeSlug);
     notify("catalove-settings-sync-ok");
     return true;
   } catch {
@@ -369,12 +408,12 @@ async function fetchBusinessSettingsFor(storeSlug: string, requireFresh = false)
           if (requireFresh) throw new Error("Settings changed while loading");
           return readBusinessSettingsFor(storeSlug);
         }
-        const settings = { ...getDefaultSettings(storeSlug), ...data.settings };
+        const settings = hydrateSettings({ ...getDefaultSettings(storeSlug), ...data.settings }, storeSlug);
         state.inMemorySettings = settings;
         try {
           window.localStorage.setItem(
             getStoreScopedStorageKey("catalove-business-settings-v3", storeSlug),
-            JSON.stringify(data.settings)
+            JSON.stringify(settings)
           );
           state.memoryOnlySettings = false;
         } catch {

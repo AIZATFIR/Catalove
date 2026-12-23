@@ -103,6 +103,19 @@ export interface SectionCustomConfig {
   content_blocks?: CustomContentBlock[];
 }
 
+/** Versioned, stable-identity representation of catalog sections in settings JSON. */
+export interface CatalogDocumentSection {
+  id: string;
+  type: CanvasSectionId;
+  visible: boolean;
+  config: SectionCustomConfig;
+}
+
+export interface CatalogDocumentV1 {
+  version: 1;
+  sections: CatalogDocumentSection[];
+}
+
 export interface CustomColorPalette {
   enabled: boolean;
   accent: string;
@@ -128,6 +141,8 @@ export interface ThemeConfig {
   canvas_draft_order?: CanvasSectionId[];
   hidden_sections?: CanvasSectionId[];
   section_configs?: Partial<Record<CanvasSectionId, SectionCustomConfig>>;
+  /** Canonical versioned section document; legacy arrays remain as a compatibility mirror. */
+  catalog_document?: CatalogDocumentV1;
 }
 
 export interface MarqueeAnnouncement {

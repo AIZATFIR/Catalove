@@ -11,6 +11,7 @@ import { sanitizeMarqueeAnnouncement } from "@/lib/custom-content";
 import { getEnabledOrderPaths, normalizeWorkflowMode, sanitizeProductOrderPaths } from "@/lib/order-paths";
 import { sanitizeProductQuoteVersions, sanitizeProductRequestFieldsByProduct } from "@/lib/product-request-fields";
 import { sanitizeExternalAudioConfig } from "@/lib/utils/external-audio";
+import { hydrateThemeFromCatalogDocument } from "@/lib/catalog-document";
 
 const TEXT_KEYS = [
   "nav_cta_text",
@@ -128,7 +129,18 @@ export async function GET(req: NextRequest) {
       canvas_draft_order: INITIAL_SETTINGS.theme_config.canvas_draft_order,
       hidden_sections: INITIAL_SETTINGS.theme_config.hidden_sections,
     };
-    const themeConfig = content.theme_config || (isCataloveStore ? INITIAL_SETTINGS.theme_config : tenantThemeConfig);
+    const rawThemeConfig = {
+      ...(isCataloveStore ? INITIAL_SETTINGS.theme_config : tenantThemeConfig),
+      ...(content.theme_config && typeof content.theme_config === "object" && !Array.isArray(content.theme_config)
+        ? content.theme_config
+        : {}),
+    };
+    const themeConfig = hydrateThemeFromCatalogDocument(
+      rawThemeConfig,
+      isCataloveStore
+        ? INITIAL_SETTINGS.theme_config.canvas_draft_order || ["hero"]
+        : DEFAULT_TENANT_SECTION_ORDER,
+    );
     const marquee = sanitizeMarqueeAnnouncement(content.marquee_announcement || INITIAL_SETTINGS.marquee_announcement);
 
     return NextResponse.json({
@@ -210,7 +222,14 @@ export async function POST(req: NextRequest) {
     }
     if (isFreePlan) contentConfig.footer_badge = "Powered by Catalove";
 
-    if (body.theme_config) contentConfig.theme_config = body.theme_config;
+    if (body.theme_config && typeof body.theme_config === "object" && !Array.isArray(body.theme_config)) {
+      contentConfig.theme_config = hydrateThemeFromCatalogDocument(
+        { ...INITIAL_SETTINGS.theme_config, ...body.theme_config },
+        storeSlug === "catalove"
+          ? INITIAL_SETTINGS.theme_config.canvas_draft_order || ["hero"]
+          : DEFAULT_TENANT_SECTION_ORDER,
+      );
+    }
     if (body.marquee_announcement) contentConfig.marquee_announcement = sanitizeMarqueeAnnouncement(body.marquee_announcement);
     if (body.external_audio !== undefined) {
       contentConfig.external_audio = sanitizeExternalAudioConfig(body.external_audio);
