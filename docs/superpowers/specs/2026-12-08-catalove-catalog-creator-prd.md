@@ -154,7 +154,7 @@ Bima uploads a supported CSV or spreadsheet and optionally maps a folder of phot
 - **Performance:** Home and storefront should remain usable before noncritical animation/media loads. Product upload provides progress and retry. No auto-playing media.
 - **Reliability:** An edit survives reload after its stated save boundary; concurrent changes cannot silently overwrite newer published state; operations remain idempotent.
 - **Accessibility:** WCAG 2.2 AA target for core paths; keyboard/touch alternatives; semantic labels; visible focus; reduced motion.
-- **Security:** Keep secrets server-only, validate authorization and tenant ownership per request, rate-limit public mutation routes, use parameterized DB calls and context-safe rendering, enforce RLS, signed media URLs where required. No feature may weaken current checks.
+- **Security:** Keep secrets server-only, validate authorization and tenant ownership per request, apply shared atomic rate limits to every API endpoint before route handling, use parameterized DB calls and context-safe rendering, enforce RLS, and use signed media URLs where required. Rate-limit storage failure must fail closed with a generic response. No feature may weaken current checks.
 - **Privacy:** Minimize analytics and payment data; do not capture WhatsApp content. Document external media/checkout requests and data retention.
 - **Cost:** Shared infrastructure costs are Catalove's operating cost and cannot be represented as free/unlimited. Do not set server price, media quota, or custom domain promise without measured cost and terms. Ads are not an assumed subsidy.
 - **Portability:** Published catalogs/products and media references have an export path; external dependencies are isolated behind adapters where practical.

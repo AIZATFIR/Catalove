@@ -198,6 +198,10 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 
 **Touch target polish (2026-12-29):** the Canvas add-section choices in the page now use section-specific icons, 56px minimum-height buttons, clear focus-visible state and short labels. The customizer panel also uses a two-column grid with 48px minimum-height choices. These controls call the existing stable-ID section operations; the change does not alter document content or persistence. Full local test, type, lint (0 errors; 72 warnings), and production build checks pass. A Vercel preview is pending the deployment quota reset.
 
+**API throttling follow-up (2026-12-29):** middleware now applies method/endpoint-specific shared rate limits before every `/api` route, hashes trusted proxy addresses with HMAC, returns 429 with `Retry-After`, and fails closed when configuration or the limiter is unavailable. AI and upload endpoints have lower limits. Migration `202612290001_api_rate_limits.sql` creates the atomic, service-role-only RPC and an indexed, expiring counter table. Local middleware and migration-contract tests pass. The migration is not applied to the remote Catalove project; live throttling remains unverified and API traffic must not be enabled until that project is confirmed and the migration applied.
+
+**Local UI spot check (2026-12-29):** on `/canvas`, adding the Gallery section changed the count from three to four and rendered the section; removing it returned the count to three and restored Gallery to the available-section choices. After reload, the page returned to its normal storefront state. `/canvas/products/new` clearly blocks real product entry in Preview and points to Pro; Pro purchase is explicitly unavailable there. This is not an authenticated Pro create/edit/upload verification, and no mobile viewport was checked in this pass.
+
 ## Milestone 3B — Configurable custom quote
 
 **Goal:** handle custom products where the buyer needs to describe a job before the seller can confirm the price.

@@ -32,6 +32,7 @@ assert.deepEqual(
     "202612080011_pro_catalog_write_policies.sql",
     "202612230001_product_price_modes.sql",
     "202612230002_product_availability_modes.sql",
+    "202612290001_api_rate_limits.sql",
   ],
   "a clean Catalove database runs only Catalove-owned migrations"
 );

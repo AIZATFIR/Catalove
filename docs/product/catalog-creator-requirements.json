@@ -5,7 +5,7 @@
   "initiative": "catalog_creator",
   "version": "1.0.0",
   "status": "approved_direction_build_in_progress",
-  "updated_at": "2026-12-23",
+  "updated_at": "2026-12-29",
   "source_of_truth": "docs/superpowers/specs/2026-12-08-catalove-catalog-creator-prd.md",
   "constraints": {
     "default_buyer_handoff": "whatsapp",
@@ -26,7 +26,9 @@
     "quotes_are_estimates_until_seller_confirmation": true,
     "imported_products_require_review_before_publish": true,
     "analytics_are_aggregate_and_must_not_capture_whatsapp_content": true,
-    "custom_domain_and_reseller_features_are_not_currently_sellable": true
+    "custom_domain_and_reseller_features_are_not_currently_sellable": true,
+    "all_api_routes_use_shared_distributed_rate_limits": true,
+    "api_rate_limits_fail_closed_when_backend_is_unavailable": true
   },
   "requirements": [
     {
@@ -227,6 +229,20 @@
       ]
     },
     {
+      "id": "CAT-SECURITY-001",
+      "priority": "P0",
+      "area": "api_security",
+      "requirement": "Every API route has a shared, atomic rate limit enforced before route handling.",
+      "acceptance": [
+        "Limits apply across serverless instances and are separated by HTTP method and a bounded endpoint bucket.",
+        "AI and upload routes have stricter limits than ordinary reads; callers receive HTTP 429 and Retry-After when over limit.",
+        "The rate limit subject uses an HMAC of the trusted proxy address; raw IP addresses and service-role credentials are never returned or logged.",
+        "The database function validates its inputs, runs with a fixed search path, and is executable only by service_role.",
+        "If rate-limit storage is unavailable or its migration is missing, API requests fail closed with a generic response.",
+        "The rate-limit migration is applied only to the verified Catalove Supabase project before production API traffic is enabled."
+      ]
+    },
+    {
       "id": "CAT-DATA-001",
       "priority": "P0",
       "area": "persistence_security",
@@ -387,6 +403,7 @@
     "Legacy catalog normalization and section operations preserve data.",
     "Create/edit product parity and buyer handoff work end-to-end.",
     "Touch, pointer and keyboard reorder paths work.",
+    "Every API route uses shared rate limiting and production throttling is verified against the live database.",
     "Save failure/retry and tenant isolation are verified.",
     "Preview limitations are accurate and no production order promise is made."
   ],
@@ -421,6 +438,7 @@
       "name": "Paid pilot readiness",
       "status": "blocked_on_live_provider_and_database_configuration",
       "requirements": [
+        "CAT-SECURITY-001",
         "CAT-BILLING-001",
         "CAT-DATA-001",
         "CAT-OPS-001"

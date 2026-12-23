@@ -30,6 +30,7 @@ assert.deepEqual(migrationFiles, [
   "202612080011_pro_catalog_write_policies.sql",
   "202612230001_product_price_modes.sql",
   "202612230002_product_availability_modes.sql",
+  "202612290001_api_rate_limits.sql",
 ]);
 const migration = readFileSync(join(root, "supabase/migrations/202611260001_store_tenants.sql"), "utf8");
 const demoMigration = readFileSync(join(root, "supabase/migrations/202611260002_seed_catalove_demo_catalog.sql"), "utf8");
