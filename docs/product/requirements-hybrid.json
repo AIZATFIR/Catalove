@@ -16,7 +16,8 @@
   "open": [
     "penyedia QRIS, dukungan akun merchant dan biaya",
     "retensi, perpanjangan dan refund",
-    "kuota produk dan media Pro"
+    "kuota produk dan media Pro",
+    "Vercel Preview DNS resolution to Catalove Supabase project"
   ],
   "requirements": [
     {
@@ -217,7 +218,7 @@
       "scenario": "Open public health route after adding Preview-only Supabase variables",
       "expected": "Health returns OK only when admin connection can read a published Catalove store; all failures return generic unavailable to visitors and log only a safe failure category/code for operator diagnosis.",
       "priority_proposed": "P0",
-      "verification": "Preview Supabase variable format and service-role claim checked without printing secrets; health returned 503; safe diagnostic categories implemented; root-cause verification after deploy pending"
+      "verification": "Preview environment values and service-role claim verified without printing secrets; health repeatedly returns generic 503; Vercel runtime log reports DNS resolver EBUSY for vrugrxcajlkhsvmnayfc.supabase.co; no schema or row result was observed, so project/database status remains unverified"
     }
   ],
   "pricing": {
