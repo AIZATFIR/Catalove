@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { authService } from "@/lib/services/auth-service";
 import { TurnstileField } from "@/components/auth/TurnstileField";
 import { PUBLIC_SIGNUP_ENABLED, TURNSTILE_CAPTCHA_ENABLED } from "@/lib/auth/signup-policy";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 function makeSlug(value: string) {
   return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
@@ -68,12 +69,12 @@ export default function RegisterStorePage() {
             <Store className="w-7 h-7 text-caramel-800" />
           </div>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-cocoa-950 dark:text-white">Coba bikin katalog</h1>
-          <p className="text-sm text-cocoa-600 dark:text-stone-300">Mulai tanpa akun dengan produk contoh. Draft disimpan di browser ini. Produk nyata dan tautan publik memerlukan Pro; pembelian Pro belum dibuka.</p>
+          <p className="text-sm text-cocoa-600 dark:text-stone-300">Mulai tanpa akun dengan produk contoh. Draft tersimpan di browser ini.</p>
         </div>
 
         {!PUBLIC_SIGNUP_ENABLED ? (
           <div role="status" className="rounded-2xl border border-caramel-200 bg-vanilla-50 p-4 text-sm text-cocoa-800 dark:border-white/10 dark:bg-stone-900 dark:text-stone-200">
-            Preview desain tersedia tanpa akun. Katalog produksi, akun penjual, dan pembayaran Pro belum dibuka karena layanan database dan pembayaran belum siap.
+            Katalog publik dan pembayaran Pro Rp47.000 per bulan belum dibuka.
             <div className="mt-4 flex flex-col gap-2 sm:flex-row">
               <Link href="/canvas" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-caramel-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-caramel-800">
                 Coba editor katalog <ArrowRight className="h-4 w-4" />
@@ -129,9 +130,11 @@ export default function RegisterStorePage() {
           </form>
         )}
 
-        <p className="text-center text-xs text-cocoa-500 dark:text-stone-400">
-          Sudah punya akun? <Link href="/admin/login" className="font-semibold text-caramel-800 underline underline-offset-4 dark:text-amber-200">Masuk</Link>
-        </p>
+        {isSupabaseConfigured() && (
+          <p className="text-center text-xs text-cocoa-500 dark:text-stone-400">
+            Sudah punya akun? <Link href="/admin/login" className="font-semibold text-caramel-800 underline underline-offset-4 dark:text-amber-200">Masuk</Link>
+          </p>
+        )}
       </section>
       <Link href="/" className="text-xs font-semibold text-caramel-800 underline underline-offset-4 dark:text-amber-200">Kembali ke Catalove</Link>
     </main>
