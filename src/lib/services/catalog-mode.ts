@@ -1,8 +1,9 @@
 export function shouldUseLocalCatalogOverride(
   supabaseConfigured: boolean,
-  localMode: string | null
+  localMode: string | null,
+  isSandbox = false
 ): boolean {
-  return !supabaseConfigured || localMode === "1";
+  return isSandbox || !supabaseConfigured || localMode === "1";
 }
 
 export function shouldInitializeDemoCatalog(savedProductCount: number): boolean {

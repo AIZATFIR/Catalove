@@ -53,7 +53,14 @@ export function getStorefrontPath(path: string, storeSlug: string): string {
 
 export function getProductDetailPath(pathname: string, productSlug: string): string {
   const productPath = `/product/${encodeURIComponent(productSlug)}`;
-  if (isCanvasSandboxPath(pathname)) return `/canvas${productPath}`;
+  if (
+    isCanvasSandboxPath(pathname) ||
+    pathname === "/" ||
+    pathname === "/catalog" ||
+    pathname === "/bio"
+  ) {
+    return `/canvas${productPath}`;
+  }
   return getStorefrontPath(productPath, getStoreSlugFromPath(pathname));
 }
 

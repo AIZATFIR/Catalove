@@ -370,7 +370,7 @@ export function Hero({
       <div className="mx-auto grid max-w-[1600px] grid-cols-1 items-center gap-10 px-4 sm:px-8 lg:grid-cols-12 lg:gap-14 lg:px-12">
         {/* Copy & CTA */}
         <div
-          className={`relative z-10 order-2 flex min-w-0 flex-col gap-6 lg:col-span-6 lg:gap-7 ${
+          className={`relative z-10 order-1 flex min-w-0 flex-col gap-6 lg:col-span-6 lg:gap-7 ${
             isCentered ? "items-center text-center" : "items-start text-left"
           } ${isSplitReverse ? "lg:order-2" : "lg:order-1"}`}
         >
@@ -423,7 +423,7 @@ export function Hero({
         {/* Showcase Visual Area */}
         <div
           {...(!isCanvasMode ? { "data-gsap-reveal": true } : {})}
-          className={`relative z-10 order-1 mx-auto w-full lg:col-span-6 ${
+          className={`relative z-10 order-2 mx-auto w-full lg:col-span-6 ${
             isSplitReverse ? "lg:order-1 lg:pr-4" : "lg:order-2 lg:pl-4"
           }`}
         >

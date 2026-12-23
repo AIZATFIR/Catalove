@@ -33,7 +33,7 @@
       "scenario": "Pilih templat, ubah warna dan muat ulang",
       "expected": "Desain lokal pulih atau muncul peringatan gagal simpan. Hanya produk contoh terlihat.",
       "priority_proposed": "P0",
-      "verification": "desktop_local_preview_and_reload_observed; preview_product_gate_source_test_added; mobile_and_storage_failure_pending"
+      "verification": "desktop_local_preview_and_reload_observed; canvas_product_mutation_gate_source_test_added; 390px_landing_hierarchy_observed; sample_product_click_and_detail_observed_in_local_sandbox; mobile_editor_and_storage_failure_pending"
     },
     {
       "id": "HY-EDIT",

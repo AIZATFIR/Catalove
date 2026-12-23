@@ -13,6 +13,7 @@ const previewProductGate = read("src/components/admin/PreviewProductGate.tsx");
 const storefrontPage = read("src/app/(storefront)/page.tsx");
 const discoveryFeed = read("src/components/storefront/DiscoveryFeed.tsx");
 const productCard = read("src/components/storefront/ProductCard.tsx");
+const hero = read("src/components/storefront/Hero.tsx");
 
 assert.match(terms, /Ketentuan Penggunaan/);
 assert.match(terms, /preview/i);
@@ -45,5 +46,7 @@ assert.match(discoveryFeed, /canEditProductData={canEditProductData}/);
 assert.match(productCard, /isCanvasMode && canEditProductData/);
 assert.match(productCard, /onDeleteProduct/);
 assert.match(productCard, /onUpdateProduct/);
+assert.match(hero, /relative z-10 order-1 flex min-w-0 flex-col gap-6 lg:col-span-6/);
+assert.match(hero, /relative z-10 order-2 mx-auto w-full lg:col-span-6/);
 
 console.log("✅ Public preview terms describe current limits and avoid unsupported paid-service promises");

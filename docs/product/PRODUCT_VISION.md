@@ -113,6 +113,8 @@ The Catalove platform should feel distinctive and trustworthy, with a refined ce
 
 Avoid generic AI decoration, stars/emojis as ornament, oversized slogan pills, noisy sample names, and motion that harms the first screen on mobile. Motion may support browsing, but never hide the catalog, controls, or saved state. The catalog needs to remain useful with motion reduced and audio off.
 
+On narrow screens, put Catalove's value and primary action before the sample-product carousel. Samples should demonstrate the catalog after the visitor understands Catalove; they must not occupy the first screen as an unexplained roulette.
+
 ## Media and trust
 
 - Do not ship bundled commercial songs. Optional audio may use only a seller-provided direct external URL, explicit buyer play, and seller confirmation of use rights. No Catalove upload/storage, autoplay, embed HTML, or claim that Catalove licenses the track.

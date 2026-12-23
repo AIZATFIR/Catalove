@@ -79,6 +79,10 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 
 **2026-12-23 release correction:** free use is a private sample-only preview with local draft; real products and sharing require active Pro at Rp47.000/month. Do not replace this with a free public 10-product plan. Public client catalogs cannot be claimed live while Supabase is inactive or QRIS merchant/webhook configuration is incomplete.
 
+**Mobile landing hierarchy follow-up (2026-12-23):** a 390px browser viewport exposed the sample-product carousel above the Catalove headline and primary action, leaving a large unexplained image area at the top. The generic split Hero now orders the Catalove copy and actions first on narrow screens and the product sample second; desktop order still follows the configured left/right composition. A regression assertion covers the responsive order. Recheck the 390px Hero and the published Preview after deployment; this does not close the other mobile editor and touch-flow checks.
+
+**Sample product route follow-up (2026-12-23):** an actual click from Catalove's landing sample opened `/product/sample-01-apparel` and rendered a 404 because the marketing list was local demo data while the default route queried the configured database. Sample links from `/`, `/catalog` and `/bio` now resolve to `/canvas/product/{slug}`, and Canvas sandbox reads stay browser-local even when Supabase is configured. Tenant `/s/{slug}/product/{slug}` routes are unchanged. Regression coverage verifies route selection and sandbox local mode; a 390px browser check opened Kemeja Linen and related sample products, while the order form correctly stayed disabled without a real seller WhatsApp number. Actual seller WhatsApp and multi-device ordering remain unverified until production catalog access is configured.
+
 ## Milestone 1 — Catalog document and section registry
 
 **Goal:** make section state deterministic and recoverable.

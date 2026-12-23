@@ -21,6 +21,11 @@ assert.equal(
   "offline/demo mode should use the local catalog"
 );
 assert.equal(
+  shouldUseLocalCatalogOverride(true, null, true),
+  true,
+  "canvas sandbox must use browser-local sample data even when production Supabase is configured"
+);
+assert.equal(
   shouldInitializeDemoCatalog(0),
   true,
   "the marketing demo should initialize its local sample catalog once"

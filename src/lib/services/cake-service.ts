@@ -11,7 +11,7 @@ import { ProductInput } from "@/lib/validators/product";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import { shouldInitializeDemoCatalog, shouldUseLocalCatalogOverride } from "@/lib/services/catalog-mode";
-import { DEFAULT_STORE_ID, getStoreScopedStorageKey, withStoreSlug } from "@/lib/store-routing";
+import { DEFAULT_STORE_ID, getStoreScopedStorageKey, isCanvasSandboxPath, withStoreSlug } from "@/lib/store-routing";
 import { createClient } from "@supabase/supabase-js";
 
 const STORAGE_KEYS = {
@@ -110,7 +110,8 @@ function isBrowserLocalOverrideActive(): boolean {
   try {
     return shouldUseLocalCatalogOverride(
       isSupabaseConfigured(),
-      window.localStorage.getItem(catalogStorageKey(STORAGE_KEYS.LOCAL_MODE))
+      window.localStorage.getItem(catalogStorageKey(STORAGE_KEYS.LOCAL_MODE)),
+      isCanvasSandboxPath(window.location.pathname || "/")
     );
   } catch {
     return true;
