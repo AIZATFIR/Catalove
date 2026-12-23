@@ -12,6 +12,7 @@ import { prepareCatalogImage } from "@/lib/prepare-catalog-image";
 import { withStoreSlug } from "@/lib/store-routing";
 import { discardUnattachedStoreImage } from "@/lib/services/store-media-client";
 import { CATALOG_CSV_TEMPLATE, parseCatalogCsv } from "@/lib/admin/catalog-csv-import";
+import { parseCatalogXlsx } from "@/lib/admin/catalog-xlsx-import";
 
 type PhotoItem = {
   id: string;
@@ -57,10 +58,11 @@ export default function BulkProductsPage() {
   const [creatingCategory, setCreatingCategory] = useState(false);
   const [rows, setRows] = useState<BulkRow[]>(() => [makeRow()]);
   const [saving, setSaving] = useState(false);
+  const [importingFile, setImportingFile] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [aiLoadingKey, setAiLoadingKey] = useState<string | null>(null);
   const objectUrls = useRef(new Set<string>());
-  const csvInput = useRef<HTMLInputElement>(null);
+  const importInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     cakeService.getCategories().then((cats) => {
@@ -239,26 +241,36 @@ export default function BulkProductsPage() {
     setRows((current) => current.filter((item) => item.key !== key));
   };
 
-  const importCsv = async (file: File | undefined) => {
+  const importCatalogFile = async (file: File | undefined) => {
     if (!file) return;
-    if (file.size > 200 * 1024) {
-      setFeedback("File CSV terlalu besar. Maksimal 200 KB.");
+    const extension = file.name.toLowerCase().split(".").pop();
+    if (extension !== "csv" && extension !== "xlsx") {
+      setFeedback("Pilih file .csv atau .xlsx dari perangkat.");
       return;
     }
+    if (file.size > 200 * 1024) {
+      setFeedback("File terlalu besar. Maksimal 200 KB.");
+      return;
+    }
+    setImportingFile(true);
     let result: ReturnType<typeof parseCatalogCsv>;
     try {
-      result = parseCatalogCsv(await file.text());
+      result = extension === "xlsx"
+        ? await parseCatalogXlsx(await file.arrayBuffer())
+        : parseCatalogCsv(await file.text());
     } catch {
-      setFeedback("File CSV belum bisa dibaca. Simpan ulang sebagai CSV UTF-8 lalu coba lagi.");
+      setFeedback("File belum bisa dibaca. Coba simpan ulang sebagai CSV UTF-8 atau workbook .xlsx biasa.");
+      setImportingFile(false);
       return;
     }
+    setImportingFile(false);
     if (result.rows.length === 0) {
       setFeedback(result.errors.join(" ") || "Tidak ada baris produk valid di file ini.");
       return;
     }
 
     const hasExistingRows = rows.some((row) => row.name.trim() || row.price.trim() || row.description.trim() || row.photos.length);
-    if (hasExistingRows && !window.confirm(`Tambahkan ${result.rows.length} produk dari CSV ke daftar ini? Baris yang sudah diisi tetap ada.`)) return;
+    if (hasExistingRows && !window.confirm(`Tambahkan ${result.rows.length} produk dari ${extension.toUpperCase()} ke daftar ini? Baris yang sudah diisi tetap ada.`)) return;
 
     const mappedRows: BulkRow[] = result.rows.map((item) => {
       const category = categories.find((candidate) => candidate.name.toLowerCase() === item.categoryName.toLowerCase());
@@ -415,24 +427,24 @@ export default function BulkProductsPage() {
       </header>
 
       <aside className="border-l-2 border-caramel-500 bg-vanilla-100 px-4 py-3 text-sm leading-6 text-cocoa-700 dark:bg-stone-900 dark:border-[#C88A42] dark:text-stone-300">
-        <strong className="font-semibold text-cocoa-900 dark:text-white">Mulai cepat:</strong> isi satu produk atau impor daftar CSV dari spreadsheet. Foto bisa ditambahkan sebelum atau sesudah produk tersimpan.
+        <strong className="font-semibold text-cocoa-900 dark:text-white">Mulai cepat:</strong> isi satu produk atau impor CSV/Excel. Data dibaca di browser; foto bisa ditambahkan sebelum produk disimpan.
       </aside>
 
       <section className="flex flex-col gap-3 border-b border-caramel-200 pb-5 sm:flex-row sm:items-center sm:justify-between dark:border-white/10" aria-label="Impor produk dari spreadsheet">
         <input
-          ref={csvInput}
+          ref={importInput}
           type="file"
-          accept=".csv,text/csv"
+          accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
           className="sr-only"
-          aria-label="Pilih file CSV produk"
+          aria-label="Pilih file CSV atau XLSX produk"
           onChange={(event) => {
             const input = event.currentTarget;
-            void importCsv(input.files?.[0]).finally(() => { input.value = ""; });
+            void importCatalogFile(input.files?.[0]).finally(() => { input.value = ""; });
           }}
         />
-        <button type="button" onClick={() => csvInput.current?.click()} className="touch-target inline-flex min-h-12 items-center justify-center gap-2 border border-caramel-400 bg-white px-5 text-sm font-semibold text-cocoa-900 hover:bg-vanilla-50 dark:border-white/20 dark:bg-stone-900 dark:text-white dark:hover:bg-stone-800">
-          <FileSpreadsheet size={18} aria-hidden="true" />
-          Impor daftar produk
+        <button type="button" disabled={importingFile} onClick={() => importInput.current?.click()} className="touch-target inline-flex min-h-12 items-center justify-center gap-2 border border-caramel-400 bg-white px-5 text-sm font-semibold text-cocoa-900 hover:bg-vanilla-50 disabled:opacity-60 dark:border-white/20 dark:bg-stone-900 dark:text-white dark:hover:bg-stone-800">
+          {importingFile ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <FileSpreadsheet size={18} aria-hidden="true" />}
+          {importingFile ? "Membaca file…" : "Impor CSV atau Excel"}
         </button>
         <a href={`data:text/csv;charset=utf-8,${encodeURIComponent(CATALOG_CSV_TEMPLATE)}`} download="template-katalog-catalove.csv" className="inline-flex min-h-11 items-center justify-center gap-2 text-sm font-medium text-cocoa-700 underline underline-offset-4 hover:text-cocoa-950 dark:text-stone-300 dark:hover:text-white">
           <Download size={16} aria-hidden="true" />

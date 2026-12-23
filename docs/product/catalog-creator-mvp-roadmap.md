@@ -157,20 +157,22 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 
 ### MVP contract
 
-- Accept CSV exported from Excel or Google Sheets, not binary `.xlsx`, PDF, images or archive files.
+- Accept UTF-8 CSV and `.xlsx` from Excel or Google Sheets. PDF, images, archives and older `.xls` files remain unsupported.
 - Read Indonesian and English headings for name, price, category, description and preparation days. Handle UTF-8, quoted commas and comma, semicolon or tab delimiters.
-- Cap each file at 200 KB and 100 data rows. Validate each row and show why invalid rows were skipped.
+- Parse locally in the browser. Cap each file at 200 KB, each workbook at 50 columns, and imported data at 100 rows. Reject spreadsheet formula cells and report invalid rows before save.
 - Review imported rows in the existing batch form. Keep text editable; allow photos to be added before or after save. Missing categories stay unassigned and are reported.
 - Keep import local until the seller presses save. Pro API authorization still runs on every product write. Use a stable idempotency ID for each row so retry does not duplicate successful products.
-- Never evaluate spreadsheet formulas, fetch arbitrary URLs or claim that images were imported.
+- Never evaluate spreadsheet formulas, fetch arbitrary URLs or claim that images were imported. Keep only the bounded first visible worksheet.
 
 ### Exit evidence
 
 - A representative UTF-8 spreadsheet export imports and keeps names, Rupiah prices and descriptions intact.
-- Quoted commas, semicolon delimiters, blank rows, invalid values, duplicate retries, 101 rows, malformed quotes and oversize files produce a clear and bounded result.
+- Quoted commas, semicolon delimiters, blank rows, invalid values, negative prices, formula cells, duplicate retries, 101 rows, malformed quotes and oversize CSV/XLSX files produce a clear and bounded result.
 - Seller can edit, remove, add photos and save the reviewed rows on a phone; a failed save preserves edits and retry does not duplicate prior successes.
 
-**Implementation status:** parser, bounded template and review form are implemented locally. CSV descriptions are editable, no generic marketing text is generated, and selected photo files stay in the browser until Save (unless the seller explicitly requests an AI suggestion). Save uploads each selected file and creates its product with the row's stable request ID. Product descriptions are optional. Unit tests cover CSV parsing/limits and the product validator accepts optional descriptions. Pro-authenticated save, actual file-picker interaction, upload failure recovery and mobile browser verification remain open because the preview has no working live auth/database connection.
+**Implementation status (2026-12-23):** CSV and XLSX parsing, bounded template and review form are implemented locally. Spreadsheet data is parsed in the browser; formulas are excluded, product rows are editable, no generic marketing text is generated, and selected photo files stay in the browser until Save (unless the seller explicitly requests an AI suggestion). Save uploads each selected file and creates its product with the row's stable request ID. Product descriptions are optional. Tests cover CSV and XLSX parsing, formula rejection, size/row/column limits and negative-price rejection. SheetJS CE is pinned to the official versioned 0.20.3 CDN tarball; the stale npm `xlsx` package is not used. Pro-authenticated save, actual device file-picker behavior, upload failure recovery and mobile save remain open because the preview has no live auth/database connection.
+
+**Dependency note:** the official SheetJS installation guide directs bundler users to its versioned CDN package because the public npm `xlsx` release is stale. Keep the dependency pinned and recheck its audit before upgrades.
 
 **P0 create/edit integrity follow-up (2026-12-23):** the regular new-product form also stopped generating default descriptions and promotional labels when those optional fields are blank. Product-label parsing is shared with edit; tests cover blank and populated optional values. This removes unverified claims from published product data, but does not close CAT-SETUP-003 or CAT-PRODUCT-001: manual availability controls and complete field parity still require an end-to-end audit.
 

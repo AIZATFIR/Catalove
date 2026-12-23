@@ -73,6 +73,7 @@ function normalizeHeader(value: string): string {
 }
 
 function parseRupiah(value: string): number | null {
+  if (/[\-−]/.test(value)) return null;
   const digits = value.replace(/[^\d]/g, "");
   if (!digits) return null;
   const amount = Number(digits);

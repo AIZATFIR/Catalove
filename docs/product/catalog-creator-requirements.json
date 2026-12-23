@@ -328,6 +328,7 @@
       "requirement": "Seller can bring products from CSV/XLSX into a reviewable draft.",
       "acceptance": [
         "Field mapping and row preview are shown before import.",
+        "Both UTF-8 CSV and bounded XLSX files can be read locally in the browser; formulas are not imported as product values.",
         "Invalid rows, duplicate slugs, unsupported images, and required-field gaps are reported per row.",
         "Seller can fix or skip rows and cancel without modifying current published data.",
         "Import results stay draft until seller reviews and publishes."
@@ -427,7 +428,7 @@
     {
       "id": "C",
       "name": "Interactive quote and catalog import",
-      "status": "planned_after_release_a",
+      "status": "partially_implemented_local_only",
       "requirements": [
         "CAT-QUOTE-001",
         "CAT-QUOTE-002",

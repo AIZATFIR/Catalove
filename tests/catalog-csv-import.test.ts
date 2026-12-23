@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import * as XLSX from "xlsx";
 import { CATALOG_CSV_TEMPLATE, parseCatalogCsv } from "../src/lib/admin/catalog-csv-import";
+import { parseCatalogXlsx } from "../src/lib/admin/catalog-xlsx-import";
 
 const template = parseCatalogCsv(CATALOG_CSV_TEMPLATE);
 assert.equal(template.errors.length, 0);
@@ -25,10 +27,49 @@ assert.deepEqual(partial.errors, [
 assert.match(parseCatalogCsv("nama,detail\nProduk,abc").errors[0], /Kolom wajib.*Nama dan Harga/);
 assert.match(parseCatalogCsv('nama,harga\n"Buket,250000').errors[0], /tanda kutip/);
 assert.match(parseCatalogCsv(`nama,harga\n${"A".repeat(200_001)},25000`).errors[0], /200 KB/);
+assert.equal(parseCatalogCsv("nama,harga\nProduk,-25000").rows.length, 0, "negative prices must not become positive after stripping punctuation");
 
 const tooMany = parseCatalogCsv(`nama,harga\n${Array.from({ length: 101 }, (_, index) => `Produk ${index + 1},25000`).join("\n")}`);
 assert.equal(tooMany.rows.length, 100);
 assert.equal(tooMany.errors.length, 1);
 assert.match(tooMany.errors[0], /100 baris/);
 
-console.log("✅ CSV product import parsing, limits, and validation passed");
+const makeXlsx = (rows: unknown[][]) => {
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(rows), "Produk");
+  return XLSX.write(workbook, { type: "array", bookType: "xlsx" }) as ArrayBuffer;
+};
+
+async function testXlsxImport() {
+  const workbook = await parseCatalogXlsx(makeXlsx([
+    ["Nama", "Harga", "Kategori", "Deskripsi", "Waktu Persiapan"],
+    ["Buket Mawar", 250000, "Buket", "12 tangkai", 2],
+    ["Paket Spesial", "Rp 175.000", "Hampers", "Isi disesuaikan", 3],
+  ]));
+  assert.equal(workbook.errors.length, 0);
+  assert.deepEqual(workbook.rows.map(({ name, price }) => ({ name, price })), [
+    { name: "Buket Mawar", price: 250000 },
+    { name: "Paket Spesial", price: 175000 },
+  ]);
+
+  const formulaSheet = XLSX.utils.aoa_to_sheet([["Nama", "Harga"], ["Buket", 25000]]);
+  formulaSheet.B2 = { t: "n", f: "10000+15000", v: 25000 };
+  const formulaBook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(formulaBook, formulaSheet, "Produk");
+  const formulaResult = await parseCatalogXlsx(XLSX.write(formulaBook, { type: "array", bookType: "xlsx" }) as ArrayBuffer);
+  assert.equal(formulaResult.rows.length, 0, "formula cells are not accepted as seller-entered product values");
+  assert.match(formulaResult.errors[0], /harga perlu angka/);
+
+  const wideWorkbook = await parseCatalogXlsx(makeXlsx([["Nama", "Harga", ...Array.from({ length: 50 }, (_, index) => `Kolom ${index + 1}`)]]));
+  assert.match(wideWorkbook.errors[0], /Maksimal 50 kolom/);
+  assert.match((await parseCatalogXlsx(new Uint8Array(200_001).buffer)).errors[0], /200 KB/);
+
+  const hiddenWorkbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(hiddenWorkbook, XLSX.utils.aoa_to_sheet([["Nama", "Harga"], ["Produk", 50000]]), "Produk");
+  hiddenWorkbook.Workbook = { Sheets: [{ name: "Produk", Hidden: 2 }] };
+  const hiddenResult = await parseCatalogXlsx(XLSX.write(hiddenWorkbook, { type: "array", bookType: "xlsx" }) as ArrayBuffer);
+  assert.match(hiddenResult.errors[0], /sheet produk yang terlihat/);
+  console.log("✅ CSV/XLSX product import parsing, review limits, and formula rejection passed");
+}
+
+void testXlsxImport();
