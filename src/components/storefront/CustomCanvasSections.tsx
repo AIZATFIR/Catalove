@@ -9,7 +9,7 @@ import type { Product } from "@/types/bakery";
 import type { CanvasSectionId, CustomContentBlock, SectionCustomConfig } from "@/types/catalove";
 import { ProductImage } from "@/components/storefront/ProductImage";
 import { useBusinessSettings } from "@/hooks/useBusinessSettings";
-import { saveBusinessSettings } from "@/lib/business-settings";
+import { saveBusinessSettings, saveCanvasDraft } from "@/lib/business-settings";
 import { DEFAULT_THEME_CONFIG } from "@/lib/data/universal-presets";
 import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/utils/formatters";
@@ -18,32 +18,31 @@ import { getProductDetailPath, isTenantStorefrontPath } from "@/lib/store-routin
 import {
   appendCustomContentBlock,
   isSafeCustomContentUrl,
+  patchSectionCustomConfig,
   moveCustomContentBlock,
   publishedCustomContentBlocks,
   removeCustomContentBlock,
   replaceCustomContentBlock,
+  shouldSaveSectionChangesToLocalDraft,
 } from "@/lib/custom-content";
 
-function useSectionConfig(sectionId: CanvasSectionId) {
-  const settings = useBusinessSettings();
+function useSectionConfig(sectionId: CanvasSectionId, isCanvasMode = false) {
+  const pathname = usePathname() || "/";
+  const settings = useBusinessSettings(isCanvasMode);
   const activeTheme = settings.theme_config || DEFAULT_THEME_CONFIG;
   const config: SectionCustomConfig =
     activeTheme.section_configs?.[sectionId] || {};
 
   const updateConfig = (patch: Partial<SectionCustomConfig>) => {
-    saveBusinessSettings({
+    const nextSettings = {
       ...settings,
-      theme_config: {
-        ...activeTheme,
-        section_configs: {
-          ...(activeTheme.section_configs || {}),
-          [sectionId]: {
-            ...(activeTheme.section_configs?.[sectionId] || {}),
-            ...patch,
-          },
-        },
-      },
-    });
+      theme_config: patchSectionCustomConfig(activeTheme, sectionId, patch),
+    };
+    if (shouldSaveSectionChangesToLocalDraft(pathname, isCanvasMode)) {
+      saveCanvasDraft(nextSettings);
+    } else {
+      saveBusinessSettings(nextSettings);
+    }
   };
 
   return { settings, config, updateConfig };
@@ -54,7 +53,7 @@ export function CustomContentSection({
 }: {
   isCanvasMode?: boolean;
 }) {
-  const { config, updateConfig } = useSectionConfig("custom_content");
+  const { config, updateConfig } = useSectionConfig("custom_content", isCanvasMode);
   const blocks = config.content_blocks || [];
   const visibleBlocks = isCanvasMode ? blocks : publishedCustomContentBlocks(blocks);
 
@@ -177,7 +176,7 @@ export function FeaturedSplitSection({
   isCanvasMode?: boolean;
 }) {
   const pathname = usePathname() || "/";
-  const { settings, config, updateConfig } = useSectionConfig("featured_split");
+  const { settings, config, updateConfig } = useSectionConfig("featured_split", isCanvasMode);
   const { addItem, openCart } = useCart();
   const currency = settings.currency_symbol || "Rp";
 
@@ -322,7 +321,7 @@ export function CollectionIndexSection({
 }) {
   const pathname = usePathname() || "/";
   const { settings, config, updateConfig } =
-    useSectionConfig("collection_index");
+    useSectionConfig("collection_index", isCanvasMode);
   const { addItem, openCart } = useCart();
   const currency = settings.currency_symbol || "Rp";
 
@@ -422,7 +421,7 @@ export function StatementBannerSection({
 }) {
   const pathname = usePathname() || "/";
   const isTenantStore = isTenantStorefrontPath(pathname);
-  const { settings, config, updateConfig } = useSectionConfig("statement_banner");
+  const { settings, config, updateConfig } = useSectionConfig("statement_banner", isCanvasMode);
   const titleText =
     config.title ??
     (isTenantStore ? "Pilihan yang dibuat untukmu." : "Satu engine katalog, bebas ubah gaya sesuai karakter brandmu.");
@@ -524,7 +523,7 @@ export function FaqMinimalSection({
 }) {
   const pathname = usePathname() || "/";
   const isTenantStore = isTenantStorefrontPath(pathname);
-  const { config, updateConfig } = useSectionConfig("faq_minimal");
+  const { config, updateConfig } = useSectionConfig("faq_minimal", isCanvasMode);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   const titleText = config.title ?? "FAQ";
@@ -696,7 +695,7 @@ export function ProcessStepsSection({
 }: {
   isCanvasMode?: boolean;
 }) {
-  const { config, updateConfig } = useSectionConfig("process_steps");
+  const { config, updateConfig } = useSectionConfig("process_steps", isCanvasMode);
   const eyebrowText = config.eyebrow ?? "05 · Alur";
   const titleText = config.title ?? "Tiga langkah, tanpa ribet.";
   const subtitleText =
@@ -870,7 +869,7 @@ export function FeatureComparisonSection({
 }) {
   const pathname = usePathname() || "/";
   const isTenantStore = isTenantStorefrontPath(pathname);
-  const { config, updateConfig } = useSectionConfig("feature_comparison");
+  const { config, updateConfig } = useSectionConfig("feature_comparison", isCanvasMode);
   const eyebrowText = config.eyebrow ?? "Keunggulan";
   const titleText = config.title ?? (isTenantStore ? "Kenapa pelanggan memilih kami" : "Kenapa Brand Memilih Catalove");
   const subtitleText =
@@ -1027,7 +1026,7 @@ export function SponsorSlotSection({
 }) {
   const pathname = usePathname() || "/";
   const isTenantStore = isTenantStorefrontPath(pathname);
-  const { config, updateConfig } = useSectionConfig("sponsor_slot");
+  const { config, updateConfig } = useSectionConfig("sponsor_slot", isCanvasMode);
   const eyebrowText = config.eyebrow ?? (isTenantStore ? "Info Pilihan" : "Partner & Promo");
   const titleText =
     config.title ?? (isTenantStore ? "Promo dan tautan pilihan" : "Pasang Link Eksternal, Promo Marketplace, atau Slot Sponsor");

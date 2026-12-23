@@ -2,13 +2,16 @@ import assert from "node:assert/strict";
 import {
   appendCustomContentBlock,
   isSafeCustomContentUrl,
+  patchSectionCustomConfig,
   sanitizeMarqueeAnnouncement,
   moveCustomContentBlock,
   publishedCustomContentBlocks,
   removeCustomContentBlock,
   replaceCustomContentBlock,
+  shouldSaveSectionChangesToLocalDraft,
 } from "../src/lib/custom-content";
 import type { CustomContentBlock } from "../src/types/catalove";
+import { DEFAULT_THEME_CONFIG } from "../src/lib/data/universal-presets";
 
 const text: CustomContentBlock = { id: "text-1", type: "text", title: "Judul", text: "Isi" };
 const button: CustomContentBlock = { id: "button-1", type: "button", label: "Lihat", url: "/catalog" };
@@ -31,5 +34,20 @@ assert.deepEqual(
   { enabled: true, text: "Promo", badge: "", link: "/catalog" }
 );
 assert.deepEqual(publishedCustomContentBlocks([text, { ...image, image_url: "javascript:alert(1)" }, { ...button, label: "", url: "/catalog" }]), [text]);
+const configuredTheme = patchSectionCustomConfig(
+  {
+    ...DEFAULT_THEME_CONFIG,
+    color_theme: "matcha_sage",
+    section_configs: { custom_content: { title: "Sebelum" }, faq_minimal: { title: "Tanya" } },
+  },
+  "custom_content",
+  { title: "Sesudah", content_blocks: [text] }
+);
+assert.deepEqual(configuredTheme.section_configs?.custom_content, { title: "Sesudah", content_blocks: [text] });
+assert.deepEqual(configuredTheme.section_configs?.faq_minimal, { title: "Tanya" });
+assert.equal(configuredTheme.color_theme, "matcha_sage");
+assert.equal(shouldSaveSectionChangesToLocalDraft("/s/toko-a", true), true);
+assert.equal(shouldSaveSectionChangesToLocalDraft("/s/toko-a", false), false);
+assert.equal(shouldSaveSectionChangesToLocalDraft("/canvas", true), false);
 
 console.log("✅ All custom content tests passed!");

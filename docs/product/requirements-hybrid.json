@@ -65,7 +65,7 @@
       "scenario": "Lewati login dan checkout sambil memeriksa permintaan jaringan",
       "expected": "Isi desain tetap di browser. Tidak ada klaim draft server, unggahan media atau penimpaan toko.",
       "priority_proposed": "P0",
-      "verification": "local_share_hidden_and_sandbox_paths_tested; network_boundary_pending"
+      "verification": "local_share_hidden_and_sandbox_paths_tested; section_config_draft_choice_unit_tested; network_boundary_pending"
     },
     {
       "id": "HY-PRICE",

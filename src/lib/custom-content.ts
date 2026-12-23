@@ -1,4 +1,35 @@
-import type { CustomContentBlock, MarqueeAnnouncement } from "@/types/catalove";
+import type {
+  CanvasSectionId,
+  CustomContentBlock,
+  MarqueeAnnouncement,
+  SectionCustomConfig,
+  ThemeConfig,
+} from "@/types/catalove";
+import { isTenantStorefrontPath } from "@/lib/store-routing";
+
+export function shouldSaveSectionChangesToLocalDraft(
+  pathname: string,
+  isCanvasMode: boolean
+): boolean {
+  return isCanvasMode && isTenantStorefrontPath(pathname);
+}
+
+export function patchSectionCustomConfig(
+  theme: ThemeConfig,
+  sectionId: CanvasSectionId,
+  patch: Partial<SectionCustomConfig>
+): ThemeConfig {
+  return {
+    ...theme,
+    section_configs: {
+      ...(theme.section_configs || {}),
+      [sectionId]: {
+        ...(theme.section_configs?.[sectionId] || {}),
+        ...patch,
+      },
+    },
+  };
+}
 
 export function appendCustomContentBlock(
   blocks: readonly CustomContentBlock[],
