@@ -284,6 +284,26 @@ export async function publishCanvasDraft(
   }
 }
 
+export async function importSandboxDesignForCurrentStore(): Promise<boolean> {
+  const storeSlug = getCurrentStoreSlug();
+  if (storeSlug === DEFAULT_STORE_SLUG || storeSlug === CANVAS_SANDBOX_SLUG || !hasSavedCanvasSandbox()) return false;
+  const existing = readCanvasDraft(storeSlug);
+  const source = readBusinessSettings(CANVAS_SANDBOX_SLUG).theme_config;
+  const latest = await fetchBusinessSettings({ requireFresh: true });
+  if (!source || !latest.catalog_revision || getCurrentStoreSlug() !== storeSlug ||
+      JSON.stringify(readCanvasDraft(storeSlug)) !== JSON.stringify(existing)) return false;
+  const preview = existing ?? latest;
+  saveCanvasDraft({
+    ...preview,
+    theme_config: {
+      ...preview.theme_config,
+      ...source,
+      section_order: latest.theme_config.section_order,
+    },
+  });
+  return true;
+}
+
 export function hasSavedCanvasSandbox(): boolean {
   if (typeof window === "undefined") return false;
   try {

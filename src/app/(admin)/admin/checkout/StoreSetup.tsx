@@ -1,10 +1,22 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 export function StoreSetup() {
+  const [storeSlug, setStoreSlug] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+
+  if (storeSlug) {
+    return (
+      <section className="space-y-3">
+        <p>Katalog privat sudah dibuat.</p>
+        <Link className="block underline" href={`/s/${encodeURIComponent(storeSlug)}?canvas=1`}>Lanjutkan Desain</Link>
+        <Link className="block underline" href="/admin/products/new">Tambah Produk Pertama</Link>
+      </section>
+    );
+  }
 
   return (
     <form className="space-y-3" onSubmit={async (event) => {
@@ -29,7 +41,7 @@ export function StoreSetup() {
         } catch {
           // The authenticated owner can still open the admin dashboard.
         }
-        window.location.assign("/admin");
+        setStoreSlug(payload.store.slug);
       } catch {
         setMessage("Koneksi terputus. Coba lagi dengan alamat katalog yang sama.");
       } finally {

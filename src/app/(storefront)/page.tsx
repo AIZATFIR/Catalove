@@ -49,6 +49,8 @@ import type {
 import { DEFAULT_THEME_CONFIG } from "@/lib/data/universal-presets";
 import {
   publishCanvasDraft,
+  hasSavedCanvasSandbox,
+  importSandboxDesignForCurrentStore,
   readCanvasDraft,
   saveCanvasDraft,
   readBusinessSettings,
@@ -185,6 +187,28 @@ export default function HomePage() {
   const settings = useBusinessSettings(isCanvasMode);
   const readEditorSettings = () => (isTenantStorefrontPath(pathname) ? readCanvasDraft() : null) ?? readBusinessSettings();
   const saveEditorSettings = isTenantStorefrontPath(pathname) ? saveCanvasDraft : saveBusinessSettings;
+
+  const [hasSandboxDesign, setHasSandboxDesign] = useState(false);
+  const [importingDesign, setImportingDesign] = useState(false);
+  const [canvasImportMessage, setCanvasImportMessage] = useState("");
+  useEffect(() => {
+    if (isCanvasMode && isTenantStorefront) setHasSandboxDesign(hasSavedCanvasSandbox());
+  }, [isCanvasMode, isTenantStorefront]);
+
+  async function importSandboxDesign() {
+    if (importingDesign) return;
+    if (readCanvasDraft() && !window.confirm("Ganti pengaturan desain draft ini dengan desain dari mode coba?")) return;
+    setImportingDesign(true);
+    try {
+      const imported = await importSandboxDesignForCurrentStore();
+      if (!imported) throw new Error("Draft unavailable");
+      setCanvasImportMessage("Desain mode coba disalin ke draft. Periksa hasilnya sebelum menerapkan.");
+    } catch {
+      setCanvasImportMessage("Desain belum disalin. Muat ulang katalog dan coba lagi.");
+    } finally {
+      setImportingDesign(false);
+    }
+  }
 
   const [canvasConflict, setCanvasConflict] = useState(false);
   useEffect(() => {
@@ -639,6 +663,14 @@ export default function HomePage() {
                 )}
               </div>
             </div>
+            {isTenantStorefront && canEditStorefront && hasSandboxDesign && (
+              <div className="space-y-1">
+                <button type="button" className="text-sm font-semibold underline" disabled={importingDesign} onClick={() => void importSandboxDesign()}>
+                  {importingDesign ? "Menyalin…" : "Pakai Desain dari Mode Coba"}
+                </button>
+                {canvasImportMessage && <p role="status" className="text-sm">{canvasImportMessage}</p>}
+              </div>
+            )}
             {canvasConflict && <CanvasConflictNotice onResolved={() => {
               setCanvasConflict(false);
               setSyncStatus("idle");
