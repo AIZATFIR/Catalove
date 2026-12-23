@@ -41,7 +41,7 @@
       "scenario": "Tambah, geser, sembunyikan, hapus, pulihkan dan ulangi pada HP dan desktop",
       "expected": "ID, isi dan urutan konsisten. Kontrol tetap terjangkau",
       "priority_proposed": "P0",
-      "verification": "section_unit_tests_passed; desktop_add_remove_restore_observed; mobile_hide_restore_reload_observed_in_local_sandbox; hidden_slot_preserved_when_other_section_moves_and_hidden_section_restored; touch_drag_pending"
+      "verification": "section_unit_tests_passed; desktop_add_remove_restore_observed; mobile_add_hide_restore_remove_observed_in_local_sandbox; mobile_viewport_pointer_reorder_and_undo_observed; hidden_slot_preserved_when_other_section_moves_and_hidden_section_restored; physical_touch_input_pending"
     },
     {
       "id": "HY-SAVE",
