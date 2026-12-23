@@ -2,7 +2,7 @@
 
 Product goal and owner intent: [Product Vision](PRODUCT_VISION.md).
 
-**Status:** PRD aligned; full catalog build and verification in progress (updated 2026-12-23)
+**Status:** PRD aligned; local editor and buyer flows are in verification; live Pro service awaits runtime credentials (updated 2026-12-29)
 **Companion PRD:** [Catalog Creator PRD](../superpowers/specs/2026-12-08-catalove-catalog-creator-prd.md)  
 **Requirement IDs:** [Structured requirements](catalog-creator-requirements.json)
 **Project guide:** [Catalove Project Guide](../../PROJECT_GUIDE.md)
@@ -193,6 +193,10 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 **Storefront crawler/accessibility follow-up (2026-12-23):** product detail now exposes a concise H1 while async product data loads, avoiding a heading-less loading shell. A refreshed 16-route local audit no longer reports missing H1 on sample product detail routes; the error is covered with a source-contract regression test alongside Lookbook keyboard alternatives. The audit still flags canonical production-domain and HTTPS mismatches on localhost, which are environment artifacts, plus separate metadata/asset/performance warnings that require their own triage.
 
 **Current branch deployment (2026-12-23):** commits `3658ca6`, `5e16ff4`, and `74250d4` are pushed to `catalove/hybrid-preview`. Vercel Preview for `74250d4` is Ready at `https://catalove-17bpm5jc9-zafirs-projects-5b3c6ef2.vercel.app`; CLI-bypassed responses for `/`, `/canvas`, and `/canvas/product/sample-01-apparel` contain the updated landing, Canvas and loading heading. Plain HTTP access returns a Vercel SSO redirect, so this preview is not public without team login. The Production project currently has no Vercel environment variables and `https://catalove.vercel.app/api/health` returns `{"status":"unavailable"}`. Do not treat preview deployment as a live Pro service: Supabase runtime, Google OAuth, QRIS activation, public catalog publishing, and real buyer order round-trip remain blocked/unverified.
+
+**Current branch check (2026-12-29):** `fcd5ff9` is the pushed head of `catalove/hybrid-preview`; its Vercel Preview is Ready and `/canvas` responds with HTTP 200. The Preview health endpoint still returns `{"status":"unavailable"}` and the production project has no environment variables. The Supabase dashboard session is signed out, so remote schema, RLS and live billing cannot be verified or enabled from this session. Local feature tests passed before the latest section-control polish; the current build and test rerun are recorded with the next commit.
+
+**Touch target polish (2026-12-29):** the Canvas add-section choices in the customizer now use a two-column grid with 48px minimum-height buttons, a clear add icon, focus-visible state and short labels. This improves the touch targets without changing the catalog document operations or section content.
 
 ## Milestone 3B — Configurable custom quote
 
