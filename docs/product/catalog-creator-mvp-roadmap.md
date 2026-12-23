@@ -188,6 +188,8 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 
 **Lookbook accessibility follow-up (2026-12-23):** the visual sticky cards are hidden from assistive technology because they overlap and animate as a stack. Their visible detail links are now removed from sequential keyboard focus, with one screen-reader-visible list of direct product links provided after the stack. Local production build and Canvas interaction confirmed the list exposes all five product-detail links after adding Lookbook. This improves the optional section's keyboard/screen-reader path; it does not close the remaining mobile viewport, touch, Pro persistence, or buyer-order release checks.
 
+**Storefront crawler/accessibility follow-up (2026-12-23):** product detail now exposes a concise H1 while async product data loads, avoiding a heading-less loading shell. A refreshed 16-route local audit no longer reports missing H1 on sample product detail routes; the error is covered with a source-contract regression test alongside Lookbook keyboard alternatives. The audit still flags canonical production-domain and HTTPS mismatches on localhost, which are environment artifacts, plus separate metadata/asset/performance warnings that require their own triage.
+
 ## Milestone 3B — Configurable custom quote
 
 **Goal:** handle custom products where the buyer needs to describe a job before the seller can confirm the price.

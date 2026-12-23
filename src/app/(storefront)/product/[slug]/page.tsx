@@ -92,6 +92,7 @@ export default function ProductDetailPage() {
       <div className="flex flex-col min-h-screen bg-[#FCFAF6] dark:bg-[#1A1412]">
         <Navbar />
         <main id="main-content" className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-10 sm:px-8 lg:px-12">
+          <h1 className="sr-only">Memuat detail produk</h1>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
             <div className="lg:col-span-6 aspect-square rounded-3xl bg-stone-200/70 dark:bg-white/5 animate-pulse" />
             <div className="lg:col-span-6 space-y-4">
