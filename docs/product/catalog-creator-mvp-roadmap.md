@@ -202,6 +202,8 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 
 **Local UI spot check (2026-12-29):** on `/canvas`, adding the Gallery section changed the count from three to four and rendered the section; removing it returned the count to three and restored Gallery to the available-section choices. After reload, the page returned to its normal storefront state. `/canvas/products/new` clearly blocks real product entry in Preview and points to Pro; Pro purchase is explicitly unavailable there. This is not an authenticated Pro create/edit/upload verification, and no mobile viewport was checked in this pass.
 
+**Push/deploy status (2026-12-29):** shared API rate limiting and the updated requirements are committed as `4a59e65` and pushed to `origin/catalove/hybrid-preview`. A preview deploy attempt was rejected by Vercel's free daily deployment limit (`api-deployments-free-per-day`, more than 100 deployments in 24 hours). No deployment was created for this commit; the latest Ready preview is older. Do not call the pushed change live until a new deployment can be created and checked.
+
 ## Milestone 3B — Configurable custom quote
 
 **Goal:** handle custom products where the buyer needs to describe a job before the seller can confirm the price.

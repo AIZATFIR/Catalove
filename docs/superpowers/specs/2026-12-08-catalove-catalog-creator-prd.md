@@ -2,7 +2,7 @@
 title: Catalove social catalog and quote builder
 status: final
 created: 2026-12-08
-updated: 2026-12-23
+updated: 2026-12-29
 ---
 
 # PRD: Catalove social catalog and quote builder
