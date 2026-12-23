@@ -32,6 +32,7 @@ assert.match(newProduct, /Foto, nama, harga, lalu pilih cara pesan\./);
 assert.match(newProduct, /Rincian produk/);
 assert.match(newProduct, /min-h-36[\s\S]*Tambah foto/);
 assert.match(newProduct, /Nama produk[\s\S]*Harga \(\{currencySymbol\}\)[\s\S]*Cara pesan/);
+assert.match(newProduct, /Foto produk \*[\s\S]*Wajib · pilih satu foto utama/);
 assert.match(source, /Business/);
 assert.match(source, /Enterprise/);
 assert.match(source, /Harga mulai untuk setup satu kali; bukan total akhir atau biaya bulanan server/);

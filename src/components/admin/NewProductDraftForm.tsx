@@ -483,10 +483,10 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
       <div className="rounded-3xl bg-white dark:bg-[#211B19] border border-caramel-200/80 dark:border-white/10 shadow-soft p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
           <label className="text-xs font-bold uppercase tracking-wider text-cocoa-900 dark:text-[#FAF4EE] block">
-            Foto produk{images.length ? ` · ${images.length}` : ""}
+            Foto produk *{images.length ? ` · ${images.length}` : ""}
           </label>
           <span className="text-[11px] text-cocoa-500 dark:text-[#C5B5A8]">
-            Pilih satu foto utama
+            {images.length ? "Pilih foto utama" : "Wajib · pilih satu foto utama"}
           </span>
         </div>
 
