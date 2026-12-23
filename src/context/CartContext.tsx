@@ -98,6 +98,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const addItem = useCallback(
     (product: Product, variant?: ProductVariant, quantity = 1, notes?: string) => {
+      if (product.price_mode === "quote") {
+        showToast("Produk ini dipesan lewat tanya penjual.");
+        return;
+      }
       const chosenVariant =
         variant || product.variants?.find((v) => v.is_default) || product.variants?.[0];
       const unitPrice = chosenVariant ? chosenVariant.price : product.base_price;

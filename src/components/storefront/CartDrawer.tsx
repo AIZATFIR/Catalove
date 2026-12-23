@@ -27,6 +27,7 @@ import type { FulfillmentMethod, Product } from "@/types/catalove";
 import { getProductDetailPath, getStoreSlugFromPath, isCataloveShowcaseStoreSlug } from "@/lib/store-routing";
 import { PUBLIC_SIGNUP_ENABLED } from "@/lib/auth/signup-policy";
 import { useCatalogImageSource } from "@/hooks/useCatalogImageSource";
+import { formatProductPrice } from "@/lib/utils/product-price";
 
 function CartThumbnail({ src, alt }: { src?: string; alt: string }) {
   const imageSource = useCatalogImageSource(src);
@@ -72,7 +73,8 @@ export function CartDrawer() {
     productId: item.product.id, variantId: item.variant?.id, quantity: item.quantity, notes: item.notes,
   }));
   const cartKey = JSON.stringify(cartLines);
-  const canSendCartInquiry = !isShowcasePreview && items.length > 0 && Boolean(storeContactUrl) &&
+  const hasQuoteItem = items.some((item) => item.product.price_mode === "quote");
+  const canSendCartInquiry = !isShowcasePreview && items.length > 0 && !hasQuoteItem && Boolean(storeContactUrl) &&
     items.every((item) => getProductOrderPath(settings, item.product.id) === "cart_checkout");
 
   async function prepareWhatsAppCart() {
@@ -541,18 +543,18 @@ export function CartDrawer() {
                           </button>
                         </div>
                         <p className="text-xs font-bold text-[var(--storefront-accent)] mt-1">
-                          {formatPrice(product.base_price, currency)}
+                          {formatProductPrice(product.price_mode, product.base_price, currency, Boolean(product.variants?.length))}
                         </p>
                       </div>
 
                       <div className="flex items-center gap-2 mt-2">
-                        <button
+                        {product.price_mode !== "quote" && <button
                           type="button"
                           onClick={() => addItem(product, undefined, 1)}
                           className="flex-1 py-1.5 px-3 rounded-full bg-[var(--storefront-accent)] text-white text-[11px] font-bold hover:opacity-90"
                         >
                           + Bag
-                        </button>
+                        </button>}
                         <Link
                           href={getProductDetailPath(pathname, product.slug)}
                           onClick={() => setIsDrawerOpen(false)}
@@ -572,7 +574,9 @@ export function CartDrawer() {
         {/* Bottom Sticky Footer for Cart Checkout */}
         {drawerTab === "cart" && items.length > 0 && !submittedRef && (
           <div className="p-5 border-t border-stone-200 dark:border-white/10 bg-white/80 dark:bg-[#16110F]/95 backdrop-blur-md space-y-2.5">
-            <div className="space-y-1 text-xs">
+              {hasQuoteItem ? (
+                <p className="text-sm text-center text-stone-600 dark:text-stone-300">Produk dengan harga penawaran dipesan lewat halaman produk agar detailnya dikirim ke penjual.</p>
+              ) : <div className="space-y-1 text-xs">
               <div className="flex items-center justify-between text-stone-500 dark:text-stone-400">
                 <span>Subtotal ({totalItems} item)</span>
                 <span className="font-semibold text-stone-800 dark:text-stone-200">
@@ -587,7 +591,7 @@ export function CartDrawer() {
                   {formatPrice(totalAmount, currency)}
                 </span>
               </div>
-            </div>
+              </div>}
             {canSendCartInquiry && publicOrderIntake !== "enabled" && errorMsg && (
               <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">{errorMsg}</p>
             )}
@@ -601,8 +605,8 @@ export function CartDrawer() {
                   {submitting ? "Memeriksa…" : "Siapkan Pesan WhatsApp"}
                 </button>
               )
-            ) : isShowcasePreview || publicOrderIntake !== "enabled" ? (
-              <p className="text-center text-xs font-semibold text-stone-600 dark:text-stone-300">{isShowcasePreview ? "Checkout nonaktif di katalog contoh" : publicOrderIntake === "checking" ? "Memeriksa status pesanan…" : "Pesanan online belum dibuka"}</p>
+            ) : isShowcasePreview || publicOrderIntake !== "enabled" || hasQuoteItem ? (
+              <p className="text-center text-xs font-semibold text-stone-600 dark:text-stone-300">{hasQuoteItem ? "Buka halaman produk untuk tanya harga" : isShowcasePreview ? "Checkout nonaktif di katalog contoh" : publicOrderIntake === "checking" ? "Memeriksa status pesanan…" : "Pesanan online belum dibuka"}</p>
             ) : <button
               type="submit"
               form="cart-checkout-form"

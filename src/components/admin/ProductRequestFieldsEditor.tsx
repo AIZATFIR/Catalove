@@ -15,10 +15,12 @@ export function ProductRequestFieldsEditor({
   fields,
   onChange,
   basePrice = 0,
+  pricingEnabled = true,
 }: {
   fields: ProductRequestField[];
   onChange: (fields: ProductRequestField[]) => void;
   basePrice?: number;
+  pricingEnabled?: boolean;
 }) {
   return (
     <section className="space-y-3 border-t border-caramel-100 pt-3 dark:border-white/10" aria-label="Pertanyaan pembeli">
@@ -87,8 +89,8 @@ export function ProductRequestFieldsEditor({
                 placeholder="Pilihan, pisahkan dengan koma"
                 className="min-h-11 w-full rounded-lg border border-caramel-300 bg-white px-3 text-sm dark:border-white/15 dark:bg-[#2C2421] dark:text-stone-100"
               />
-              <p className="text-xs text-cocoa-600 dark:text-stone-400">Tambahan harga per item. Isi 0 kalau tidak ada.</p>
-              {(field.options || []).map((option) => (
+              {pricingEnabled && <p className="text-xs text-cocoa-600 dark:text-stone-400">Tambahan harga per item. Isi 0 kalau tidak ada.</p>}
+              {pricingEnabled && (field.options || []).map((option) => (
                 <label key={option} className="grid grid-cols-[minmax(0,1fr)_8rem] items-center gap-3 text-sm">
                   <span className="truncate">{option}</span>
                   <input
@@ -145,7 +147,7 @@ export function ProductRequestFieldsEditor({
                   className="min-h-11 w-full rounded-lg border border-caramel-300 bg-white px-2 text-sm dark:border-white/15 dark:bg-[#2C2421] dark:text-stone-100"
                 />
               </label>
-              <label className="space-y-1 text-xs text-cocoa-700 dark:text-stone-300">
+              {pricingEnabled && <label className="space-y-1 text-xs text-cocoa-700 dark:text-stone-300">
                 <span>DP (%) opsional</span>
                 <input
                   type="number" min={0} max={100} value={field.deposit_percent ?? 0}
@@ -162,9 +164,9 @@ export function ProductRequestFieldsEditor({
                   aria-label="Persentase uang muka perkiraan"
                   className="min-h-11 w-full rounded-lg border border-caramel-300 bg-white px-2 text-sm dark:border-white/15 dark:bg-[#2C2421] dark:text-stone-100"
                 />
-              </label>
+              </label>}
               </div>
-              <div className="space-y-2">
+              {pricingEnabled && <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs text-cocoa-700 dark:text-stone-300">Harga per item saat jumlah tertentu tercapai</p>
                   <button
@@ -218,7 +220,7 @@ export function ProductRequestFieldsEditor({
                     </button>
                   </div>
                 ))}
-              </div>
+              </div>}
             </div>
           )}
           {field.type !== "note" && (

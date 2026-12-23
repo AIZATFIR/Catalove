@@ -32,6 +32,7 @@ import { withStoreSlug } from "@/lib/store-routing";
 import { discardUnattachedStoreImage } from "@/lib/services/store-media-client";
 import { ExternalCheckoutUrlField } from "@/components/admin/ExternalCheckoutUrlField";
 import { ProductRequestFieldsEditor } from "@/components/admin/ProductRequestFieldsEditor";
+import { ProductPriceModeSelector } from "@/components/admin/ProductPriceModeSelector";
 import {
   buildProductEditPayload,
   getProductFormFieldErrors,
@@ -48,7 +49,7 @@ import { usePathname } from "next/navigation";
 import { isCanvasSandboxPath } from "@/lib/store-routing";
 import { deleteLocalCatalogMedia, saveLocalCatalogMedia } from "@/lib/admin/local-catalog-media";
 import { prepareCatalogImage } from "@/lib/prepare-catalog-image";
-import type { ProductRequestField, WorkflowMode } from "@/types/catalove";
+import type { ProductPriceMode, ProductRequestField, WorkflowMode } from "@/types/catalove";
 import { assignProductRequestFields, getProductRequestFields } from "@/lib/product-request-fields";
 
 interface UploadedImageItem {
@@ -83,6 +84,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
   const [creatingCategory, setCreatingCategory] = useState(false);
   const [description, setDescription] = useState("");
   const [basePrice, setBasePrice] = useState<number>(0);
+  const [priceMode, setPriceMode] = useState<ProductPriceMode>("fixed");
   const [compareAtPrice, setCompareAtPrice] = useState<string>("");
   const [orderPath, setOrderPath] = useState<WorkflowMode>(() => settings.workflow_mode || "whatsapp_direct");
   const [hasChosenOrderPath, setHasChosenOrderPath] = useState(false);
@@ -97,6 +99,18 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
   const [fieldErrors, setFieldErrors] = useState<ProductFormFieldErrors>({});
   const [feedbackMessage, setFeedbackMessage] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
+
+  const changePriceMode = (mode: ProductPriceMode) => {
+    setPriceMode(mode);
+    if (mode === "quote") {
+      setBasePrice(0);
+      setCompareAtPrice("");
+      setExternalCheckoutUrl("");
+      setHasChosenOrderPath(true);
+      setOrderPath("inquiry_only");
+    }
+    setFieldErrors((previous) => ({ ...previous, price: undefined }));
+  };
 
   useEffect(() => {
     let active = true;
@@ -120,6 +134,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
           setCategoryId(product.category_id || cats[0]?.id || "");
           setDescription(product.description || "");
           setBasePrice(product.base_price);
+          setPriceMode(product.price_mode || "fixed");
           setCompareAtPrice(product.compare_at_price ? String(product.compare_at_price) : "");
           setExternalCheckoutUrl(product.external_checkout_url || "");
           setLeadTime(product.minimum_lead_time_days || 0);
@@ -305,7 +320,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
 
   const getDraftSnapshot = () => ({
     requestId: publishRequestId.current,
-    name, tagline, badge, categoryId, description, basePrice, compareAtPrice, orderPath, externalCheckoutUrl, leadTime, flavorNotesStr, specs, variants, requestFields,
+    name, tagline, badge, categoryId, description, basePrice, priceMode, compareAtPrice, orderPath, externalCheckoutUrl, leadTime, flavorNotesStr, specs, variants, requestFields,
     images: images.map((image) => ({ ...image, previewUrl: image.file ? "" : image.previewUrl })),
   });
 
@@ -322,6 +337,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
       setCategoryId(draft.categoryId);
       setDescription(draft.description);
       setBasePrice(draft.basePrice);
+      setPriceMode(draft.priceMode || "fixed");
       setCompareAtPrice(draft.compareAtPrice);
       setOrderPath(draft.orderPath);
       setExternalCheckoutUrl(draft.externalCheckoutUrl);
@@ -362,6 +378,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
       name,
       basePrice,
       imageCount: images.length,
+      priceMode,
     });
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
@@ -417,8 +434,9 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
         flavor_notes: flavorNotes,
         specs: editBase.specs,
         base_price: editBase.base_price,
-        compare_at_price: editBase.compare_at_price,
-        external_checkout_url: externalCheckoutUrl.trim() || null,
+        price_mode: priceMode,
+        compare_at_price: priceMode === "quote" ? null : editBase.compare_at_price,
+        external_checkout_url: priceMode === "quote" ? null : externalCheckoutUrl.trim() || null,
         minimum_lead_time_days: Number(leadTime),
         is_active: true,
         is_featured: false,
@@ -454,7 +472,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
       if (createdId) {
         const latestSettings = readBusinessSettings();
         saveBusinessSettings(assignProductRequestFields(
-          assignProductOrderPath(latestSettings, created.id, orderPath),
+          assignProductOrderPath(latestSettings, created.id, priceMode === "quote" ? "inquiry_only" : orderPath),
           created.id,
           requestFields
         ));
@@ -668,29 +686,36 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
           {fieldErrors.name && <p id="product-name-error" className="text-sm text-rose-700 dark:text-rose-300" role="alert">{fieldErrors.name}</p>}
         </div>
 
-        <div className="space-y-1">
-          <label className="block text-sm font-semibold text-cocoa-800 dark:text-stone-200">
-            Harga ({currencySymbol}) <span className="text-rose-500">*</span>
-          </label>
-          <input
-            id="product-price"
-            type="number"
-            min="1000"
-            step="1000"
-            inputMode="numeric"
-            value={basePrice || ""}
-            onChange={(e) => {
-              setBasePrice(Math.max(0, Number(e.target.value)));
-              setFieldErrors((previous) => ({ ...previous, price: undefined }));
-            }}
-            placeholder="Contoh: 85000"
-            required
-            aria-invalid={Boolean(fieldErrors.price)}
-            aria-describedby={fieldErrors.price ? "product-price-error" : undefined}
-            className="w-full min-h-14 px-4 py-3 rounded-2xl bg-vanilla-50 dark:bg-[#2C2421] border border-caramel-300 dark:border-white/15 text-base font-semibold tabular-nums text-cocoa-900 dark:text-stone-100 focus:outline-none focus:border-caramel-600"
-          />
-          {fieldErrors.price && <p id="product-price-error" className="text-sm text-rose-700 dark:text-rose-300" role="alert">{fieldErrors.price}</p>}
-        </div>
+        <ProductPriceModeSelector value={priceMode} onChange={changePriceMode} />
+        {priceMode === "quote" ? (
+          <p className="border-l-2 border-caramel-500 pl-3 text-sm text-cocoa-700 dark:text-stone-300">
+            Harga angka tidak ditampilkan. Pembeli akan mengirim kebutuhan lewat WhatsApp untuk dibahas.
+          </p>
+        ) : (
+          <div className="space-y-1">
+            <label className="block text-sm font-semibold text-cocoa-800 dark:text-stone-200">
+              {priceMode === "starting_at" ? "Harga mulai dari" : "Harga"} ({currencySymbol}) <span className="text-rose-500">*</span>
+            </label>
+            <input
+              id="product-price"
+              type="number"
+              min="1000"
+              step="1000"
+              inputMode="numeric"
+              value={basePrice || ""}
+              onChange={(e) => {
+                setBasePrice(Math.max(0, Number(e.target.value)));
+                setFieldErrors((previous) => ({ ...previous, price: undefined }));
+              }}
+              placeholder="Contoh: 85000"
+              required
+              aria-invalid={Boolean(fieldErrors.price)}
+              aria-describedby={fieldErrors.price ? "product-price-error" : undefined}
+              className="w-full min-h-14 px-4 py-3 rounded-2xl bg-vanilla-50 dark:bg-[#2C2421] border border-caramel-300 dark:border-white/15 text-base font-semibold tabular-nums text-cocoa-900 dark:text-stone-100 focus:outline-none focus:border-caramel-600"
+            />
+            {fieldErrors.price && <p id="product-price-error" className="text-sm text-rose-700 dark:text-rose-300" role="alert">{fieldErrors.price}</p>}
+          </div>
+        )}
 
         <fieldset className="space-y-2">
           <legend className="text-sm font-semibold text-cocoa-800 dark:text-stone-200">
@@ -719,6 +744,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
                   key={option.value}
                   type="button"
                   aria-pressed={isSelected}
+                  disabled={priceMode === "quote" && option.value !== "inquiry_only"}
                   onClick={() => {
                     setHasChosenOrderPath(true);
                     setOrderPath(option.value);
@@ -726,7 +752,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
                   className={`touch-target flex min-h-14 items-center gap-2 rounded-2xl border px-3 py-2 text-left text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-caramel-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#211B19] ${
                     isSelected
                       ? "border-caramel-700 bg-caramel-50 text-cocoa-950 ring-1 ring-caramel-600 dark:border-[#D1A686] dark:bg-[#3A2C25] dark:text-white"
-                      : "border-caramel-200 bg-white text-cocoa-700 hover:border-caramel-400 dark:border-white/15 dark:bg-[#2C2421] dark:text-stone-200"
+                    : `border-caramel-200 bg-white text-cocoa-700 hover:border-caramel-400 dark:border-white/15 dark:bg-[#2C2421] dark:text-stone-200 ${priceMode === "quote" ? "cursor-not-allowed opacity-50" : ""}`
                   }`}
                 >
                   <OptionIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -747,7 +773,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
           <div className="mt-4 space-y-4">
 
         {/* Tagline & Badge */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {priceMode !== "quote" && <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1">
             <label className="block text-xs font-bold text-cocoa-800 dark:text-stone-200">
               Tagline / Hook Singkat (Opsional)
@@ -772,10 +798,10 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
               className="w-full px-4 py-2.5 rounded-2xl bg-vanilla-50 dark:bg-[#2C2421] border border-caramel-300 dark:border-white/15 text-xs text-cocoa-900 dark:text-stone-100 focus:outline-none focus:border-caramel-600"
             />
           </div>
-        </div>
+        </div>}
 
         {/* Comparison price */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {priceMode !== "quote" && <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1">
             <label className="block text-xs font-bold text-cocoa-800 dark:text-stone-200">
               Harga Coret / Sebelum Diskon (Opsional)
@@ -790,9 +816,9 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
               className="w-full px-4 py-2.5 rounded-2xl bg-vanilla-50 dark:bg-[#2C2421] border border-caramel-300 dark:border-white/15 text-xs tabular-nums text-cocoa-900 dark:text-stone-100 focus:outline-none focus:border-caramel-600"
             />
           </div>
-        </div>
+        </div>}
 
-        <ExternalCheckoutUrlField value={externalCheckoutUrl} onChange={setExternalCheckoutUrl} />
+        {priceMode !== "quote" && <ExternalCheckoutUrlField value={externalCheckoutUrl} onChange={setExternalCheckoutUrl} />}
 
         {/* Category & Lead Time */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -995,7 +1021,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
                   className="flex-1 px-3 py-2 rounded-xl bg-vanilla-50 dark:bg-[#2C2421] border border-caramel-300 dark:border-white/15 text-xs text-cocoa-900 dark:text-stone-100"
                   placeholder="Nama varian (cth: Standar / Size M / Paket Pro)"
                 />
-                <input
+                {priceMode !== "quote" ? <input
                   type="number"
                   value={v.price}
                   onChange={(e) => {
@@ -1007,7 +1033,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
                   }}
                   className="w-28 px-3 py-2 rounded-xl bg-vanilla-50 dark:bg-[#2C2421] border border-caramel-300 dark:border-white/15 text-xs font-semibold text-cocoa-900 dark:text-stone-100"
                   placeholder="Harga"
-                />
+                /> : <span className="shrink-0 text-xs text-cocoa-500 dark:text-stone-400">Harga via WhatsApp</span>}
                 <button
                   type="button"
                   onClick={() =>
@@ -1021,7 +1047,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
             ))}
           </div>
 
-        <ProductRequestFieldsEditor fields={requestFields} onChange={setRequestFields} basePrice={basePrice} />
+        <ProductRequestFieldsEditor fields={requestFields} onChange={setRequestFields} basePrice={basePrice} pricingEnabled={priceMode !== "quote"} />
         </div>
           </div>
         </details>

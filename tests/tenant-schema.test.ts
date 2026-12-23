@@ -28,11 +28,13 @@ assert.deepEqual(migrationFiles, [
   "202612080009_atomic_product_create.sql",
   "202612080010_preserve_catalog_variants.sql",
   "202612080011_pro_catalog_write_policies.sql",
+  "202612230001_product_price_modes.sql",
 ]);
 const migration = readFileSync(join(root, "supabase/migrations/202611260001_store_tenants.sql"), "utf8");
 const demoMigration = readFileSync(join(root, "supabase/migrations/202611260002_seed_catalove_demo_catalog.sql"), "utf8");
 const polishedDemoMigration = readFileSync(join(root, "supabase/migrations/202612060001_polish_catalove_demo_catalog.sql"), "utf8");
 const externalCheckoutMigration = readFileSync(join(root, "supabase/migrations/202611280001_external_checkout_links.sql"), "utf8");
+const productPriceModesMigration = readFileSync(join(root, "supabase/migrations/202612230001_product_price_modes.sql"), "utf8");
 const showcaseGuardMigration = readFileSync(join(root, "supabase/migrations/202611290001_disable_showcase_orders.sql"), "utf8");
 const previewOrderGuard = readFileSync(join(root, "supabase/migrations/202611290002_disable_orders_until_production.sql"), "utf8");
 const sharedStorageCap = readFileSync(join(root, "supabase/migrations/202611290003_shared_image_storage_cap.sql"), "utf8");
@@ -71,6 +73,10 @@ assert.match(productRoute, /ProductInputSchema\.safeParse/);
 assert.match(productRoute, /deleteUnreferencedStoreImage/);
 assert.match(externalCheckoutMigration, /add column external_checkout_url text/i);
 assert.match(externalCheckoutMigration, /external_checkout_url ~\* '\^https:\/\//i);
+assert.match(productPriceModesMigration, /price_mode in \('fixed', 'starting_at', 'quote'\)/i);
+assert.match(productPriceModesMigration, /products_quote_has_no_numeric_checkout/i);
+assert.match(productPriceModesMigration, /price_mode = next_product\.price_mode/i, "published products retain their selected price mode");
+assert.match(productPriceModesMigration, /grant execute on function public\.publish_catalog_product\(uuid, text, timestamptz, jsonb\) to service_role/i);
 assert.match(showcaseGuardMigration, /product_store_id\s*=\s*'00000000-0000-4000-8000-000000000001'::uuid[\s\S]*Katalog contoh tidak menerima pesanan/i);
 assert.doesNotMatch(migration, /for all to authenticated using \(public\.is_catalove_seller\(\)\)/i, "legacy global seller policy must not survive");
 assert.match(migration, /for select to authenticated using \(public\.is_store_admin\(store_id\)\)/i, "order data is limited to store admins");

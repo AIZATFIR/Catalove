@@ -7,6 +7,7 @@ import { Navbar } from "@/components/storefront/Navbar";
 import { Footer } from "@/components/storefront/Footer";
 import { ProductGallery } from "@/components/storefront/ProductGallery";
 import { OrderForm } from "@/components/storefront/OrderForm";
+import { formatProductPrice } from "@/lib/utils/product-price";
 import { ProductCard } from "@/components/storefront/ProductCard";
 import { cakeService } from "@/lib/services/cake-service";
 import { useBusinessSettings } from "@/hooks/useBusinessSettings";
@@ -140,10 +141,10 @@ export default function ProductDetailPage() {
   }
 
   const isReady = product.minimum_lead_time_days === 0;
-  const externalCheckoutUrl = safeExternalCheckoutUrl(product.external_checkout_url);
+  const externalCheckoutUrl = product.price_mode === "quote" ? null : safeExternalCheckoutUrl(product.external_checkout_url);
   const liked = isLiked(product.id);
   const likeCount = getLikeCount(product.id);
-  const hasDiscount =
+  const hasDiscount = product.price_mode !== "quote" &&
     typeof product.compare_at_price === "number" &&
     product.compare_at_price > product.base_price;
   const discountPercent = hasDiscount
@@ -302,7 +303,7 @@ export default function ProductDetailPage() {
               {/* Quick Base Price / Promo Display */}
               <div className="mt-3 flex flex-wrap items-baseline gap-2.5">
                 <span className="text-xl font-bold text-[var(--storefront-accent)] tabular-nums">
-                  Mulai {formatPrice(product.base_price, currencySymbol)}
+                  {formatProductPrice(product.price_mode, product.base_price, currencySymbol, Boolean(product.variants?.length))}
                 </span>
                 {hasDiscount && (
                   <span className="text-sm text-stone-400 line-through tabular-nums">

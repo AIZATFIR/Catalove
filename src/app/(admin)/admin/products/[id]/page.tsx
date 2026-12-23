@@ -25,6 +25,7 @@ import { withStoreSlug } from "@/lib/store-routing";
 import { discardUnattachedStoreImage } from "@/lib/services/store-media-client";
 import { ExternalCheckoutUrlField } from "@/components/admin/ExternalCheckoutUrlField";
 import { ProductRequestFieldsEditor } from "@/components/admin/ProductRequestFieldsEditor";
+import { ProductPriceModeSelector } from "@/components/admin/ProductPriceModeSelector";
 import {
   buildProductEditPayload,
   getProductFormFieldErrors,
@@ -34,7 +35,7 @@ import {
 } from "@/lib/admin/product-edit";
 import { fetchBusinessSettings, flushBusinessSettings, readBusinessSettings, saveBusinessSettings } from "@/lib/business-settings";
 import { assignProductOrderPath, getEnabledOrderPaths, getProductOrderPath, toggleEnabledOrderPath } from "@/lib/order-paths";
-import type { ProductRequestField, WorkflowMode } from "@/types/catalove";
+import type { ProductPriceMode, ProductRequestField, WorkflowMode } from "@/types/catalove";
 import { assignProductRequestFields, getProductRequestFields } from "@/lib/product-request-fields";
 
 interface EditImageItem {
@@ -75,6 +76,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
   const [tagline, setTagline] = useState("");
   const [badge, setBadge] = useState("");
   const [basePrice, setBasePrice] = useState<number>(0);
+  const [priceMode, setPriceMode] = useState<ProductPriceMode>("fixed");
   const [compareAtPrice, setCompareAtPrice] = useState<number | "">("");
   const [specs, setSpecs] = useState<ProductSpec[]>([]);
   const [enabledOrderPaths, setEnabledOrderPaths] = useState<WorkflowMode[]>(["whatsapp_direct"]);
@@ -88,8 +90,19 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
   const [variants, setVariants] = useState<{ id?: string; name: string; price: number; is_default: boolean }[]>([]);
   const [requestFields, setRequestFields] = useState<ProductRequestField[]>([]);
 
+  const changePriceMode = (mode: ProductPriceMode) => {
+    setPriceMode(mode);
+    if (mode === "quote") {
+      setBasePrice(0);
+      setCompareAtPrice("");
+      setExternalCheckoutUrl("");
+      setOrderPath("inquiry_only");
+    }
+    setFieldErrors((previous) => ({ ...previous, price: undefined }));
+  };
+
   const getDraftSnapshot = () => ({
-    baseVersion, name, categoryId, description, tagline, badge, basePrice, compareAtPrice, specs, orderPath, externalCheckoutUrl, leadTime, flavorNotesStr, isActive, isFeatured, variants, requestFields,
+    baseVersion, name, categoryId, description, tagline, badge, basePrice, priceMode, compareAtPrice, specs, orderPath, externalCheckoutUrl, leadTime, flavorNotesStr, isActive, isFeatured, variants, requestFields,
     images: images.map((img) => img.file ? { ...img, previewUrl: undefined, storage_path: "" } : img),
   });
 
@@ -128,6 +141,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
         setTagline(prod.tagline || "");
         setBadge(prod.badge || "");
         setBasePrice(prod.base_price);
+        setPriceMode(prod.price_mode || "fixed");
         setCompareAtPrice(prod.compare_at_price ?? "");
         setSpecs((prod.specs || []).map((spec) => ({ ...spec })));
         setEnabledOrderPaths(getEnabledOrderPaths(businessSettings));
@@ -167,6 +181,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
           setTagline(draft.tagline);
           setBadge(draft.badge);
           setBasePrice(draft.basePrice);
+          setPriceMode(draft.priceMode || "fixed");
           setCompareAtPrice(draft.compareAtPrice);
           setSpecs(draft.specs);
           setOrderPath(draft.orderPath);
@@ -340,6 +355,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
       name,
       basePrice,
       imageCount: images.length,
+      priceMode,
     });
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
@@ -380,7 +396,8 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
         description: description.trim(),
         flavor_notes: flavorNotes,
         base_price: Number(basePrice),
-        external_checkout_url: externalCheckoutUrl.trim() || null,
+        price_mode: priceMode,
+        external_checkout_url: priceMode === "quote" ? null : externalCheckoutUrl.trim() || null,
         minimum_lead_time_days: Number(leadTime),
         is_active: isActive,
         is_featured: isFeatured,
@@ -408,7 +425,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
         await removeProductDraft(productDraftKey(productId)).catch(() => undefined);
         const latestSettings = readBusinessSettings();
         saveBusinessSettings(assignProductRequestFields(
-          assignProductOrderPath(latestSettings, productId, orderPath),
+          assignProductOrderPath(latestSettings, productId, priceMode === "quote" ? "inquiry_only" : orderPath),
           productId,
           requestFields
         ));
@@ -661,9 +678,13 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
               )}
             </div>
 
-            <ExternalCheckoutUrlField value={externalCheckoutUrl} onChange={setExternalCheckoutUrl} />
+            {priceMode !== "quote" && <ExternalCheckoutUrlField value={externalCheckoutUrl} onChange={setExternalCheckoutUrl} />}
 
-            <div>
+            <ProductPriceModeSelector value={priceMode} onChange={changePriceMode} />
+
+            {priceMode === "quote" ? (
+              <p className="border-l-2 border-[#8D624C] pl-3 text-sm text-[#55464B] dark:text-stone-300">Pembeli akan mengirim detail kebutuhan lewat WhatsApp. Harga tidak ditampilkan.</p>
+            ) : <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-[#8D624C] dark:text-[#D1A686] mb-1">
                 Harga Dasar (Rp) *
               </label>
@@ -698,7 +719,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                 placeholder="Kosongkan jika tidak ada"
                 className="w-full border-b border-[#BFAE9F] bg-transparent py-2 text-sm tabular-nums text-[#33262A] outline-none focus:border-[#4D3040] dark:border-white/20 dark:text-white"
               />
-            </div>
+            </div>}
 
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-[#8D624C] dark:text-[#D1A686] mb-1">
@@ -961,7 +982,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                         className="w-full border-b border-[#BFAE9F] bg-transparent py-1 text-sm font-medium text-[#33262A] outline-none dark:border-white/20 dark:text-white"
                       />
                     </div>
-                    <div>
+                    {priceMode !== "quote" && <div>
                       <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#8D624C] dark:text-[#D1A686]">
                         Harga (Rp)
                       </label>
@@ -973,7 +994,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                         onChange={(e) => updateVariant(idx, "price", e.target.value)}
                         className="w-full border-b border-[#BFAE9F] bg-transparent py-1 text-sm font-semibold tabular-nums text-[#33262A] outline-none dark:border-white/20 dark:text-white"
                       />
-                    </div>
+                    </div>}
                   </div>
 
                   <div className="flex items-center gap-4">
@@ -1004,7 +1025,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
         </section>
 
         <section className="space-y-3 border-t border-[#DBD0C5] pt-5 dark:border-white/10">
-          <ProductRequestFieldsEditor fields={requestFields} onChange={setRequestFields} basePrice={basePrice} />
+          <ProductRequestFieldsEditor fields={requestFields} onChange={setRequestFields} basePrice={basePrice} pricingEnabled={priceMode !== "quote"} />
         </section>
 
         {/* Sticky Action Footer */}

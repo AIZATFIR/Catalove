@@ -65,7 +65,7 @@
         "Variants, category, custom questions, tags and extended specifications remain available under a clearly labeled optional-details area.",
         "The form keeps entered values visible when validation or upload fails and exposes a retry path.",
         "Blank descriptions and labels stay blank; Catalove does not invent promotional or quality claims for a seller.",
-        "Required photo, product name, and price errors are shown beside the relevant controls and announced to assistive technology.",
+        "Required photo and product name errors are shown beside the relevant controls; numeric price is required only for fixed or starting-at modes. Errors are announced to assistive technology.",
         "Core actions have large touch targets, concise labels and accessible names; icon-only controls are labeled."
       ]
     },
@@ -75,7 +75,8 @@
       "area": "product_editor",
       "requirement": "Create and edit product forms share the same field schema, validation, and save semantics.",
       "acceptance": [
-        "Both forms edit name, slug, category, tagline, description, badge, base/comparison price, price wording, specs, tags, active/featured state, lead time, images, variants, fulfillment and buyer path.",
+        "Both forms edit name, slug, category, tagline, description, badge, fixed/starting-at/request-quote price mode, specs, tags, active/featured state, lead time, images, variants, fulfillment and buyer path.",
+        "Request-quote mode never renders a numeric price or cart total, clears comparison/external checkout pricing, and routes buyers to an inquiry WhatsApp draft.",
         "Validation failures preserve entered values and associate errors with their fields.",
         "Delete requires confirmation and preserves a usable recovery path where supported."
       ]
@@ -98,7 +99,7 @@
       "requirement": "Seller can configure product variants and per-variant price, and buyer selections appear in the handoff.",
       "acceptance": [
         "Variant values and prices are validated and remain stable after edit/reload.",
-        "The public page distinguishes a fixed price from starts-at or by-request wording.",
+        "The public page distinguishes a fixed price from starts-at or by-request wording; quote-mode variants never expose their numeric amounts.",
         "Selected variant and quantity are encoded in the WhatsApp message."
       ]
     },

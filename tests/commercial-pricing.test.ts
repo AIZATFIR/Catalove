@@ -31,7 +31,7 @@ assert.match(presets, /Satu link katalog\. Semua produk rapi\./i);
 assert.match(newProduct, /Foto, nama, harga, lalu pilih cara pesan\./);
 assert.match(newProduct, /Rincian produk/);
 assert.match(newProduct, /min-h-36[\s\S]*Tambah foto/);
-assert.match(newProduct, /Nama produk[\s\S]*Harga \(\{currencySymbol\}\)[\s\S]*Pembeli pesan lewat apa\?/);
+assert.match(newProduct, /Nama produk[\s\S]*ProductPriceModeSelector[\s\S]*priceMode === "quote"[\s\S]*Pembeli pesan lewat apa\?/);
 assert.match(newProduct, /aria-pressed=\{isSelected\}/, "order path choices must expose their selected state to assistive technology");
 assert.match(newProduct, /PRODUCT_ORDER_PATH_OPTIONS\.map/, "all supported order paths must remain available in the product form");
 assert.match(newProduct, /Foto produk \*[\s\S]*Wajib · pilih satu foto utama/);

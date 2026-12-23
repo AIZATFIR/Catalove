@@ -17,6 +17,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import type { Product } from "@/types/bakery";
 import { formatPrice } from "@/lib/utils/formatters";
+import { formatProductPrice } from "@/lib/utils/product-price";
 import { ProductImage } from "@/components/storefront/ProductImage";
 import { useBusinessSettings } from "@/hooks/useBusinessSettings";
 import { useCart } from "@/context/CartContext";
@@ -128,7 +129,7 @@ export function ProductCard({
   const rawBadge = (product.badge || "").trim();
   const badgeText = rawBadge && rawBadge.toLowerCase() !== "sample" ? rawBadge : "";
 
-  const hasDiscount =
+  const hasDiscount = product.price_mode !== "quote" &&
     product.compare_at_price && product.compare_at_price > product.base_price;
   const discountPct = hasDiscount
     ? Math.round(
@@ -459,18 +460,20 @@ export function ProductCard({
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                addItem(product, undefined, 1);
-              }}
-              className="ml-auto flex items-center gap-1.5 rounded-full bg-[var(--storefront-accent)] px-3.5 py-1.5 text-xs font-semibold text-white hover:opacity-95 active:scale-95 transition-all"
-            >
-              <ShoppingBag className="w-3 h-3" />
-              <span>+ Bag</span>
-            </button>
+            {product.price_mode !== "quote" && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  addItem(product, undefined, 1);
+                }}
+                className="ml-auto flex items-center gap-1.5 rounded-full bg-[var(--storefront-accent)] px-3.5 py-1.5 text-xs font-semibold text-white hover:opacity-95 active:scale-95 transition-all"
+              >
+                <ShoppingBag className="w-3 h-3" />
+                <span>+ Bag</span>
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -534,7 +537,7 @@ export function ProductCard({
               {product.name}
             </h3>
             <span className="shrink-0 text-xs sm:text-sm font-semibold tabular-nums text-[var(--storefront-ink)]">
-              {formatPrice(product.base_price, currency)}
+              {formatProductPrice(product.price_mode, product.base_price, currency, Boolean(product.variants?.length))}
             </span>
           </div>
           {hasDiscount && (

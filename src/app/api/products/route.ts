@@ -6,7 +6,7 @@ import { getRequestedStoreSlug, getStoreSlugFromRequest, resolveStoreBySlug } fr
 import { getAdminSupabase } from "@/lib/supabase/server";
 import { deleteUnreferencedStoreImage } from "@/lib/services/store-media-service";
 import { parsePrivateCatalogImageUrl } from "@/lib/store-media-path";
-import { ProductInputSchema } from "@/lib/validators/product";
+import { ProductInputSchema, ProductUpdateInputSchema } from "@/lib/validators/product";
 
 export const dynamic = "force-dynamic";
 
@@ -95,7 +95,7 @@ export async function PUT(req: NextRequest) {
 
     const { searchParams } = new URL(req.url);
     const body = await req.json().catch(() => null);
-    const parsed = ProductInputSchema.partial().safeParse(body);
+    const parsed = ProductUpdateInputSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message || "Data produk tidak valid." }, { status: 400 });
     // Zod may materialize input defaults. Leave omitted fields unchanged on update.
     const updates = Object.fromEntries(

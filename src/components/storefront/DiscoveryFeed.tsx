@@ -31,6 +31,7 @@ import type { Category, Product, ProductVariant } from "@/types/catalove";
 import { useBusinessSettings } from "@/hooks/useBusinessSettings";
 import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/utils/formatters";
+import { formatProductPrice } from "@/lib/utils/product-price";
 import { buildProductInquiryWhatsAppUrl } from "@/lib/utils/store-whatsapp";
 import { safeExternalCheckoutUrl } from "@/lib/utils/external-checkout";
 import { getProductDetailPath, getStoreSlugFromPath, isCanvasSandboxPath, isCataloveShowcaseStoreSlug } from "@/lib/store-routing";
@@ -171,7 +172,7 @@ export function DiscoveryFeed({
         return p.is_featured || getLikeCount(p.id) >= 120;
       }
       if (quickFilter === "promo") {
-        return Boolean(p.compare_at_price && p.compare_at_price > p.base_price);
+        return p.price_mode !== "quote" && Boolean(p.compare_at_price && p.compare_at_price > p.base_price);
       }
       if (quickFilter === "ready") {
         return (p.minimum_lead_time_days ?? 0) === 0;
@@ -559,7 +560,7 @@ function TikTokVerticalFeed({
               product.variants?.[0];
             const price = chosenVar ? chosenVar.price : product.base_price;
             const liked = isLiked(product.id);
-            const externalUrl = !isShowcasePreview
+            const externalUrl = !isShowcasePreview && product.price_mode !== "quote"
               ? safeExternalCheckoutUrl(product.external_checkout_url)
               : null;
             const waQuickUrl =
@@ -568,10 +569,10 @@ function TikTokVerticalFeed({
                     phoneNumber: settings.seller_whatsapp,
                     storeName: settings.store_name || "toko ini",
                     productName: product.name,
-                    orderPath: getProductOrderPath(settings, product.id),
+                    orderPath: product.price_mode === "quote" ? "inquiry_only" : getProductOrderPath(settings, product.id),
                     variantName: chosenVar?.name,
                     quantity: 1,
-                    priceLabel: formatPrice(price, currency),
+                    priceLabel: product.price_mode === "quote" ? undefined : formatPrice(price, currency),
                   })
                 : null;
 
@@ -709,7 +710,7 @@ function TikTokVerticalFeed({
                   </button>
 
                   {/* Add to Cart */}
-                  <button
+                  {product.price_mode !== "quote" && <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
@@ -723,7 +724,7 @@ function TikTokVerticalFeed({
                     <span className="text-xs font-semibold text-white drop-shadow">
                       + Bag
                     </span>
-                  </button>
+                  </button>}
 
                   {!isCanvasSandboxPath(pathname) && (
                     <button
@@ -805,9 +806,9 @@ function TikTokVerticalFeed({
                   <div className="flex items-center justify-between gap-2 pt-1">
                     <div>
                       <span className="text-lg font-extrabold text-white">
-                        {formatPrice(price, currency)}
+                        {formatProductPrice(product.price_mode, price, currency, Boolean(product.variants?.length))}
                       </span>
-                      {product.compare_at_price && product.compare_at_price > price && (
+                      {product.price_mode !== "quote" && product.compare_at_price && product.compare_at_price > price && (
                         <span className="ml-2 text-xs text-white/50 line-through">
                           {formatPrice(product.compare_at_price, currency)}
                         </span>
@@ -879,14 +880,14 @@ function TikTokVerticalFeed({
             )}
 
             <div className="flex items-center gap-2 pt-1">
-              <button
+              {activeProduct.price_mode !== "quote" && <button
                 type="button"
                 onClick={() => addItem(activeProduct, activeVariant, 1)}
                 className="flex-1 py-3 px-4 rounded-full bg-[var(--storefront-accent)] text-white text-xs font-bold flex items-center justify-center gap-2 hover:opacity-90"
               >
                 <ShoppingBag className="w-4 h-4" />
                 <span>+ Bag</span>
-              </button>
+              </button>}
               <Link
                 href={getProductDetailPath(pathname, activeProduct.slug)}
                 className="py-3 px-5 rounded-full border border-stone-300 dark:border-white/20 text-xs font-bold hover:bg-stone-100 dark:hover:bg-white/10"
@@ -970,7 +971,7 @@ function QuickViewModal({
   const images = product.images || [];
   const activeImg = images[photoIdx] || images[0];
   const price = selectedVariant ? selectedVariant.price : product.base_price;
-  const externalUrl = !isShowcasePreview
+  const externalUrl = !isShowcasePreview && product.price_mode !== "quote"
     ? safeExternalCheckoutUrl(product.external_checkout_url)
     : null;
   const waUrl =
@@ -979,10 +980,10 @@ function QuickViewModal({
           phoneNumber: settings.seller_whatsapp,
           storeName: settings.store_name || "toko ini",
           productName: product.name,
-          orderPath: getProductOrderPath(settings, product.id),
+          orderPath: product.price_mode === "quote" ? "inquiry_only" : getProductOrderPath(settings, product.id),
           variantName: selectedVariant?.name,
           quantity,
-          priceLabel: formatPrice(price * quantity, currency),
+          priceLabel: product.price_mode === "quote" ? undefined : formatPrice(price * quantity, currency),
         })
       : null;
 
@@ -1049,9 +1050,9 @@ function QuickViewModal({
 
             <div className="flex items-baseline gap-2">
               <span className="text-xl font-extrabold text-[var(--storefront-accent)]">
-                {formatPrice(price, currency)}
+                {formatProductPrice(product.price_mode, price, currency, Boolean(product.variants?.length))}
               </span>
-              {product.compare_at_price && product.compare_at_price > price && (
+              {product.price_mode !== "quote" && product.compare_at_price && product.compare_at_price > price && (
                 <span className="text-xs text-stone-400 line-through">
                   {formatPrice(product.compare_at_price, currency)}
                 </span>
@@ -1123,7 +1124,7 @@ function QuickViewModal({
                 </button>
               </div>
 
-              <button
+              {product.price_mode !== "quote" && <button
                 type="button"
                 onClick={() => {
                   onAddToBag(product, selectedVariant, quantity);
@@ -1133,7 +1134,7 @@ function QuickViewModal({
               >
                 <ShoppingBag className="w-3.5 h-3.5" />
                 <span>+ Keranjang</span>
-              </button>
+              </button>}
             </div>
 
             <div className="flex gap-2">

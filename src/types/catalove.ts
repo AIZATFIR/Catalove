@@ -15,6 +15,8 @@ export type WorkflowMode =
   | "cart_checkout"
   | "inquiry_only";
 
+export type ProductPriceMode = "fixed" | "starting_at" | "quote";
+
 export type FontHeadingOption =
   | "playfair"
   | "cormorant"
@@ -199,6 +201,8 @@ export interface Product {
   specs?: ProductSpec[];
   flavor_notes: string[]; // Backwards-compatible tag list
   base_price: number;
+  /** Legacy rows without this field are treated as fixed-price products. */
+  price_mode?: ProductPriceMode;
   compare_at_price?: number;
   external_checkout_url?: string | null;
   is_active: boolean;

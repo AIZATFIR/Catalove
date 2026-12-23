@@ -12,7 +12,7 @@ import { useBusinessSettings } from "@/hooks/useBusinessSettings";
 import { saveBusinessSettings, saveCanvasDraft } from "@/lib/business-settings";
 import { DEFAULT_THEME_CONFIG } from "@/lib/data/universal-presets";
 import { useCart } from "@/context/CartContext";
-import { formatPrice } from "@/lib/utils/formatters";
+import { formatProductPrice } from "@/lib/utils/product-price";
 import { openStorefrontWhatsApp } from "@/components/storefront/PricingSection";
 import { getProductDetailPath, isTenantStorefrontPath } from "@/lib/store-routing";
 import {
@@ -228,7 +228,7 @@ export function FeaturedSplitSection({
               >
                 {activeProducts.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.name} ({formatPrice(p.base_price, currency)})
+                    {p.name} ({formatProductPrice(p.price_mode, p.base_price, currency, Boolean(p.variants?.length))})
                   </option>
                 ))}
               </select>
@@ -264,7 +264,7 @@ export function FeaturedSplitSection({
           )}
 
           <p className="font-serif text-2xl sm:text-3xl font-semibold tabular-nums text-[var(--storefront-ink)]">
-            {formatPrice(selected.base_price, currency)}
+            {formatProductPrice(selected.price_mode, selected.base_price, currency, Boolean(selected.variants?.length))}
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -279,7 +279,7 @@ export function FeaturedSplitSection({
                   className="bg-transparent text-center text-sm font-bold text-white focus:outline-none"
                 />
               </div>
-            ) : (
+            ) : selected.price_mode !== "quote" ? (
               <button
                 type="button"
                 onClick={() => {
@@ -294,7 +294,7 @@ export function FeaturedSplitSection({
                 <ShoppingBag className="h-4 w-4" />
                 <span>{ctaText}</span>
               </button>
-            )}
+            ) : null}
 
             <Link
               href={getProductDetailPath(pathname, selected.slug)}
@@ -387,9 +387,9 @@ export function CollectionIndexSection({
 
               <dd className="flex items-center justify-between sm:justify-end gap-5 shrink-0">
                 <span className="font-serif text-base sm:text-lg font-semibold tabular-nums text-[var(--storefront-ink)]">
-                  {formatPrice(product.base_price, currency)}
+                  {formatProductPrice(product.price_mode, product.base_price, currency, Boolean(product.variants?.length))}
                 </span>
-                <button
+                {product.price_mode !== "quote" && <button
                   type="button"
                   onClick={() => {
                     const v =
@@ -401,7 +401,7 @@ export function CollectionIndexSection({
                   className="text-xs font-bold text-[var(--storefront-accent)] hover:underline"
                 >
                   + Bag
-                </button>
+                </button>}
               </dd>
             </div>
           ))}

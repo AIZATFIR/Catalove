@@ -21,6 +21,7 @@ import { PUBLIC_SIGNUP_ENABLED } from "@/lib/auth/signup-policy";
 import { getProductOrderPath } from "@/lib/order-paths";
 import { getProductQuoteVersion, getProductRequestFields, hasRequiredProductAnswers } from "@/lib/product-request-fields";
 import { estimateConfiguredQuote } from "@/lib/quote-estimator";
+import { formatProductVariantPrice } from "@/lib/utils/product-price";
 
 interface OrderFormProps {
   product: Product;
@@ -34,7 +35,7 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
   const { addItem, openCart } = useCart();
 
   const isBakery = settings.industry_preset === "bakery";
-  const productOrderPath = getProductOrderPath(settings, product.id);
+  const productOrderPath = product.price_mode === "quote" ? "inquiry_only" : getProductOrderPath(settings, product.id);
   const isPreorderMode = productOrderPath === "preorder_calendar";
   const isCartMode = productOrderPath === "cart_checkout";
   const isInquiryMode = productOrderPath === "inquiry_only";
@@ -122,7 +123,7 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
       quantity: isInquiryMode ? undefined : quantity,
       requestedDate: isPreorderMode ? requestedDate || undefined : undefined,
       fulfillmentMethod: isInquiryMode ? undefined : fulfillmentMethod,
-      priceLabel: isInquiryMode
+      priceLabel: product.price_mode === "quote" ? undefined : isInquiryMode
         ? (quoteEstimate.totalEstimate === null
           ? undefined
           : `${formatPrice(quoteEstimate.totalEstimate, currency)} (perkiraan)${quoteEstimate.depositEstimate === null ? "" : `; DP perkiraan ${formatPrice(quoteEstimate.depositEstimate, currency)}`}`)
@@ -133,7 +134,7 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
           label: field.type === "quantity" ? `${field.label} (${field.quantity_unit || "pcs"})` : field.label,
           value: requestAnswers[field.id] || "",
         })),
-        ...(isInquiryMode && quoteEstimate.configured && quoteVersion
+        ...(isInquiryMode && product.price_mode !== "quote" && quoteEstimate.configured && quoteVersion
           ? [{ label: "Versi aturan estimasi", value: `v${quoteVersion}` }]
           : []),
       ],
@@ -173,7 +174,7 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
                 <option value="">Pilih {field.label.toLowerCase()}</option>
               {(field.options || []).map((option) => {
                 const surcharge = field.option_surcharges?.[option] || 0;
-                return <option key={option} value={option}>{option}{surcharge > 0 ? ` (+${formatPrice(surcharge, currency)}/item)` : ""}</option>;
+                return <option key={option} value={option}>{option}{product.price_mode !== "quote" && surcharge > 0 ? ` (+${formatPrice(surcharge, currency)}/item)` : ""}</option>;
               })}
               </select>
             ) : field.type === "date" ? (
@@ -221,7 +222,7 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
           </div>
         ))}
 
-        {isInquiryMode && quoteEstimate.configured && (
+        {isInquiryMode && product.price_mode !== "quote" && quoteEstimate.configured && (
           <div className="space-y-2 border-y border-[var(--storefront-line)] py-3" aria-live="polite">
             <h3 className="text-sm font-semibold">Rangkuman estimasi</h3>
             {quoteEstimate.totalEstimate === null ? (
@@ -229,7 +230,7 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
             ) : (
               <>
                 <div className="flex justify-between gap-3 text-sm">
-                  <span>{quoteEstimate.quantity} × {formatPrice(quoteEstimate.unitEstimate, currency)}</span>
+                    <span>{quoteEstimate.quantity} × {formatProductVariantPrice(product.price_mode, quoteEstimate.unitEstimate!, currency)}</span>
                   <strong className="tabular-nums">{formatPrice(quoteEstimate.totalEstimate, currency)}</strong>
                 </div>
                 {quoteEstimate.optionAddOns.length > 0 && (
@@ -279,7 +280,7 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
                   >
                     <span className="block text-xs font-bold">{variant.name}</span>
                     <span className="block text-xs text-[var(--storefront-accent)] mt-0.5 font-semibold">
-                      {formatPrice(variant.price, currency)}
+                      {formatProductVariantPrice(product.price_mode, variant.price, currency)}
                     </span>
                   </button>
                 );
@@ -516,7 +517,7 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
                   >
                     <span className="block text-xs font-bold">{variant.name}</span>
                     <span className="block text-xs text-[var(--storefront-accent)] mt-0.5 font-semibold">
-                      {formatPrice(variant.price, currency)}
+                      {formatProductVariantPrice(product.price_mode, variant.price, currency)}
                     </span>
                   </button>
                 );

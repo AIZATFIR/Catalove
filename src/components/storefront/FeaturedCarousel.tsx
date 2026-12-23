@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, ArrowUpRight } from "lucide-react";
 import { Product } from "@/types/bakery";
-import { formatIDR } from "@/lib/utils/formatters";
+import { formatProductPrice } from "@/lib/utils/product-price";
 import { ProductImage } from "@/components/storefront/ProductImage";
 import { usePathname } from "next/navigation";
 import { getProductDetailPath } from "@/lib/store-routing";
@@ -188,7 +188,7 @@ export const FeaturedCarousel: React.FC<FeaturedCarouselProps> = ({ products }) 
                           Mulai dari
                         </span>
                         <span className="mt-0.5 text-base font-bold text-[#4D3040]">
-                          {formatIDR(product.base_price)}
+                          {formatProductPrice(product.price_mode, product.base_price, "Rp", Boolean(product.variants?.length))}
                         </span>
                       </div>
 

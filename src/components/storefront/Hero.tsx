@@ -12,7 +12,7 @@ import { useBusinessSettings } from "@/hooks/useBusinessSettings";
 import { saveBusinessSettings } from "@/lib/business-settings";
 import { openStorefrontWhatsApp } from "@/components/storefront/PricingSection";
 import { useCart } from "@/context/CartContext";
-import { formatPrice } from "@/lib/utils/formatters";
+import { formatProductPrice } from "@/lib/utils/product-price";
 import { useStorefrontEditorAccess } from "@/hooks/useStorefrontEditorAccess";
 import { PUBLIC_SIGNUP_ENABLED } from "@/lib/auth/signup-policy";
 import { getProductDetailPath } from "@/lib/store-routing";
@@ -351,7 +351,7 @@ export function Hero({
                           {p.name}
                         </p>
                         <p className="shrink-0 text-xs font-semibold tabular-nums text-[var(--storefront-ink)] opacity-80">
-                          {formatPrice(p.base_price, currency)}
+                          {formatProductPrice(p.price_mode, p.base_price, currency, Boolean(p.variants?.length))}
                         </p>
                       </div>
                     </Link>
@@ -454,7 +454,7 @@ export function Hero({
                         {p.name}
                       </p>
                       <p className="text-xs font-semibold tabular-nums text-white/85">
-                        {formatPrice(p.base_price, currency)}
+                        {formatProductPrice(p.price_mode, p.base_price, currency, Boolean(p.variants?.length))}
                       </p>
                     </div>
                   </Link>
@@ -479,17 +479,17 @@ export function Hero({
                       {currentShowcase.name}
                     </h3>
                     <p className="text-sm font-semibold tabular-nums text-white/90 mt-0.5">
-                      {formatPrice(currentShowcase.base_price, currency)}
+                      {formatProductPrice(currentShowcase.price_mode, currentShowcase.base_price, currency, Boolean(currentShowcase.variants?.length))}
                     </p>
                   </div>
-                  <button
+                  {currentShowcase.price_mode !== "quote" && <button
                     type="button"
                     onClick={() => addItem(currentShowcase, undefined, 1)}
                     className="shrink-0 rounded-full bg-[var(--storefront-accent)] p-3 text-white hover:opacity-95 transition-opacity"
                     aria-label="Bag"
                   >
                     <ShoppingBag className="w-4 h-4" />
-                  </button>
+                  </button>}
                 </div>
               </div>
 

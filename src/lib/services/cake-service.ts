@@ -443,6 +443,7 @@ export class CakeService {
       return data.map((item: any) => ({
         ...item,
         base_price: Number(item.base_price),
+        price_mode: item.price_mode || "fixed",
         compare_at_price: item.compare_at_price ? Number(item.compare_at_price) : undefined,
         variants: (item.variants || [])
           .sort((a: any, b: any) => a.display_order - b.display_order)
@@ -564,6 +565,7 @@ export class CakeService {
       return {
         ...data,
         base_price: Number(data.base_price),
+        price_mode: data.price_mode || "fixed",
         variants: (data.variants || [])
           .sort((a: any, b: any) => a.display_order - b.display_order)
           .map((v: any) => ({ ...v, price: Number(v.price) })),
@@ -630,6 +632,7 @@ export class CakeService {
       return {
         ...data,
         base_price: Number(data.base_price),
+        price_mode: data.price_mode || "fixed",
         variants: (data.variants || [])
           .sort((a: any, b: any) => a.display_order - b.display_order)
           .map((v: any) => ({ ...v, price: Number(v.price) })),
@@ -697,6 +700,7 @@ export class CakeService {
         flavor_notes: input.flavor_notes || [],
         specs: input.specs || [],
         base_price: input.base_price,
+        price_mode: input.price_mode || "fixed",
         compare_at_price: input.compare_at_price ?? undefined,
         external_checkout_url: input.external_checkout_url ?? undefined,
         minimum_lead_time_days: input.minimum_lead_time_days,
@@ -744,6 +748,7 @@ export class CakeService {
         flavor_notes: input.flavor_notes,
         specs: input.specs || [],
         base_price: input.base_price,
+        price_mode: input.price_mode || "fixed",
         compare_at_price: input.compare_at_price ?? undefined,
         external_checkout_url: input.external_checkout_url ?? undefined,
         minimum_lead_time_days: input.minimum_lead_time_days,
@@ -811,6 +816,7 @@ export class CakeService {
         flavor_notes: updates.flavor_notes ?? current.flavor_notes,
         specs: updates.specs !== undefined ? updates.specs : current.specs,
         base_price: updates.base_price ?? current.base_price,
+        price_mode: updates.price_mode ?? current.price_mode ?? "fixed",
         compare_at_price:
           updates.compare_at_price !== undefined
             ? updates.compare_at_price ?? undefined
@@ -868,6 +874,7 @@ export class CakeService {
         flavor_notes: updates.flavor_notes ?? current.flavor_notes,
         specs: updates.specs !== undefined ? updates.specs : current.specs,
         base_price: updates.base_price ?? current.base_price,
+        price_mode: updates.price_mode ?? current.price_mode ?? "fixed",
         compare_at_price:
           updates.compare_at_price !== undefined
             ? updates.compare_at_price ?? undefined

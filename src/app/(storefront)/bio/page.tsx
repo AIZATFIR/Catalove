@@ -22,7 +22,7 @@ import {
 import { useBusinessSettings } from "@/hooks/useBusinessSettings";
 import { useCart } from "@/context/CartContext";
 import { cakeService } from "@/lib/services/cake-service";
-import { formatPrice } from "@/lib/utils/formatters";
+import { formatProductPrice } from "@/lib/utils/product-price";
 import { ProductImage } from "@/components/storefront/ProductImage";
 import { openStorefrontWhatsApp } from "@/components/storefront/PricingSection";
 import { buildCataloveInquiryWhatsAppUrl } from "@/lib/utils/catalove-whatsapp";
@@ -344,7 +344,7 @@ export default function BioLinkPage() {
                             {product.badge}
                           </span>
                         )}
-                      <button
+                      {product.price_mode !== "quote" && <button
                         type="button"
                         onClick={() => toggleLike(product.id)}
                         aria-label={`Sukai ${product.name}`}
@@ -356,7 +356,7 @@ export default function BioLinkPage() {
                               : "text-stone-700 dark:text-stone-200"
                             }`}
                         />
-                      </button>
+                      </button>}
                     </div>
 
                     <div className="flex flex-1 flex-col justify-between space-y-2">
@@ -368,7 +368,7 @@ export default function BioLinkPage() {
                           {product.name}
                         </Link>
                         <p className="mt-0.5 text-xs font-semibold tabular-nums text-[var(--storefront-accent)]">
-                          {formatPrice(product.base_price, currency)}
+                          {formatProductPrice(product.price_mode, product.base_price, currency, Boolean(product.variants?.length))}
                         </p>
                       </div>
 

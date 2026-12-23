@@ -1,4 +1,4 @@
-import type { ProductSpec, WorkflowMode } from "@/types/catalove";
+import type { ProductPriceMode, ProductSpec, WorkflowMode } from "@/types/catalove";
 
 export const MAX_PRODUCT_IMAGES = 10;
 
@@ -55,6 +55,7 @@ export function getProductFormFieldErrors(input: {
   name: string;
   basePrice: number;
   imageCount: number;
+  priceMode?: ProductPriceMode;
 }): ProductFormFieldErrors {
   const errors: ProductFormFieldErrors = {};
   const trimmedName = input.name.trim();
@@ -63,7 +64,7 @@ export function getProductFormFieldErrors(input: {
   } else if (trimmedName.length < 3) {
     errors.name = "Nama produk minimal 3 karakter.";
   }
-  if (!Number.isFinite(input.basePrice) || input.basePrice < 1000) {
+  if ((input.priceMode || "fixed") !== "quote" && (!Number.isFinite(input.basePrice) || input.basePrice < 1000)) {
     errors.price = "Harga minimal Rp1.000.";
   }
   if (input.imageCount < 1) {

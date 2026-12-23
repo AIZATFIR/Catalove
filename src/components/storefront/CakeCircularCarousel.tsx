@@ -6,7 +6,7 @@ import { useTheme } from "next-themes";
 import CircularCarousel from "@/components/react-bits/CircularCarousel";
 import type { Product } from "@/types/bakery";
 import { useBusinessSettings } from "@/hooks/useBusinessSettings";
-import { formatPrice } from "@/lib/utils/formatters";
+import { formatProductPrice } from "@/lib/utils/product-price";
 
 type CarouselCakePhoto = {
   src: string;
@@ -40,7 +40,7 @@ export function CakeCircularCarousel({ products, variant = "hero" }: { products:
         src: image.storage_path,
         alt: image.alt_text || product.name,
         title: product.name,
-        subtitle: `${product.category?.name || "Sample"} · ${formatPrice(product.base_price, currency)}`,
+        subtitle: `${product.category?.name || "Sample"} · ${formatProductPrice(product.price_mode, product.base_price, currency, Boolean(product.variants?.length))}`,
         productSlug: product.slug,
       }))), [products, currency]);
   const [orderedPhotos, setOrderedPhotos] = useState(photos);

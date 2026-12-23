@@ -104,8 +104,8 @@ export default function CatalogPage() {
           product.category,
       }));
 
-    if (sortBy === "price-asc") products.sort((a, b) => a.base_price - b.base_price);
-    else if (sortBy === "price-desc") products.sort((a, b) => b.base_price - a.base_price);
+    if (sortBy === "price-asc") products.sort((a, b) => Number(a.price_mode === "quote") - Number(b.price_mode === "quote") || a.base_price - b.base_price);
+    else if (sortBy === "price-desc") products.sort((a, b) => Number(a.price_mode === "quote") - Number(b.price_mode === "quote") || b.base_price - a.base_price);
     else if (sortBy === "lead-time")
       products.sort((a, b) => a.minimum_lead_time_days - b.minimum_lead_time_days);
     else products.sort((a, b) => a.display_order - b.display_order);
