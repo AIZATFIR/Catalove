@@ -17,6 +17,14 @@ assert.deepEqual(migrationFiles, [
   "202611290004_server_only_order_rpc.sql",
   "202612060001_polish_catalove_demo_catalog.sql",
   "202612060002_disable_unconfigured_vouchers.sql",
+  "202612080001_cart_item_notes.sql",
+  "202612080002_pro_billing.sql",
+  "202612080003_pro_reconciliation.sql",
+  "202612080004_pro_store_access.sql",
+  "202612080005_atomic_product_publish.sql",
+  "202612080006_catalog_settings_revision.sql",
+  "202612080007_private_pro_media.sql",
+  "202612080008_expired_pro_catalog_cleanup.sql",
 ]);
 const migration = readFileSync(join(root, "supabase/migrations/202611260001_store_tenants.sql"), "utf8");
 const demoMigration = readFileSync(join(root, "supabase/migrations/202611260002_seed_catalove_demo_catalog.sql"), "utf8");

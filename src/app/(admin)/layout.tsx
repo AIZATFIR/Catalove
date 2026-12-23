@@ -16,9 +16,9 @@ export default function AdminLayout({
 }) {
   const pathname = usePathname();
   const settings = useBusinessSettings();
-  const isLoginPage = pathname === "/admin/login" || pathname === "/admin/register";
+  const isAccountEntryPage = ["/admin/login", "/admin/register", "/admin/checkout"].includes(pathname);
 
-  if (isLoginPage) {
+  if (isAccountEntryPage) {
     return <div className="min-h-screen bg-vanilla-100 dark:bg-[#1A1412] dark:text-[#F2E7DC]">{children}</div>;
   }
 

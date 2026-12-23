@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parsePrivateCatalogImageUrl } from "@/lib/store-media-path";
 
 export const ProductVariantInputSchema = z.object({
   id: z.string().max(100).optional(),
@@ -13,7 +14,8 @@ export const ProductSpecInputSchema = z.object({
   value: z.string().trim().min(1).max(500),
 });
 
-const ProductImageUrlSchema = z.string().max(2048).url().refine((value) => {
+const ProductImageUrlSchema = z.string().max(2048).refine((value) => {
+  if (parsePrivateCatalogImageUrl(value)) return true;
   try {
     return ["https:", "http:"].includes(new URL(value).protocol);
   } catch {

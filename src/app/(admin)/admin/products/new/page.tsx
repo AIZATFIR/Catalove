@@ -22,7 +22,8 @@ import { cakeService } from "@/lib/services/cake-service";
 import { useBusinessSettings } from "@/hooks/useBusinessSettings";
 import { Button } from "@/components/ui/Button";
 import { MotionIcon } from "@/components/ui/MotionIcon";
-import { prepareCatalogImage } from "@/lib/prepare-catalog-image";
+import { uploadProductImage } from "@/lib/admin/upload-product-image";
+import { productDraftKey, readProductDraft, removeProductDraft, saveProductDraft } from "@/lib/admin/local-product-draft";
 import { withStoreSlug } from "@/lib/store-routing";
 import { discardUnattachedStoreImage } from "@/lib/services/store-media-client";
 import { ExternalCheckoutUrlField } from "@/components/admin/ExternalCheckoutUrlField";
@@ -147,51 +148,6 @@ export default function NewProductDraftPage() {
     setFeedbackMessage("");
   };
 
-  const uploadFile = async (item: UploadedImageItem) => {
-    if (!item.file) return;
-
-    setImages((prev) =>
-      prev.map((img) =>
-        img.id === item.id ? { ...img, status: "uploading", errorMsg: undefined } : img
-      )
-    );
-
-    try {
-      const formData = new FormData();
-      formData.append("file", await prepareCatalogImage(item.file));
-
-      const res = await fetch(withStoreSlug("/api/upload"), {
-        method: "POST",
-        body: formData,
-      });
-
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || "Gagal mengunggah foto");
-      }
-
-      setImages((prev) =>
-        prev.map((img) =>
-          img.id === item.id
-            ? {
-                ...img,
-                status: "success",
-                uploadedUrl: data.url,
-                storagePath: data.storage_path,
-              }
-            : img
-        )
-      );
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Gagal upload";
-      setImages((prev) =>
-        prev.map((img) =>
-          img.id === item.id ? { ...img, status: "error", errorMsg: msg } : img
-        )
-      );
-    }
-  };
-
   // Handle Multi-file Selection from Mobile Gallery / File picker
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
@@ -208,8 +164,6 @@ export default function NewProductDraftPage() {
     setImages((prev) => [...prev, ...newItems]);
     e.currentTarget.value = "";
 
-    // Upload in background
-    newItems.forEach((item) => uploadFile(item));
   };
 
   const requestAiAssistant = async () => {
@@ -292,7 +246,57 @@ export default function NewProductDraftPage() {
     });
   };
 
-  const handleSave = async (isPublish: boolean) => {
+  const getDraftSnapshot = () => ({
+    name, tagline, badge, categoryId, description, basePrice, compareAtPrice, orderPath, externalCheckoutUrl, leadTime, flavorNotesStr, specs, variants,
+    images: images.map((image) => ({ ...image, previewUrl: image.file ? "" : image.previewUrl })),
+  });
+
+  useEffect(() => {
+    let active = true;
+    const previews: string[] = [];
+    void readProductDraft<ReturnType<typeof getDraftSnapshot>>(productDraftKey()).then((draft) => {
+      if (!active || !draft) return;
+      setName(draft.name);
+      setTagline(draft.tagline);
+      setBadge(draft.badge);
+      setCategoryId(draft.categoryId);
+      setDescription(draft.description);
+      setBasePrice(draft.basePrice);
+      setCompareAtPrice(draft.compareAtPrice);
+      setOrderPath(draft.orderPath);
+      setExternalCheckoutUrl(draft.externalCheckoutUrl);
+      setLeadTime(draft.leadTime);
+      setFlavorNotesStr(draft.flavorNotesStr);
+      setSpecs(draft.specs);
+      setVariants(draft.variants);
+      setHasChosenOrderPath(true);
+      setImages(draft.images.map((image) => {
+        if (!image.file) return image;
+        const previewUrl = URL.createObjectURL(image.file);
+        previews.push(previewUrl);
+        return { ...image, previewUrl, status: "pending" };
+      }));
+      setFeedbackMessage("Draft dari browser ini dipulihkan.");
+    }).catch(() => {
+      if (active) setFeedbackMessage("Penyimpanan draft di browser belum tersedia.");
+    });
+    return () => {
+      active = false;
+      previews.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, []);
+
+  const handleSaveDraft = async () => {
+    try {
+      await saveProductDraft(productDraftKey(), getDraftSnapshot());
+      setFeedbackMessage("Draft tersimpan di browser ini.");
+    } catch {
+      setFeedbackMessage("Draft belum tersimpan. Periksa ruang penyimpanan browser.");
+    }
+  };
+
+  const handleSave = async () => {
+    if (isSubmitting) return;
     const validation = validateProductFormInput({
       name,
       basePrice,
@@ -303,20 +307,22 @@ export default function NewProductDraftPage() {
       return;
     }
 
-    if (images.some((img) => img.status === "uploading")) {
-      setFeedbackMessage("Foto masih sedang diunggah ke cloud storage. Harap tunggu sebentar.");
-      return;
-    }
-
-    if (images.some((img) => img.status === "error")) {
-      setFeedbackMessage("Ada foto yang gagal diunggah. Ketuk 'Coba lagi' pada foto bermasalah.");
-      return;
-    }
-
     setIsSubmitting(true);
     setFeedbackMessage("");
 
+    const uploaded: string[] = [];
+    let createdId: string | undefined;
     try {
+      const readyImages: string[] = [];
+      for (const image of images) {
+        if (image.file) {
+          const result = await uploadProductImage(image.file);
+          uploaded.push(result.url);
+          readyImages.push(result.url);
+        } else {
+          readyImages.push(image.uploadedUrl || image.storagePath || image.previewUrl);
+        }
+      }
       const flavorNotes = flavorNotesStr
         .split(",")
         .map((s) => s.trim())
@@ -346,7 +352,7 @@ export default function NewProductDraftPage() {
         compare_at_price: editBase.compare_at_price,
         external_checkout_url: externalCheckoutUrl.trim() || null,
         minimum_lead_time_days: Number(leadTime),
-        is_active: isPublish,
+        is_active: true,
         is_featured: false,
         variants: variants.map((v, idx) => ({
           name: v.name.trim() || `Varian ${idx + 1}`,
@@ -355,23 +361,32 @@ export default function NewProductDraftPage() {
           display_order: idx + 1,
         })),
         images: images.map((img, idx) => ({
-          storage_path: img.uploadedUrl || img.storagePath || img.previewUrl,
+          storage_path: readyImages[idx],
           alt_text: `${editBase.name} foto ${idx + 1}`,
           is_primary: img.isPrimary,
           display_order: idx + 1,
         })),
       });
 
-      if (created?.id) {
+      if (!created?.id) throw new Error("Produk belum berhasil diterbitkan.");
+      createdId = created.id;
+      if (createdId) {
         const latestSettings = readBusinessSettings();
         saveBusinessSettings(assignProductOrderPath(latestSettings, created.id, orderPath));
-        await flushBusinessSettings();
+        const synced = await flushBusinessSettings();
+        if (!synced) {
+          await removeProductDraft(productDraftKey()).catch(() => undefined);
+          router.replace(`/admin/products/${createdId}?orderPathSync=retry`);
+          return;
+        }
       }
 
       setIsSubmitting(false);
+      await removeProductDraft(productDraftKey()).catch(() => undefined);
       router.push("/admin/products");
     } catch (err: unknown) {
       setIsSubmitting(false);
+      if (!createdId) await Promise.allSettled(uploaded.map(discardUnattachedStoreImage));
       const msg = err instanceof Error ? err.message : "Gagal menyimpan produk.";
       setFeedbackMessage(msg);
     }
@@ -893,7 +908,7 @@ export default function NewProductDraftPage() {
       <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
         <Button
           type="button"
-          onClick={() => handleSave(true)}
+          onClick={() => void handleSave()}
           isLoading={isSubmitting}
           className="w-full sm:flex-1 py-3.5"
         >
@@ -904,7 +919,7 @@ export default function NewProductDraftPage() {
         <Button
           type="button"
           variant="outline"
-          onClick={() => handleSave(false)}
+          onClick={() => void handleSaveDraft()}
           isLoading={isSubmitting}
           className="w-full sm:w-auto px-6 py-3.5"
         >

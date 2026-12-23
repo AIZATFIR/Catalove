@@ -113,6 +113,7 @@ export function StickyCard002({
             >
               <Image
                 src={card.image}
+                unoptimized={card.image?.startsWith("/api/catalog-image/")}
                 alt={card.alt || card.title}
                 fill
                 sizes="(max-width: 768px) 100vw, 85vw"

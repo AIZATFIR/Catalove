@@ -101,28 +101,31 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const chosenVariant =
         variant || product.variants?.find((v) => v.is_default) || product.variants?.[0];
       const unitPrice = chosenVariant ? chosenVariant.price : product.base_price;
-      const itemId = `${product.id}__${chosenVariant?.id || "default"}`;
+      const itemNotes = notes?.trim() || undefined;
 
       setItems((prev) => {
-        const existingIdx = prev.findIndex((i) => i.id === itemId);
+        const existingIdx = prev.findIndex((i) =>
+          i.product.id === product.id &&
+          i.variant?.id === chosenVariant?.id &&
+          (i.notes?.trim() || undefined) === itemNotes
+        );
         if (existingIdx >= 0) {
           const updated = [...prev];
           updated[existingIdx] = {
             ...updated[existingIdx],
             quantity: updated[existingIdx].quantity + quantity,
-            notes: notes || updated[existingIdx].notes,
           };
           return updated;
         }
         return [
           ...prev,
           {
-            id: itemId,
+            id: JSON.stringify([product.id, chosenVariant?.id ?? null, itemNotes ?? null]),
             product,
             variant: chosenVariant,
             quantity,
             unitPrice,
-            notes,
+            notes: itemNotes,
           },
         ];
       });

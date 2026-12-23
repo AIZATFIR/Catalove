@@ -29,6 +29,7 @@ export const CartOrderInputSchema = z.object({
   items: z.array(z.object({
     productId: z.string().min(1).max(100),
     variantId: z.string().max(100).optional().nullable(),
+    notes: z.string().trim().max(300).optional().nullable(),
     quantity: z.number().int().min(1).max(50),
     imageUrl: z.string().max(2048).optional().nullable(),
   })).min(1).max(30),

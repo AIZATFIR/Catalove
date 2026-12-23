@@ -30,6 +30,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
       <div className="relative aspect-square sm:aspect-[4/3] w-full rounded-3xl overflow-hidden bg-white border border-caramel-200 shadow-card">
         <Image
           src={currentImage.storage_path}
+          unoptimized={currentImage.storage_path?.startsWith("/api/catalog-image/")}
           alt={currentImage.alt_text || productName}
           fill
           priority
@@ -54,6 +55,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
             >
               <Image
                 src={img.storage_path}
+                unoptimized={img.storage_path?.startsWith("/api/catalog-image/")}
                 alt={img.alt_text || `${productName} foto ${idx + 1}`}
                 fill
                 sizes="80px"

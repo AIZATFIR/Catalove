@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { readBusinessSettings, fetchBusinessSettings } from "@/lib/business-settings";
+import { readBusinessSettings, fetchBusinessSettings, readCanvasDraft } from "@/lib/business-settings";
 import { getStoreSlugFromPath, isCanvasSandboxPath, isTenantStorefrontPath } from "@/lib/store-routing";
 import type { BusinessSettings } from "@/types/bakery";
 
@@ -13,7 +13,10 @@ function readSettingsForPathname(pathname: string | null): BusinessSettings {
   return readBusinessSettings();
 }
 
-export function useBusinessSettings() {
+export const CanvasPreviewSettings = createContext<BusinessSettings | null>(null);
+
+export function useBusinessSettings(includeCanvasDraft = false) {
+  const previewSettings = useContext(CanvasPreviewSettings);
   const pathname = usePathname();
   const [snapshot, setSnapshot] = useState(() => ({ pathname, settings: readSettingsForPathname(pathname) }));
   const settings = snapshot.pathname === pathname ? snapshot.settings : readSettingsForPathname(pathname);
@@ -37,5 +40,8 @@ export function useBusinessSettings() {
     };
   }, [pathname]);
 
-  return settings;
+  if (previewSettings) return previewSettings;
+  return includeCanvasDraft && pathname && isTenantStorefrontPath(pathname)
+    ? readCanvasDraft(getStoreSlugFromPath(pathname)) ?? settings
+    : settings;
 }

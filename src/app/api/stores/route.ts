@@ -3,7 +3,7 @@ import { getAdminSupabase, getServerSupabase } from "@/lib/supabase/server";
 import { getRequestedStoreSlug, getStoreSlugFromRequest, resolveStoreBySlug } from "@/lib/services/store-service";
 import { verifyServerSession } from "@/lib/services/server-auth";
 import { StoreOnboardingSchema } from "@/lib/validators/store";
-import { PUBLIC_SIGNUP_ENABLED } from "@/lib/auth/signup-policy";
+import { readProAccessForUser } from "@/lib/billing/pro-access";
 
 export const dynamic = "force-dynamic";
 
@@ -12,14 +12,11 @@ export async function GET(request: NextRequest) {
   const store = await resolveStoreBySlug(getStoreSlugFromRequest(request), Boolean(session));
   if (!store) return NextResponse.json({ error: "Katalog tidak ditemukan." }, { status: 404 });
   return NextResponse.json({ store, isAdmin: Boolean(session) }, {
-    headers: { "Cache-Control": session ? "no-store" : "public, max-age=60, stale-while-revalidate=300" },
+    headers: { "Cache-Control": "private, no-store" },
   });
 }
 
 export async function POST(request: NextRequest) {
-  if (!PUBLIC_SIGNUP_ENABLED) {
-    return NextResponse.json({ error: "Pendaftaran katalog baru belum dibuka." }, { status: 403 });
-  }
   const parsed = StoreOnboardingSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message || "Data katalog tidak valid." }, { status: 400 });
@@ -31,6 +28,14 @@ export async function POST(request: NextRequest) {
   if (userError || !user) return NextResponse.json({ error: "Silakan masuk untuk membuat katalog." }, { status: 401 });
   if (!user.email_confirmed_at) {
     return NextResponse.json({ error: "Verifikasi alamat email sebelum membuat katalog." }, { status: 403 });
+  }
+
+  const access = await readProAccessForUser(user.id, "midtrans");
+  if (access.status !== "active") {
+    return NextResponse.json(
+      { error: access.status === "unavailable" ? "Status Pro belum bisa diperiksa." : "Aktifkan Catalove Pro untuk membuat katalog." },
+      { status: access.status === "unavailable" ? 503 : 403 }
+    );
   }
 
   const { data, error } = await supabase.rpc("create_store_for_current_user", {
@@ -56,6 +61,10 @@ export async function PATCH(request: NextRequest) {
   const admin = await getAdminSupabase();
   if (!admin) return NextResponse.json({ error: "Koneksi database belum tersedia." }, { status: 503 });
   if (body.status === "published") {
+    const access = await admin.rpc("store_has_catalog_access", { p_store_id: session.storeId });
+    if (access.error || access.data !== true) {
+      return NextResponse.json({ error: "Aktifkan Catalove Pro untuk menerbitkan katalog." }, { status: access.error ? 503 : 403 });
+    }
     const [{ data: settings }, { count: productCount }] = await Promise.all([
       admin.from("business_settings").select("store_name,seller_whatsapp").eq("store_id", session.storeId).maybeSingle(),
       admin.from("products").select("id", { count: "exact", head: true }).eq("store_id", session.storeId).eq("is_active", true),

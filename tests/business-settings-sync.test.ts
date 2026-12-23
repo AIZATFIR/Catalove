@@ -4,6 +4,9 @@ import {
   flushBusinessSettings,
   fetchBusinessSettings,
   readBusinessSettings,
+  readCanvasDraft,
+  saveCanvasDraft,
+  publishCanvasDraft,
   retryBusinessSettingsSync,
   saveBusinessSettings,
 } from "../src/lib/business-settings";
@@ -120,7 +123,7 @@ async function main() {
   const browserGlobals = globalThis as unknown as {
     window: {
       location: typeof location;
-      localStorage: { getItem: (key: string) => string | null; setItem: (key: string, value: string) => void };
+      localStorage: { getItem: (key: string) => string | null; setItem: (key: string, value: string) => void; removeItem: (key: string) => void };
       dispatchEvent: (event: Event) => boolean;
       addEventListener: (type: string, listener: () => void) => void;
     };
@@ -131,6 +134,7 @@ async function main() {
     localStorage: {
       getItem: (key: string) => tenantValues.get(key) ?? null,
       setItem: (key: string, value: string) => tenantValues.set(key, value),
+      removeItem: (key: string) => { tenantValues.delete(key); },
     },
     dispatchEvent: () => true,
     addEventListener: () => undefined,
@@ -180,6 +184,34 @@ async function main() {
   const succeededRetry = await retryBusinessSettingsSync();
   assert.equal(succeededRetry, true, "retry returns true once server sync succeeds");
   assert.ok(emittedEvents.includes("catalove-settings-sync-ok"), "successful retry emits sync ok event");
+
+  location.pathname = "/s/publish-test";
+  const privateDraft = { ...INITIAL_SETTINGS, hero_title: "Private draft", catalog_revision: "90000000-0000-4000-8000-000000000001" };
+  let publishedWrites = 0;
+  browserGlobals.fetch = async () => {
+    publishedWrites += 1;
+    return { ok: false, json: async () => ({ error: "offline" }) };
+  };
+  saveCanvasDraft(privateDraft);
+  await pause(450);
+  assert.equal(publishedWrites, 0);
+  assert.notEqual(readBusinessSettings().hero_title, privateDraft.hero_title);
+  assert.equal(await publishCanvasDraft(privateDraft, privateDraft.theme_config, "publish-test"), false);
+  assert.equal(readCanvasDraft()?.hero_title, privateDraft.hero_title);
+  assert.notEqual(readBusinessSettings().hero_title, privateDraft.hero_title);
+  browserGlobals.fetch = async (_input, init) => {
+    assert.equal(JSON.parse(String(init?.body)).expectedCatalogRevision, privateDraft.catalog_revision);
+    return { ok: false, status: 409, json: async () => ({ error: "conflict" }) };
+  };
+  assert.equal(await publishCanvasDraft(privateDraft, privateDraft.theme_config, "publish-test"), false);
+  assert.ok(emittedEvents.includes("catalove-canvas-publish-conflict"));
+  assert.equal(readCanvasDraft()?.hero_title, privateDraft.hero_title);
+  browserGlobals.fetch = async () => ({
+    ok: true, json: async () => ({ success: true, settings: privateDraft }),
+  });
+  assert.equal(await publishCanvasDraft(privateDraft, privateDraft.theme_config, "publish-test"), true);
+  assert.equal(readBusinessSettings().hero_title, privateDraft.hero_title);
+  assert.equal(readCanvasDraft(), null);
 
   console.log("✅ All business settings sync tests passed!");
 }

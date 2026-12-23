@@ -2,15 +2,17 @@ import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getAdminSupabase } from "@/lib/supabase/server";
-import { verifyServerSession } from "@/lib/services/server-auth";
+import { verifyCatalogWriteSession } from "@/lib/services/server-auth";
 import { MAX_SOURCE_IMAGE_BYTES, validateImageUpload } from "@/lib/image-upload-validation";
 import { getRequestedStoreSlug } from "@/lib/services/store-service";
 import { deleteUnreferencedStoreImage } from "@/lib/services/store-media-service";
 
+import { PRIVATE_CATALOG_IMAGE_BUCKET, PRIVATE_CATALOG_IMAGE_PREFIX } from "@/lib/store-media-path";
+
 export const runtime = "nodejs";
 
 export async function POST(req: NextRequest) {
-  const session = await verifyServerSession(getRequestedStoreSlug(req));
+  const session = await verifyCatalogWriteSession(getRequestedStoreSlug(req));
   if (!session) {
     return NextResponse.json(
       { error: "Akses ditolak. Silakan masuk terlebih dahulu." },
@@ -85,20 +87,30 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const storagePath = `stores/${session.storeId}/products/${randomUUID()}.${validation.extension}`;
+    const { data: mediaStore, error: mediaStoreError } = await admin.from("stores")
+      .select("pro_owner_id").eq("id", session.storeId).maybeSingle();
+    if (mediaStoreError || !mediaStore) {
+      await admin.rpc("release_store_image_upload", { p_reservation_id: reservationId, p_store_id: session.storeId });
+      return NextResponse.json({ error: "Penyimpanan toko belum siap." }, { status: 503 });
+    }
+    const bucket = mediaStore.pro_owner_id ? PRIVATE_CATALOG_IMAGE_BUCKET : "catalove-product-images";
+    const filename = `${randomUUID()}.${validation.extension}`;
+    const storagePath = `stores/${session.storeId}/products/${filename}`;
     let uploadFailed = false;
     let publicUrl = "";
     try {
       const { error } = await admin.storage
-        .from("catalove-product-images")
+        .from(bucket)
         .upload(storagePath, bytes, {
           contentType: entry.type,
           upsert: false,
-          cacheControl: "31536000",
+          cacheControl: mediaStore.pro_owner_id ? "0" : "31536000",
         });
       uploadFailed = Boolean(error);
       if (!uploadFailed) {
-        publicUrl = admin.storage.from("catalove-product-images").getPublicUrl(storagePath).data.publicUrl;
+        publicUrl = mediaStore.pro_owner_id
+          ? `${PRIVATE_CATALOG_IMAGE_PREFIX}${session.storeId}/${filename}`
+          : admin.storage.from(bucket).getPublicUrl(storagePath).data.publicUrl;
       }
     } catch {
       uploadFailed = true;
@@ -137,7 +149,7 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  const session = await verifyServerSession(getRequestedStoreSlug(req));
+  const session = await verifyCatalogWriteSession(getRequestedStoreSlug(req));
   if (!session) return NextResponse.json({ error: "Akses ditolak." }, { status: 401 });
   if (!isSupabaseConfigured()) return NextResponse.json({ error: "Penyimpanan foto belum dikonfigurasi." }, { status: 503 });
 

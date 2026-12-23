@@ -15,6 +15,7 @@ trap cleanup EXIT
 docker run --detach --rm \
   --name "$container_name" \
   --env "POSTGRES_PASSWORD=$container_password" \
+  --env "PGTZ=Asia/Jakarta" \
   --publish 127.0.0.1::5432 \
   postgres:17-alpine >/dev/null
 
@@ -138,3 +139,15 @@ if ! grep -Eq "Satu akun dapat memiliki satu katalog gratis" "$temp_dir/signup-a
 fi
 
 echo "✅ Catalove migrations, demo catalog, legacy backfill, RLS, quotas, tenant order checks, and concurrent signup guard passed."
+
+{
+  cat "$repo_root/supabase/migrations/202612080001_cart_item_notes.sql"
+  cat "$repo_root/supabase/migrations/202612080002_pro_billing.sql"
+  cat "$repo_root/supabase/migrations/202612080003_pro_reconciliation.sql"
+  cat "$repo_root/supabase/migrations/202612080004_pro_store_access.sql"
+  cat "$repo_root/supabase/migrations/202612080005_atomic_product_publish.sql"
+  cat "$repo_root/supabase/migrations/202612080006_catalog_settings_revision.sql"
+  cat "$repo_root/supabase/migrations/202612080007_private_pro_media.sql"
+  cat "$repo_root/supabase/migrations/202612080008_expired_pro_catalog_cleanup.sql"
+  cat "$repo_root/supabase/tests/pro_store_access.sql"
+} | docker exec -i "$container_name" psql -U postgres -v ON_ERROR_STOP=1

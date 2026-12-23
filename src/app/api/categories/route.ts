@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cakeService } from "@/lib/services/cake-service";
-import { verifyServerSession } from "@/lib/services/server-auth";
+import { verifyCatalogWriteSession, verifyServerSession } from "@/lib/services/server-auth";
 import { getRequestedStoreSlug, getStoreSlugFromRequest, resolveStoreBySlug } from "@/lib/services/store-service";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const session = await verifyServerSession(getRequestedStoreSlug(req));
+    const session = await verifyCatalogWriteSession(getRequestedStoreSlug(req));
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    const session = await verifyServerSession(getRequestedStoreSlug(req));
+    const session = await verifyCatalogWriteSession(getRequestedStoreSlug(req));
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }

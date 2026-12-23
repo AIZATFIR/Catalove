@@ -70,6 +70,7 @@ export function BrandStory({ isCanvasMode = false }: BrandStoryProps) {
           >
             <Image
               src={imageUrl}
+              unoptimized={imageUrl?.startsWith("/api/catalog-image/")}
               alt="Catalove Brand Preview"
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"

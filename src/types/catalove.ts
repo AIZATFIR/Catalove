@@ -204,6 +204,7 @@ export interface OrderRequestItem {
   product_variant_id?: string | null;
   product_name_snapshot: string;
   variant_name_snapshot?: string | null;
+  item_notes?: string | null;
   unit_price_snapshot: number;
   quantity: number;
   subtotal_snapshot: number;
@@ -231,6 +232,7 @@ export interface OrderRequest {
 }
 
 export interface BusinessSettings {
+  catalog_revision?: string;
   store_name: string;
   store_tagline: string;
   seller_whatsapp: string;

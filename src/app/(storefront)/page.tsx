@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { CanvasConflictNotice } from "@/components/storefront/CanvasConflictNotice";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowDown, ArrowLeft, ArrowUp, Plus, Sliders, Trash2 } from "lucide-react";
 import { Navbar } from "@/components/storefront/Navbar";
@@ -47,12 +48,14 @@ import type {
 } from "@/types/catalove";
 import { DEFAULT_THEME_CONFIG } from "@/lib/data/universal-presets";
 import {
+  publishCanvasDraft,
+  readCanvasDraft,
+  saveCanvasDraft,
   readBusinessSettings,
-  retryBusinessSettingsSync,
   saveBusinessSettings,
 } from "@/lib/business-settings";
 import { cakeService } from "@/lib/services/cake-service";
-import { useBusinessSettings } from "@/hooks/useBusinessSettings";
+import { CanvasPreviewSettings, useBusinessSettings } from "@/hooks/useBusinessSettings";
 import { useStorefrontEditorAccess } from "@/hooks/useStorefrontEditorAccess";
 import {
   getAvailableCanvasSections,
@@ -62,7 +65,7 @@ import {
   updateCanvasSectionOrder,
 } from "@/lib/canvas-sections";
 import { getAllowedStorefrontSections, getStorefrontSectionOrder } from "@/lib/storefront-sections";
-import { isCanvasSandboxPath, isTenantStorefrontPath } from "@/lib/store-routing";
+import { getStoreSlugFromPath, isCanvasSandboxPath, isTenantStorefrontPath } from "@/lib/store-routing";
 
 const SECTION_TITLE_MAP: Record<CanvasSectionId, string> = ALL_CANVAS_SECTIONS.reduce(
   (acc, item) => {
@@ -176,10 +179,19 @@ export default function HomePage() {
   const router = useRouter();
   const isTenantStorefront = isTenantStorefrontPath(pathname);
   const isCanvasSandbox = isCanvasSandboxPath(pathname);
-  const settings = useBusinessSettings();
   const canEditStorefront = useStorefrontEditorAccess();
   const [isQuizOpen, setIsQuizOpen] = useState(false);
   const [isCanvasMode, setIsCanvasMode] = useState(false);
+  const settings = useBusinessSettings(isCanvasMode);
+  const readEditorSettings = () => (isTenantStorefrontPath(pathname) ? readCanvasDraft() : null) ?? readBusinessSettings();
+  const saveEditorSettings = isTenantStorefrontPath(pathname) ? saveCanvasDraft : saveBusinessSettings;
+
+  const [canvasConflict, setCanvasConflict] = useState(false);
+  useEffect(() => {
+    const showConflict = () => setCanvasConflict(true);
+    window.addEventListener("catalove-canvas-publish-conflict", showConflict);
+    return () => window.removeEventListener("catalove-canvas-publish-conflict", showConflict);
+  }, []);
   const [syncStatus, setSyncStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -354,7 +366,7 @@ export default function HomePage() {
     action: "add" | "remove" | "move-up" | "move-down",
     id: CanvasSectionId
   ) => {
-    const latest = readBusinessSettings();
+    const latest = readEditorSettings();
     const theme = { ...DEFAULT_THEME_CONFIG, ...(latest.theme_config || {}) };
     const allowedIds = new Set(allowedCanvasSections.map((s) => s.id));
     const updatedTheme = updateCanvasSectionOrder(
@@ -364,7 +376,7 @@ export default function HomePage() {
       allowedIds,
       DEFAULT_CANVAS_ORDER
     );
-    saveBusinessSettings({
+    saveEditorSettings({
       ...latest,
       theme_config: {
         ...updatedTheme,
@@ -396,9 +408,9 @@ export default function HomePage() {
   ]);
 
   const updateTheme = (patch: Partial<typeof activeTheme>) => {
-    const latest = readBusinessSettings();
+    const latest = readEditorSettings();
     const latestTheme = { ...DEFAULT_THEME_CONFIG, ...(latest.theme_config || {}) };
-    saveBusinessSettings({
+    saveEditorSettings({
       ...latest,
       theme_config: {
         ...latestTheme,
@@ -413,7 +425,7 @@ export default function HomePage() {
   ) => {
     const latestTheme = {
       ...DEFAULT_THEME_CONFIG,
-      ...(readBusinessSettings().theme_config || {}),
+      ...(readEditorSettings().theme_config || {}),
     };
     const currentConfigs = latestTheme.section_configs || {};
     updateTheme({
@@ -427,23 +439,30 @@ export default function HomePage() {
     });
   };
 
-  const applyCanvasToStorefront = () => {
-    const latest = readBusinessSettings();
-    const latestTheme = { ...DEFAULT_THEME_CONFIG, ...(latest.theme_config || {}) };
-    const allowedIds = new Set(
-      getAllowedStorefrontSections(pathname, ALL_CANVAS_SECTIONS).map(
-        (section) => section.id
-      )
-    );
-    saveBusinessSettings({
-      ...latest,
-      theme_config: publishCanvasSectionOrder(
-        latestTheme,
-        allowedIds,
-        DEFAULT_CANVAS_ORDER
-      ),
-    });
-    setIsCanvasMode(false);
+  const [publishingCanvas, setPublishingCanvas] = useState(false);
+
+  const applyCanvasToStorefront = async () => {
+    if (publishingCanvas) return;
+    setPublishingCanvas(true);
+    setCanvasConflict(false);
+    try {
+      const storeSlug = getStoreSlugFromPath(pathname);
+      const latest = readEditorSettings();
+      const latestTheme = { ...DEFAULT_THEME_CONFIG, ...(latest.theme_config || {}) };
+      const allowedIds = new Set(
+        getAllowedStorefrontSections(pathname, ALL_CANVAS_SECTIONS).map(
+          (section) => section.id
+        )
+      );
+      const saved = await publishCanvasDraft(
+        latest,
+        publishCanvasSectionOrder(latestTheme, allowedIds, DEFAULT_CANVAS_ORDER),
+        storeSlug
+      );
+      if (saved) setIsCanvasMode(false);
+    } finally {
+      setPublishingCanvas(false);
+    }
   };
 
   const activeCatalogLayout =
@@ -564,6 +583,7 @@ export default function HomePage() {
   };
 
   return (
+    <CanvasPreviewSettings.Provider value={isTenantStorefront && isCanvasMode ? settings : null}>
     <div className="flex flex-col min-h-screen overflow-x-hidden">
       <Skiper8 products={products} />
 
@@ -619,11 +639,15 @@ export default function HomePage() {
                 )}
               </div>
             </div>
+            {canvasConflict && <CanvasConflictNotice onResolved={() => {
+              setCanvasConflict(false);
+              setSyncStatus("idle");
+            }} />}
             <div className="flex flex-wrap items-center gap-2">
               {isTenantStorefront && syncStatus === "error" && (
                 <button
                   type="button"
-                  onClick={() => void retryBusinessSettingsSync()}
+                  onClick={() => void applyCanvasToStorefront()}
                   className="rounded-full bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-700 dark:text-rose-200 hover:opacity-90"
                 >
                   Coba lagi
@@ -632,11 +656,20 @@ export default function HomePage() {
               {isTenantStorefront && (
                 <button
                   type="button"
-                  onClick={applyCanvasToStorefront}
+                  onClick={() => void applyCanvasToStorefront()}
+                  disabled={publishingCanvas}
                   className="rounded-full bg-[var(--color-surface-tint)] px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-[var(--storefront-accent)] hover:opacity-90"
                 >
-                  Terapkan
+                  {publishingCanvas ? "Menerapkan…" : "Terapkan"}
                 </button>
+              )}
+              {isCanvasSandbox && (
+                <Link
+                  href="/admin/checkout"
+                  className="text-sm font-semibold text-[var(--storefront-accent)] underline underline-offset-4"
+                >
+                  Lihat Pro Rp47.000/bulan
+                </Link>
               )}
               <button
                 type="button"
@@ -821,7 +854,7 @@ export default function HomePage() {
                             key={m.id}
                             type="button"
                             onClick={() => {
-                              saveBusinessSettings({
+                              saveEditorSettings({
                                 ...settings,
                                 catalog_layout: m.id,
                                 theme_config: {
@@ -984,5 +1017,6 @@ export default function HomePage() {
         products={products}
       />
     </div>
+    </CanvasPreviewSettings.Provider>
   );
 }

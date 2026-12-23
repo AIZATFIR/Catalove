@@ -9,6 +9,12 @@ const nextConfig: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: path.join(__dirname),
   images: {
+    // API media is checked on every request and must bypass the optimizer cache.
+    localPatterns: [
+      { pathname: "/demo-assets/**" },
+      { pathname: "/icon.svg" },
+      { pathname: "/og-catalove.svg" },
+    ],
     remotePatterns: [
       {
         protocol: "https",

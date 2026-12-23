@@ -23,6 +23,10 @@ export async function resolveStoreBySlug(slug = DEFAULT_STORE_SLUG, includeUnpub
   if (!includeUnpublished) query = query.eq("status", "published");
   const { data, error } = await query.maybeSingle();
   if (error || !data) return null;
+  if (!includeUnpublished) {
+    const access = await supabase.rpc("is_store_published", { p_store_id: data.id });
+    if (access.error || access.data !== true) return null;
+  }
   return data as StoreRecord;
 }
 

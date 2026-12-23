@@ -12,10 +12,11 @@ const orderForm = readFileSync(join(process.cwd(), "src/components/storefront/Or
 const privacy = readFileSync(join(process.cwd(), "src/app/(storefront)/privacy/page.tsx"), "utf8");
 const adminDashboard = readFileSync(join(process.cwd(), "src/app/(admin)/admin/page.tsx"), "utf8");
 
+assert.match(source, /href="\/canvas"/);
+assert.match(source, /href="\/admin\/checkout"/);
+assert.match(source, /Rp47\.000/);
+assert.match(source, /Draft tersimpan di browser ini/);
 assert.match(source, /tanpa iklan pihak ketiga di tokomu/i);
-assert.match(source, /href=\{PUBLIC_SIGNUP_ENABLED \? "\/admin\/register" : "\/catalog"\}[\s\S]*?Coba gratis/);
-assert.match(source, /href=\{PUBLIC_SIGNUP_ENABLED \? "\/admin\/register" : "\/catalog"\}/);
-assert.match(source, /PUBLIC_SIGNUP_ENABLED \? "Coba gratis" : "Jelajahi demo katalog"/);
 assert.match(hero, /href=\{PUBLIC_SIGNUP_ENABLED \? "\/admin\/register" : "\/catalog"\}[\s\S]*?primaryCta/);
 assert.match(hero, /href=\{PUBLIC_SIGNUP_ENABLED \? "\/admin\/register" : "\/catalog"\}/);
 assert.match(hero, /PUBLIC_SIGNUP_ENABLED && defaultPrimaryCta === "Buat katalog gratis"[\s\S]*?"Jelajahi demo katalog"/);
@@ -27,8 +28,6 @@ assert.doesNotMatch(hero, /Katalog digital untuk brand yang sedang tumbuh|Sparkl
 assert.match(hero, /Untuk usaha kecil dengan banyak produk atau varian yang jualan lewat media sosial dan WhatsApp/i);
 assert.match(hero, /settings\.hero_subtitle === "Atur foto, kategori, harga, varian, dan ketersediaan di satu tempat\.[\s\S]*?Untuk usaha kecil dengan banyak produk atau varian yang jualan lewat media sosial dan WhatsApp/i);
 assert.match(presets, /Untuk usaha kecil dengan banyak produk atau varian yang jualan lewat media sosial dan WhatsApp/i);
-assert.match(source, /Maksimal 25 produk dan 50 foto yang diunggah \(2 MiB per foto, total 100 MiB per katalog\)/);
-assert.match(source, /kapasitas preview bersama; jika penuh, upload dijeda/);
 assert.match(source, /Business/);
 assert.match(source, /Enterprise/);
 assert.match(source, /Harga mulai untuk setup satu kali; bukan total akhir atau biaya bulanan server/);
@@ -44,15 +43,12 @@ assert.match(source, /Supabase Pro mulai US\$25 per bulan untuk satu project ber
 assert.match(source, /href="https:\/\/supabase\.com\/pricing"/);
 assert.match(source, /bukan US\$25 untuk setiap katalog/i);
 assert.match(source, /Kamu membayar satu biaya bulanan langsung ke Catalove sesuai penawaran tertulis/i);
-assert.match(source, /Nominal bulanannya belum ditetapkan karena server produksi dan pemakaian nyata belum diukur/i);
 assert.match(source, /tidak ada tagihan langsung dari Supabase atau Google Cloud ke klien/i);
 assert.match(source, /<details[\s\S]*Dasar biaya server Catalove/i);
 assert.match(source, /Tarif bulanan Catalove dihitung dari porsi biaya server bersama, pemakaian katalog, dan operasi\/dukungan/i);
 assert.match(source, /Tanya harga dan ketersediaan via WhatsApp/);
 assert.match(source, /Biaya selama periode yang disepakati tidak berubah tanpa persetujuanmu; perubahan harga dibahas sebelum perpanjangan/i);
 assert.match(source, /Jika biaya layanan yang berkelanjutan belum bisa dihitung, Catalove tetap preview dan tidak meminta pembayaran produksi/i);
-assert.match(source, /order pelanggan sungguhan belum dibuka/);
-assert.match(source, /status siap\/PO, dan waktu persiapan/i);
 assert.doesNotMatch(source, /Kelola produk, harga, dan stok sendiri/i);
 assert.doesNotMatch(source, /mengubah produk, foto, harga, dan stok sendiri/i);
 assert.doesNotMatch(source, /Terima order lewat WhatsApp/);

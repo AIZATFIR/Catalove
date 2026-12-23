@@ -75,3 +75,12 @@ export async function verifyServerSession(storeSlug?: string): Promise<AdminUser
     return null;
   }
 }
+
+export async function verifyCatalogWriteSession(storeSlug?: string): Promise<AdminUser | null> {
+  const session = await verifyServerSession(storeSlug);
+  if (!session) return null;
+  const admin = await getAdminSupabase();
+  if (!admin) return null;
+  const access = await admin.rpc("store_has_catalog_access", { p_store_id: session.storeId });
+  return !access.error && access.data === true ? session : null;
+}

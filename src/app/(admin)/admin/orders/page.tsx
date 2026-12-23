@@ -138,6 +138,7 @@ function AdminOrdersContent() {
                         <div className="font-serif font-bold text-base text-cocoa-900 dark:text-[#FAF4EE]">
                           {item.product_name_snapshot}
                         </div>
+                        {item.item_notes && <p className="whitespace-pre-wrap break-words">Catatan item: {item.item_notes}</p>}
                         {item.variant_name_snapshot && (
                           <p className="text-cocoa-600 dark:text-[#C5B5A8]">
                             Varian: {item.variant_name_snapshot} (x{item.quantity})

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { CanvasConflictNotice } from "@/components/storefront/CanvasConflictNotice";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowDown,
@@ -25,9 +26,11 @@ import {
 import { useBusinessSettings } from "@/hooks/useBusinessSettings";
 import { useStorefrontEditorAccess } from "@/hooks/useStorefrontEditorAccess";
 import {
+  publishCanvasDraft,
+  readCanvasDraft,
+  saveCanvasDraft,
   readBusinessSettings,
   hasSavedCanvasSandbox,
-  retryBusinessSettingsSync,
   saveBusinessSettings,
 } from "@/lib/business-settings";
 import {
@@ -57,7 +60,7 @@ import {
   openCataloveWhatsApp,
 } from "@/components/storefront/PricingSection";
 import { getAllowedStorefrontSections } from "@/lib/storefront-sections";
-import { isCanvasSandboxPath, isTenantStorefrontPath } from "@/lib/store-routing";
+import { getStoreSlugFromPath, isCanvasSandboxPath, isTenantStorefrontPath } from "@/lib/store-routing";
 import type {
   BodyScaleOption,
   BusinessSettings,
@@ -176,18 +179,28 @@ const HEADING_FONTS: { id: FontHeadingOption; label: string }[] = [
 ];
 
 export function LiveCustomizerDock() {
-  const settings = useBusinessSettings();
   const pathname = usePathname() || "/";
   const canEditStorefront = useStorefrontEditorAccess();
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
+  const [publishingCanvas, setPublishingCanvas] = useState(false);
   const [activeTab, setActiveTab] = useState<DockTab>("posisi");
   const [isCanvasMode, setIsCanvasMode] = useState(false);
+  const settings = useBusinessSettings(isCanvasMode);
+  const readEditorSettings = () => (isTenantStorefrontPath(pathname) ? readCanvasDraft() : null) ?? readBusinessSettings();
+  const saveEditorSettings = isTenantStorefrontPath(pathname) ? saveCanvasDraft : saveBusinessSettings;
+
   const [hasSavedCanvas, setHasSavedCanvas] = useState(false);
   const [applyingPreset, setApplyingPreset] = useState<IndustryPreset | null>(
     null
   );
   const [colorDrafts, setColorDrafts] = useState<Record<string, string>>({});
+  const [canvasConflict, setCanvasConflict] = useState(false);
+  useEffect(() => {
+    const showConflict = () => setCanvasConflict(true);
+    window.addEventListener("catalove-canvas-publish-conflict", showConflict);
+    return () => window.removeEventListener("catalove-canvas-publish-conflict", showConflict);
+  }, []);
   const [syncStatus, setSyncStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [retryingSync, setRetryingSync] = useState(false);
   const [liveAnnouncement, setLiveAnnouncement] = useState("");
@@ -330,13 +343,13 @@ export function LiveCustomizerDock() {
     announcement?: string,
     recordHistory = false
   ) => {
-    const latest = readBusinessSettings();
+    const latest = readEditorSettings();
     const latestTheme = { ...DEFAULT_THEME_CONFIG, ...(latest.theme_config || {}) };
     if (recordHistory) {
       const nextTheme = { ...latestTheme, ...patch };
       setSectionHistory((prev) => pushCanvasHistory(prev, snapshotFromTheme(nextTheme)));
     }
-    saveBusinessSettings({
+    saveEditorSettings({
       ...latest,
       theme_config: {
         ...latestTheme,
@@ -356,7 +369,7 @@ export function LiveCustomizerDock() {
   ) => {
     // Read the latest saved state on every click. React can batch rapid clicks,
     // so deriving edits from the last rendered order could discard a previous edit.
-    const latest = readBusinessSettings();
+    const latest = readEditorSettings();
     const theme = { ...DEFAULT_THEME_CONFIG, ...(latest.theme_config || {}) };
     const updatedTheme = updateCanvasSectionOrder(
       theme,
@@ -380,7 +393,7 @@ export function LiveCustomizerDock() {
           : prev;
       return pushCanvasHistory(seeded, snapshotFromTheme(updatedTheme));
     });
-    saveBusinessSettings({
+    saveEditorSettings({
       ...latest,
       theme_config: {
         ...updatedTheme,
@@ -451,18 +464,24 @@ export function LiveCustomizerDock() {
     commitThemePatch(nextState.present, "Perubahan section diterapkan ulang.", false);
   };
 
-  const handlePublishDraft = () => {
-    const latest = readBusinessSettings();
-    const latestTheme = { ...DEFAULT_THEME_CONFIG, ...(latest.theme_config || {}) };
-    saveBusinessSettings({
-      ...latest,
-      theme_config: publishCanvasSectionOrder(
-        latestTheme,
-        allowedSectionIds,
-        DEFAULT_CANVAS_ORDER
-      ),
-    });
-    setLiveAnnouncement("Draft susunan section diterapkan ke katalog publik.");
+
+  const handlePublishDraft = async () => {
+    if (publishingCanvas) return;
+    setPublishingCanvas(true);
+    setCanvasConflict(false);
+    try {
+      const storeSlug = getStoreSlugFromPath(pathname);
+      const latest = readEditorSettings();
+      const latestTheme = { ...DEFAULT_THEME_CONFIG, ...(latest.theme_config || {}) };
+      const saved = await publishCanvasDraft(
+        latest,
+        publishCanvasSectionOrder(latestTheme, allowedSectionIds, DEFAULT_CANVAS_ORDER),
+        storeSlug
+      );
+      setLiveAnnouncement(saved ? "Susunan section tersimpan." : "Gagal menerapkan susunan. Draft tetap tersedia.");
+    } finally {
+      setPublishingCanvas(false);
+    }
   };
 
   const handleRetrySync = async () => {
@@ -470,8 +489,7 @@ export function LiveCustomizerDock() {
     setRetryingSync(true);
     setSyncStatus("saving");
     try {
-      const ok = await retryBusinessSettingsSync();
-      setSyncStatus(ok ? "saved" : "error");
+      await handlePublishDraft();
     } finally {
       setRetryingSync(false);
     }
@@ -494,8 +512,8 @@ export function LiveCustomizerDock() {
           hidden_sections: activeTheme.hidden_sections,
         },
       };
-      saveBusinessSettings(merged);
-      await cakeService.applyIndustryPresetCatalog(presetKey);
+      saveEditorSettings(merged);
+      if (!isTenantStorefront) await cakeService.applyIndustryPresetCatalog(presetKey);
     } finally {
       setApplyingPreset(null);
     }
@@ -505,7 +523,7 @@ export function LiveCustomizerDock() {
     layout: CatalogLayoutOption,
     cols?: 2 | 3 | 4
   ) => {
-    saveBusinessSettings({
+    saveEditorSettings({
       ...settings,
       catalog_layout: layout,
       theme_config: {
@@ -652,17 +670,22 @@ export function LiveCustomizerDock() {
                       ? "Gagal simpan"
                       : "Draft perangkat"}
             </span>
-            {isTenantStorefront && hasUnpublishedSections && (
+            {isTenantStorefront && (hasUnpublishedSections || Boolean(readCanvasDraft())) && (
               <button
                 type="button"
-                onClick={handlePublishDraft}
+                onClick={() => void handlePublishDraft()}
+                  disabled={publishingCanvas}
                 className="rounded-full bg-[var(--storefront-accent)] px-3 py-1 text-xs font-semibold text-white hover:opacity-90"
               >
-                Terapkan
+                {publishingCanvas ? "Menerapkan…" : "Terapkan"}
               </button>
             )}
           </div>
 
+          {canvasConflict && <CanvasConflictNotice onResolved={() => {
+              setCanvasConflict(false);
+              setSyncStatus("idle");
+            }} />}
           {isTenantStorefront && syncStatus === "error" && (
             <div role="alert" className="rounded-2xl bg-amber-500/10 px-3 py-2.5 text-xs leading-relaxed text-amber-800 dark:text-amber-200 space-y-2">
               <p>
@@ -1202,7 +1225,7 @@ export function LiveCustomizerDock() {
                   type="text"
                   value={settings.store_name || ""}
                   onChange={(e) =>
-                    saveBusinessSettings({
+                    saveEditorSettings({
                       ...settings,
                       store_name: e.target.value,
                     })
@@ -1220,7 +1243,7 @@ export function LiveCustomizerDock() {
                   rows={2}
                   value={settings.hero_title || ""}
                   onChange={(e) =>
-                    saveBusinessSettings({
+                    saveEditorSettings({
                       ...settings,
                       hero_title: e.target.value,
                     })
@@ -1238,7 +1261,7 @@ export function LiveCustomizerDock() {
                   type="text"
                   value={settings.hero_subtitle || ""}
                   onChange={(e) =>
-                    saveBusinessSettings({
+                    saveEditorSettings({
                       ...settings,
                       hero_subtitle: e.target.value,
                     })

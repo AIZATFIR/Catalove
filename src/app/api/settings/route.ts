@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { INITIAL_SETTINGS } from "@/lib/data/seed-catalog";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getAdminSupabase } from "@/lib/supabase/server";
-import { verifyServerSession } from "@/lib/services/server-auth";
+import { verifyCatalogWriteSession, verifyServerSession } from "@/lib/services/server-auth";
 import type { BusinessSettings } from "@/types/catalove";
 import { getRequestedStoreSlug, getStoreSlugFromRequest, resolveStoreBySlug } from "@/lib/services/store-service";
 import { DEFAULT_TENANT_SECTION_ORDER } from "@/lib/storefront-sections";
@@ -133,6 +133,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       persisted: true,
       settings: {
+        ...(session && data?.catalog_revision ? { catalog_revision: data.catalog_revision } : {}),
         ...INITIAL_SETTINGS,
         ...textSettings,
         footer_badge: store.plan === "free" ? "Powered by Catalove" : textSettings.footer_badge || INITIAL_SETTINGS.footer_badge,
@@ -171,7 +172,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   const storeSlug = getRequestedStoreSlug(req);
-  const session = await verifyServerSession(storeSlug);
+  const session = await verifyCatalogWriteSession(storeSlug);
   if (!session) {
     return NextResponse.json(
       { error: "Akses ditolak. Silakan masuk sebagai pengelola toko." },
@@ -180,7 +181,13 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body = (await req.json()) as Partial<BusinessSettings>;
+    const body = (await req.json()) as Partial<BusinessSettings> & { expectedCatalogRevision?: unknown };
+    const expectedRevision = body.expectedCatalogRevision;
+    if (expectedRevision !== undefined &&
+        (typeof expectedRevision !== "string" || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(expectedRevision))) {
+      return NextResponse.json({ error: "Versi desain tidak valid. Muat katalog terbaru." }, { status: 409 });
+    }
+    let catalogRevision: string | undefined;
     const admin = isSupabaseConfigured() ? await getAdminSupabase() : null;
     let isFreePlan = false;
     if (isSupabaseConfigured()) {
@@ -237,10 +244,18 @@ export async function POST(req: NextRequest) {
     };
 
     if (isSupabaseConfigured()) {
-      const { error: upsertErr } = await admin!
-        .from("business_settings")
-        .upsert({ id: true, store_id: session.storeId, ...cleanSettings, content_config: contentConfig }, { onConflict: "store_id" });
+      const changes = { ...cleanSettings, content_config: contentConfig };
+      const settingsTable = admin!.from("business_settings");
+      const { data: saved, error: upsertErr } = await (typeof expectedRevision === "string"
+        ? settingsTable.update(changes).eq("store_id", session.storeId).eq("catalog_revision", expectedRevision)
+        : settingsTable.upsert({ id: true, store_id: session.storeId, ...changes }, { onConflict: "store_id" }))
+        .select("catalog_revision")
+        .maybeSingle();
 
+      if (!upsertErr && !saved && expectedRevision !== undefined) {
+        return NextResponse.json({ error: "Katalog sudah diperbarui. Draft belum diterbitkan." }, { status: 409 });
+      }
+      catalogRevision = saved?.catalog_revision;
       if (upsertErr) {
         console.error("Catalove settings save failed", upsertErr.code || "database error");
         return NextResponse.json({ error: "Pengaturan belum berhasil disimpan. Coba lagi." }, { status: 500 });
@@ -263,7 +278,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      settings: { ...INITIAL_SETTINGS, ...cleanSettings, ...contentConfig, ...(isFreePlan ? { footer_badge: "Powered by Catalove" } : {}) },
+      settings: { ...INITIAL_SETTINGS, catalog_revision: catalogRevision, ...cleanSettings, ...contentConfig, ...(isFreePlan ? { footer_badge: "Powered by Catalove" } : {}) },
     });
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Gagal memperbarui pengaturan toko";

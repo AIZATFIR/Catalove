@@ -333,6 +333,7 @@ export const RecommendationDrawer: React.FC<RecommendationDrawerProps> = ({
                         {img && (
                           <Image
                             src={img.storage_path}
+                            unoptimized={img.storage_path?.startsWith("/api/catalog-image/")}
                             alt={product.name}
                             fill
                             sizes="80px"

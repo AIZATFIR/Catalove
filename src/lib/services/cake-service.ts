@@ -804,12 +804,12 @@ export class CakeService {
     return created;
   }
 
-  async updateProduct(id: string, updates: Partial<ProductInput>, storeId = DEFAULT_STORE_ID): Promise<Product | null> {
+  async updateProduct(id: string, updates: Partial<ProductInput>, storeId = DEFAULT_STORE_ID, expectedUpdatedAt?: string): Promise<Product | null> {
     if (typeof window !== "undefined" && !isBrowserLocalOverrideActive()) {
       const res = await fetch(withStoreSlug(`/api/products?id=${encodeURIComponent(id)}`), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(updates),
+        body: JSON.stringify({ ...updates, expectedUpdatedAt }),
       });
       const data = await res.json();
       if (!res.ok || !data.success || !data.product) {

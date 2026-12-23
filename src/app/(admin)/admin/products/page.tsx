@@ -1006,6 +1006,7 @@ export default function AdminProductsPage() {
                     >
                       <Image
                         src={img.storage_path}
+                        unoptimized={img.storage_path?.startsWith("/api/catalog-image/")}
                         alt="Foto produk"
                         fill
                         className="object-cover"

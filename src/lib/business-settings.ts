@@ -95,6 +95,19 @@ function getSettingsWriter(storeSlug: string, state: StoreSettingsState) {
       const currentState = getStoreState(storeSlug);
       if (JSON.stringify(settings) === JSON.stringify(currentState.inMemorySettings)) {
         currentState.hasUnsyncedLocalSettings = false;
+        const result = await response.json?.().catch(() => null);
+        if (result?.settings?.catalog_revision && currentState.inMemorySettings &&
+            !currentState.hasUnsyncedLocalSettings &&
+            JSON.stringify(settings) === JSON.stringify(currentState.inMemorySettings)) {
+          const saved = { ...currentState.inMemorySettings, catalog_revision: result.settings.catalog_revision };
+          currentState.inMemorySettings = saved;
+          try {
+            window.localStorage.setItem(getStoreScopedStorageKey("catalove-business-settings-v3", storeSlug), JSON.stringify(saved));
+            currentState.memoryOnlySettings = false;
+          } catch {
+            currentState.memoryOnlySettings = true;
+          }
+        }
       }
       if (typeof window !== "undefined" && getCurrentStoreSlug() === storeSlug) {
         window.dispatchEvent(new Event("catalove-settings-sync-ok"));
@@ -174,6 +187,103 @@ export function saveBusinessSettings(settings: BusinessSettings) {
   getSettingsWriter(storeSlug, state).schedule(settings);
 }
 
+// Keep tenant canvas edits separate from the settings cache used by buyers.
+const canvasDrafts = new Map<string, BusinessSettings>();
+
+function canvasDraftKey(storeSlug: string) {
+  return getStoreScopedStorageKey("catalove-tenant-canvas-draft-v1", storeSlug);
+}
+
+export function readCanvasDraft(storeSlug = getCurrentStoreSlug()): BusinessSettings | null {
+  if (typeof window === "undefined") return null;
+  const inMemory = canvasDrafts.get(storeSlug);
+  if (inMemory) return inMemory;
+  try {
+    const stored = window.localStorage.getItem(canvasDraftKey(storeSlug));
+    if (!stored) return null;
+    const value = JSON.parse(stored);
+    return value && typeof value === "object" && !Array.isArray(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveCanvasDraft(settings: BusinessSettings) {
+  const storeSlug = getCurrentStoreSlug();
+  canvasDrafts.set(storeSlug, settings);
+  try {
+    window.localStorage.setItem(canvasDraftKey(storeSlug), JSON.stringify(settings));
+  } catch {
+    // The draft remains editable in memory for this session.
+    window.dispatchEvent(new Event("catalove-canvas-storage-error"));
+  }
+  window.dispatchEvent(new Event("catalove-settings-change"));
+}
+
+export function clearPublishedCanvasDraft(draft: BusinessSettings, storeSlug: string) {
+  if (JSON.stringify(readCanvasDraft(storeSlug)) !== JSON.stringify(draft)) return;
+  canvasDrafts.delete(storeSlug);
+  try {
+    window.localStorage.removeItem(canvasDraftKey(storeSlug));
+  } catch {
+    // Browser storage can be unavailable.
+  }
+  window.dispatchEvent(new Event("catalove-settings-change"));
+}
+
+const publishingCanvasStores = new Set<string>();
+
+export async function publishCanvasDraft(
+  draft: BusinessSettings,
+  publishedTheme: BusinessSettings["theme_config"],
+  storeSlug: string
+): Promise<boolean> {
+  if (publishingCanvasStores.has(storeSlug)) return false;
+  publishingCanvasStores.add(storeSlug);
+  const state = getStoreState(storeSlug);
+  const notify = (status: string) => {
+    if (getCurrentStoreSlug() === storeSlug) window.dispatchEvent(new Event(status));
+  };
+  notify("catalove-settings-sync-saving");
+  try {
+    await state.writer?.flush();
+    if (state.hasUnsyncedLocalSettings) throw new Error("Pending settings sync");
+    const revision = state.localEditRevision;
+    const response = await fetch(withStoreSlug("/api/settings", storeSlug), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...draft, theme_config: publishedTheme, expectedCatalogRevision: draft.catalog_revision ?? null }),
+    });
+    const result = await response.json();
+    if (response.status === 409) {
+      notify("catalove-canvas-publish-conflict");
+      return false;
+    }
+    if (!response.ok || !result?.success || !result.settings) throw new Error("Publish failed");
+    if (state.localEditRevision === revision) {
+      state.localEditRevision += 1;
+      state.inMemorySettings = { ...getDefaultSettings(storeSlug), ...result.settings };
+      try {
+        window.localStorage.setItem(
+          getStoreScopedStorageKey("catalove-business-settings-v3", storeSlug),
+          JSON.stringify(result.settings)
+        );
+        state.memoryOnlySettings = false;
+      } catch {
+        state.memoryOnlySettings = true;
+      }
+    }
+    clearPublishedCanvasDraft(draft, storeSlug);
+    notify("catalove-settings-sync-ok");
+    return true;
+  } catch {
+    notify("catalove-settings-sync-error");
+    return false;
+  } finally {
+    publishingCanvasStores.delete(storeSlug);
+  }
+}
+
 export function hasSavedCanvasSandbox(): boolean {
   if (typeof window === "undefined") return false;
   try {
@@ -187,9 +297,11 @@ export function hasSavedCanvasSandbox(): boolean {
   }
 }
 
-export async function flushBusinessSettings(): Promise<void> {
-  if (typeof window === "undefined") return;
-  await getStoreState(getCurrentStoreSlug()).writer?.flush();
+export async function flushBusinessSettings(): Promise<boolean> {
+  if (typeof window === "undefined") return false;
+  const state = getStoreState(getCurrentStoreSlug());
+  await state.writer?.flush();
+  return !state.hasUnsyncedLocalSettings;
 }
 
 export async function retryBusinessSettingsSync(): Promise<boolean> {
@@ -206,7 +318,7 @@ export async function retryBusinessSettingsSync(): Promise<boolean> {
   return !state.hasUnsyncedLocalSettings;
 }
 
-async function fetchBusinessSettingsFor(storeSlug: string): Promise<BusinessSettings> {
+async function fetchBusinessSettingsFor(storeSlug: string, requireFresh = false): Promise<BusinessSettings> {
   if (typeof window === "undefined") return getDefaultSettings(storeSlug);
   if (storeSlug === CANVAS_SANDBOX_SLUG) return readBusinessSettingsFor(storeSlug);
   const state = getStoreState(storeSlug);
@@ -217,7 +329,10 @@ async function fetchBusinessSettingsFor(storeSlug: string): Promise<BusinessSett
     if (res.ok) {
       const data = await res.json();
       if (data?.settings) {
-        if (data.persisted === false) return readBusinessSettingsFor(storeSlug);
+        if (data.persisted === false) {
+          if (requireFresh) throw new Error("Settings were not loaded from the server");
+          return readBusinessSettingsFor(storeSlug);
+        }
 
         const latestSnapshot = readStoredSettings(storeSlug);
         if (
@@ -226,6 +341,7 @@ async function fetchBusinessSettingsFor(storeSlug: string): Promise<BusinessSett
           latestSnapshot.available !== localSnapshot.available ||
           latestSnapshot.value !== localSnapshot.value
         ) {
+          if (requireFresh) throw new Error("Settings changed while loading");
           return readBusinessSettingsFor(storeSlug);
         }
         const settings = { ...getDefaultSettings(storeSlug), ...data.settings };
@@ -245,15 +361,17 @@ async function fetchBusinessSettingsFor(storeSlug: string): Promise<BusinessSett
         return settings;
       }
     }
-  } catch {
-    // Fall back to this store's local copy when the network is unavailable.
+  } catch (error) {
+    if (requireFresh) throw error;
   }
+  if (requireFresh) throw new Error("Settings are unavailable");
   return readBusinessSettingsFor(storeSlug);
 }
 
-export async function fetchBusinessSettings(): Promise<BusinessSettings> {
+export async function fetchBusinessSettings(options?: { requireFresh?: boolean }): Promise<BusinessSettings> {
   if (typeof window === "undefined") return INITIAL_SETTINGS;
   const storeSlug = getCurrentStoreSlug();
+  if (options?.requireFresh) return fetchBusinessSettingsFor(storeSlug, true);
   const existing = fetchByStore.get(storeSlug);
   if (existing) return existing;
 

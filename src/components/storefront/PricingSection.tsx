@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useBusinessSettings } from "@/hooks/useBusinessSettings";
 import { readBusinessSettings, saveBusinessSettings } from "@/lib/business-settings";
 import { INITIAL_SETTINGS } from "@/lib/data/seed-catalog";
@@ -12,7 +12,6 @@ import type { CanvasSectionId } from "@/types/catalove";
 import { buildCataloveInquiryWhatsAppUrl, type CatalovePlan } from "@/lib/utils/catalove-whatsapp";
 import { buildStoreContactWhatsAppUrl } from "@/lib/utils/store-whatsapp";
 import { isTenantStorefrontPath } from "@/lib/store-routing";
-import { PUBLIC_SIGNUP_ENABLED } from "@/lib/auth/signup-policy";
 
 export type CatalovePlanId = CatalovePlan;
 
@@ -117,10 +116,8 @@ interface PricingSectionProps {
 
 export function PricingSection({
   isCanvasMode = false,
-  onEnableCanvasMode,
 }: PricingSectionProps) {
   const pathname = usePathname() || "/";
-  const router = useRouter();
   const settings = useBusinessSettings();
   const [selectedPlan, setSelectedPlan] = useState<CatalovePlanId>("business");
   if (isTenantStorefrontPath(pathname)) return null;
@@ -146,22 +143,7 @@ export function PricingSection({
     });
   };
 
-  const handleStartCanvas = () => {
-    if (pathname === "/") {
-      router.push("/canvas");
-      return;
-    }
-    if (onEnableCanvasMode) {
-      onEnableCanvasMode();
-    } else if (typeof window !== "undefined") {
-      window.dispatchEvent(
-        new CustomEvent("catalove-toggle-canvas", { detail: { open: true } })
-      );
-    }
-    if (typeof window !== "undefined" && !isCanvasMode) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  };
+
 
   return (
     <section id="harga" aria-labelledby="pricing-heading">
@@ -232,8 +214,8 @@ export function PricingSection({
             </div>
             <div className="min-w-0 space-y-1.5">
               <dt className="text-xs font-semibold uppercase tracking-wide text-[var(--storefront-accent)]">Layanan bulanan</dt>
-              <dd className="text-lg font-semibold text-[var(--storefront-ink)]">Belum ditetapkan</dd>
-              <dd className="text-sm leading-relaxed text-[var(--storefront-ink)] opacity-80">Belum ditagih. Jika aktif, kamu membayar tarif Catalove yang disetujui; provider tidak menagihmu langsung.</dd>
+              <dd className="text-lg font-semibold text-[var(--storefront-ink)]">Rp47.000 / bulan</dd>
+              <dd className="text-sm leading-relaxed text-[var(--storefront-ink)] opacity-80">Harga awal Pro untuk menerbitkan katalog. Pembayaran dibuka sesuai status checkout. Catalove yang membayar provider.</dd>
             </div>
             <div className="min-w-0 space-y-1.5">
               <dt className="text-xs font-semibold uppercase tracking-wide text-[var(--storefront-accent)]">Domain khusus</dt>
@@ -251,21 +233,21 @@ export function PricingSection({
             <div className="space-y-4">
               <p className="text-xs font-semibold text-[var(--storefront-accent)]">Mulai tanpa biaya</p>
               <h3 className="font-serif text-2xl font-medium text-[var(--storefront-ink)]">Gratis</h3>
-              <p className="text-sm leading-relaxed text-[var(--storefront-ink)] opacity-80">{PUBLIC_SIGNUP_ENABLED ? "Coba editor dan siapkan katalog dengan batas produk dan foto yang jelas. Gratis, tanpa iklan pihak ketiga di tokomu. Selagi preview, gunakan data contoh dan jangan andalkan untuk order bisnis penting." : "Jelajahi editor demo tanpa akun. Pendaftaran Free dibuka setelah perlindungan akun dan layanan penyimpanan siap."}</p>
+              <p className="text-sm leading-relaxed text-[var(--storefront-ink)] opacity-80">Coba editor tanpa akun dengan produk contoh. Draft hanya tersimpan di browser ini tanpa iklan pihak ketiga di tokomu.</p>
               <ul className="space-y-3 text-sm text-[var(--storefront-ink)] opacity-90">
-                {["Maksimal 25 produk dan 50 foto yang diunggah (2 MiB per foto, total 100 MiB per katalog)", "Foto yang di-host Catalove memakai kapasitas preview bersama; jika penuh, upload dijeda tanpa menghapus foto lama", "Kelola produk, harga, varian, status siap/PO, dan waktu persiapan", "Lihat alur WhatsApp dalam demo; order pelanggan sungguhan belum dibuka", "Powered by Catalove"].map((feature) => (
+                {["Pilih tema dan susun desain dengan produk contoh", "Draft tersimpan di browser ini", "Pro membuka produk nyata, unggah foto, dan tautan publik"].map((feature) => (
                   <li key={feature} className="flex items-start gap-2.5"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--storefront-accent)]" /><span className="min-w-0 break-words">{feature}</span></li>
                 ))}
               </ul>
             </div>
             <div className="flex flex-col gap-3 pt-8">
               <Link
-                href={PUBLIC_SIGNUP_ENABLED ? "/admin/register" : "/catalog"}
+                href="/canvas"
                 className="touch-target inline-flex items-center justify-center rounded-full bg-[var(--storefront-accent)] px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:brightness-95"
               >
-                {PUBLIC_SIGNUP_ENABLED ? "Coba gratis" : "Jelajahi demo katalog"}
+                Coba gratis
               </Link>
-              <button type="button" onClick={handleStartCanvas} className="touch-target rounded-full bg-[var(--storefront-background)] px-5 py-3.5 text-sm font-semibold text-[var(--storefront-ink)] transition-all hover:brightness-95">Canvas Mode</button>
+              <Link href="/admin/checkout" className="touch-target rounded-full bg-[var(--storefront-background)] px-5 py-3.5 text-center text-sm font-semibold">Lihat Pro Rp47.000/bulan</Link>
             </div>
           </article>
 
@@ -296,7 +278,7 @@ export function PricingSection({
               <p className="text-xs font-semibold uppercase tracking-[.14em] text-[var(--storefront-accent)]">Kalau nanti membeli</p>
               <h3 className="break-words font-serif text-2xl font-medium text-[var(--storefront-ink)]">Server dibayar Catalove, bukan olehmu ke provider.</h3>
             <p className="text-sm sm:text-base leading-relaxed text-[var(--storefront-ink)] opacity-80">
-              Kamu membayar satu biaya bulanan langsung ke Catalove sesuai penawaran tertulis. Tidak ada tagihan langsung dari Supabase atau Google Cloud ke klien. Nominal bulanannya belum ditetapkan karena server produksi dan pemakaian nyata belum diukur.
+              Kamu membayar satu biaya bulanan langsung ke Catalove sesuai penawaran tertulis. Tidak ada tagihan langsung dari Supabase atau Google Cloud ke klien. Untuk layanan mandiri, harga awal Pro Rp47.000 per bulan. Setup dan domain khusus dirinci terpisah jika dipilih.
             </p>
             <div className="space-y-2.5">
               <details className="rounded-2xl bg-[var(--storefront-background)] px-4 py-3 text-sm text-[var(--storefront-ink)]">

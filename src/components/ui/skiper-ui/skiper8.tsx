@@ -151,6 +151,7 @@ export function Skiper8({
             >
               <Image
                 src={currentPhoto.src}
+                unoptimized={currentPhoto.src?.startsWith("/api/catalog-image/")}
                 alt={currentPhoto.name}
                 fill
                 priority

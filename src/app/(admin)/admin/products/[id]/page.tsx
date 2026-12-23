@@ -19,7 +19,8 @@ import {
 import { cakeService } from "@/lib/services/cake-service";
 import type { Category, ProductSpec } from "@/types/bakery";
 import { formatIDR } from "@/lib/utils/formatters";
-import { prepareCatalogImage } from "@/lib/prepare-catalog-image";
+import { uploadProductImage } from "@/lib/admin/upload-product-image";
+import { productDraftKey, readProductDraft, removeProductDraft, saveProductDraft } from "@/lib/admin/local-product-draft";
 import { withStoreSlug } from "@/lib/store-routing";
 import { discardUnattachedStoreImage } from "@/lib/services/store-media-client";
 import { ExternalCheckoutUrlField } from "@/components/admin/ExternalCheckoutUrlField";
@@ -40,7 +41,7 @@ interface EditImageItem {
   display_order: number;
   file?: File;
   previewUrl?: string;
-  status?: "saved" | "uploading" | "error";
+  status?: "saved" | "pending" | "uploading" | "error";
 }
 
 export default function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
@@ -62,6 +63,8 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
   // Product Fields
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
+  const [baseVersion, setBaseVersion] = useState<string>();
+  const [currentVersion, setCurrentVersion] = useState<string>();
   const [categoryId, setCategoryId] = useState("");
   const [description, setDescription] = useState("");
   const [tagline, setTagline] = useState("");
@@ -78,6 +81,20 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
   const [isFeatured, setIsFeatured] = useState(false);
   const [images, setImages] = useState<EditImageItem[]>([]);
   const [variants, setVariants] = useState<{ id?: string; name: string; price: number; is_default: boolean }[]>([]);
+
+  const getDraftSnapshot = () => ({
+    baseVersion, name, categoryId, description, tagline, badge, basePrice, compareAtPrice, specs, orderPath, externalCheckoutUrl, leadTime, flavorNotesStr, isActive, isFeatured, variants,
+    images: images.map((img) => img.file ? { ...img, previewUrl: undefined, storage_path: "" } : img),
+  });
+
+  const handleSaveDraft = async () => {
+    try {
+      await saveProductDraft(productDraftKey(productId), getDraftSnapshot());
+      setFeedback({ text: "Draft tersimpan di browser ini.", type: "success" });
+    } catch {
+      setFeedback({ text: "Draft belum tersimpan. Periksa ruang penyimpanan browser.", type: "error" });
+    }
+  };
 
   useEffect(() => {
     async function loadData() {
@@ -98,6 +115,8 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
 
         setName(prod.name);
         setSlug(prod.slug);
+        setBaseVersion(prod.updated_at);
+        setCurrentVersion(prod.updated_at);
         setCategoryId(prod.category_id || (cats[0]?.id ?? ""));
         setDescription(prod.description);
         setTagline(prod.tagline || "");
@@ -132,6 +151,33 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
             is_default: v.is_default ?? idx === 0,
           }))
         );
+        const draft = await readProductDraft<ReturnType<typeof getDraftSnapshot>>(productDraftKey(productId)).catch(() => undefined);
+        if (draft) {
+          setBaseVersion(draft.baseVersion ?? prod.updated_at);
+          setName(draft.name);
+          setCategoryId(draft.categoryId);
+          setDescription(draft.description);
+          setTagline(draft.tagline);
+          setBadge(draft.badge);
+          setBasePrice(draft.basePrice);
+          setCompareAtPrice(draft.compareAtPrice);
+          setSpecs(draft.specs);
+          setOrderPath(draft.orderPath);
+          setExternalCheckoutUrl(draft.externalCheckoutUrl);
+          setLeadTime(draft.leadTime);
+          setFlavorNotesStr(draft.flavorNotesStr);
+          setIsActive(draft.isActive);
+          setIsFeatured(draft.isFeatured);
+          setVariants(draft.variants);
+          setImages(draft.images.map((img) => {
+            if (!img.file) return img;
+            const previewUrl = URL.createObjectURL(img.file);
+            return { ...img, previewUrl, storage_path: previewUrl, status: "pending" };
+          }));
+          setFeedback({ text: "Draft dari browser ini dipulihkan.", type: "success" });
+        } else if (new URLSearchParams(window.location.search).has("orderPathSync")) {
+          setFeedback({ text: "Produk sudah terbit. Simpan ulang untuk menyelesaikan pengaturan alur pembelian.", type: "error" });
+        }
       } catch {
         setFeedback({ text: "Gagal memuat data produk.", type: "error" });
       } finally {
@@ -167,59 +213,23 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
     }
   };
 
-  const handleFileUpload = async (files: FileList | null) => {
-    if (!files || files.length === 0) return;
-
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
+  const handleFileUpload = (files: FileList | null) => {
+    if (!files?.length) return;
+    const incoming = Array.from(files).map((file): EditImageItem => {
       const previewUrl = URL.createObjectURL(file);
-      const tempId = `new-${Date.now()}-${i}`;
-
-      const newItem: EditImageItem = {
-        id: tempId,
-        storage_path: previewUrl,
-        alt_text: `${name} foto`,
-        is_primary: images.length === 0 && i === 0,
-        display_order: images.length + i + 1,
-        file,
-        previewUrl,
-        status: "uploading",
+      return {
+        id: crypto.randomUUID(), storage_path: previewUrl, previewUrl, file,
+        alt_text: name, is_primary: false, display_order: 0, status: "pending",
       };
-
-      setImages((prev) => [...prev, newItem]);
-
-      // Upload via /api/upload
-      try {
-        const formData = new FormData();
-        formData.append("file", await prepareCatalogImage(file));
-        const res = await fetch(withStoreSlug("/api/upload"), {
-          method: "POST",
-          body: formData,
-        });
-        const data = await res.json();
-        if (data.url) {
-          setImages((prev) =>
-            prev.map((img) =>
-              img.id === tempId
-                ? { ...img, storage_path: data.url, status: "saved" }
-                : img
-            )
-          );
-        } else {
-          setImages((prev) =>
-            prev.map((img) =>
-              img.id === tempId ? { ...img, status: "error" } : img
-            )
-          );
-        }
-      } catch {
-        setImages((prev) =>
-          prev.map((img) =>
-            img.id === tempId ? { ...img, status: "error" } : img
-          )
-        );
-      }
-    }
+    });
+    setImages((previous) => [
+      ...previous,
+      ...incoming.map((image, index) => ({
+        ...image,
+        is_primary: previous.length === 0 && index === 0,
+        display_order: previous.length + index + 1,
+      })),
+    ]);
   };
 
   const setPrimaryImage = (id: string) => {
@@ -311,6 +321,11 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving) return;
+    if (baseVersion && currentVersion && baseVersion !== currentVersion) {
+      setFeedback({ text: "Draft ini memakai versi lama. Tinjau versi terbit lalu pilih apakah draft boleh menggantikannya.", type: "error" });
+      return;
+    }
     const validation = validateProductFormInput({
       name,
       basePrice,
@@ -324,7 +339,19 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
     setSaving(true);
     setFeedback(null);
 
+    const uploaded: string[] = [];
+    let productUpdated = false;
     try {
+      const readyImages: string[] = [];
+      for (const image of images) {
+        if (image.file) {
+          const result = await uploadProductImage(image.file);
+          uploaded.push(result.url);
+          readyImages.push(result.url);
+        } else {
+          readyImages.push(image.storage_path);
+        }
+      }
       const flavorNotes = flavorNotesStr
         .split(",")
         .map((s) => s.trim())
@@ -355,27 +382,37 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
           display_order: idx + 1,
         })),
         images: images.map((img, idx) => ({
-          storage_path: img.storage_path,
+          storage_path: readyImages[idx],
           alt_text: img.alt_text || name,
           is_primary: img.is_primary,
           display_order: idx + 1,
         })),
       };
 
-      const updated = await cakeService.updateProduct(productId, payload);
+      const updated = await cakeService.updateProduct(productId, payload, undefined, baseVersion);
       if (updated) {
+        productUpdated = true;
+        setBaseVersion(updated.updated_at);
+        setCurrentVersion(updated.updated_at);
+        setImages(images.map((img, idx) => ({ ...img, file: undefined, previewUrl: undefined, storage_path: readyImages[idx], status: "saved" })));
+        await removeProductDraft(productDraftKey(productId)).catch(() => undefined);
         const latestSettings = readBusinessSettings();
         saveBusinessSettings(assignProductOrderPath(latestSettings, productId, orderPath));
-        await flushBusinessSettings();
+        if (!(await flushBusinessSettings())) {
+          setFeedback({ text: "Produk diperbarui. Alur pembelian belum tersimpan. Coba simpan lagi.", type: "error" });
+          return;
+        }
         setFeedback({ text: `Perubahan "${name}" dan alur pembeliannya berhasil disimpan.`, type: "success" });
         setTimeout(() => {
           router.push("/admin/products");
         }, 1000);
       } else {
-        setFeedback({ text: "Gagal memperbarui produk.", type: "error" });
+        throw new Error("Gagal memperbarui produk.");
       }
     } catch (err: unknown) {
+      if (!productUpdated) await Promise.allSettled(uploaded.map(discardUnattachedStoreImage));
       const msg = err instanceof Error ? err.message : "Gagal menyimpan perubahan.";
+      await saveProductDraft(productDraftKey(productId), getDraftSnapshot()).catch(() => undefined);
       setFeedback({ text: msg, type: "error" });
     } finally {
       setSaving(false);
@@ -774,6 +811,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
               >
                 <Image
                   src={img.storage_path}
+                  unoptimized={img.storage_path?.startsWith("/api/catalog-image/")}
                   alt={img.alt_text}
                   fill
                   className="object-cover"
@@ -942,13 +980,26 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
             Batal
           </Link>
 
+          {baseVersion && currentVersion && baseVersion !== currentVersion && (
+            <button type="button" className="border px-5 py-2.5 text-sm"
+              onClick={() => {
+                if (window.confirm("Gunakan draft ini untuk menggantikan versi terbit terbaru saat diterbitkan?")) {
+                  setBaseVersion(currentVersion);
+                }
+              }}>
+              Gunakan Draft Ini
+            </button>
+          )}
+          <button type="button" disabled={saving} onClick={() => void handleSaveDraft()} className="border px-5 py-2.5 text-sm">
+            Simpan Draft Lokal
+          </button>
           <button
             type="submit"
             disabled={saving}
             className="touch-target inline-flex items-center gap-2 border border-[#4D3040] bg-[#4D3040] px-8 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#392333] disabled:opacity-50 dark:border-[#C88A42] dark:bg-[#C88A42] dark:text-[#211B19] dark:hover:bg-[#E5BC96] cursor-pointer"
           >
             {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-            <span>Simpan Perubahan</span>
+            <span>Terbitkan Perubahan</span>
           </button>
         </div>
       </form>

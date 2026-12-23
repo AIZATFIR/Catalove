@@ -45,6 +45,7 @@ export function ProductImage({ src, alt, sizes, priority, className = "" }: Prod
   return (
     <Image
       src={src}
+      unoptimized={src?.startsWith("/api/catalog-image/")}
       alt={alt}
       fill
       priority={priority}

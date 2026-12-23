@@ -29,6 +29,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (!(await resolveStoreBySlug(storeSlug))) {
+      return NextResponse.json({ error: "Katalog tidak tersedia." }, { status: 404 });
+    }
     const body = await req.json();
     if (body?.mode === "cart") {
       if (typeof body.voucherCode === "string" && body.voucherCode.trim()) {

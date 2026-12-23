@@ -22,6 +22,7 @@ import { formatPrice } from "@/lib/utils/formatters";
 import { generateCartWhatsAppUrl } from "@/lib/utils/whatsapp";
 import { buildStoreContactWhatsAppUrl } from "@/lib/utils/store-whatsapp";
 import { usePublicOrderIntake } from "@/hooks/usePublicOrderIntake";
+import { getProductOrderPath } from "@/lib/order-paths";
 import type { FulfillmentMethod, Product } from "@/types/catalove";
 import { getStoreSlugFromPath, isCataloveShowcaseStoreSlug } from "@/lib/store-routing";
 import { PUBLIC_SIGNUP_ENABLED } from "@/lib/auth/signup-policy";
@@ -59,6 +60,36 @@ export function CartDrawer() {
   const [errorMsg, setErrorMsg] = useState("");
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [lastWaUrl, setLastWaUrl] = useState<string | null>(null);
+  const [preparedCart, setPreparedCart] = useState<{ key: string; url: string } | null>(null);
+  const cartLines = items.map((item) => ({
+    productId: item.product.id, variantId: item.variant?.id, quantity: item.quantity, notes: item.notes,
+  }));
+  const cartKey = JSON.stringify(cartLines);
+  const canSendCartInquiry = !isShowcasePreview && items.length > 0 && Boolean(storeContactUrl) &&
+    items.every((item) => getProductOrderPath(settings, item.product.id) === "cart_checkout");
+
+  async function prepareWhatsAppCart() {
+    setSubmitting(true);
+    setErrorMsg("");
+    setPreparedCart(null);
+    try {
+      const response = await fetch(`/api/orders/cart-whatsapp?storeSlug=${encodeURIComponent(getStoreSlugFromPath(pathname))}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: cartKey,
+      });
+      const result = await response.json();
+      if (!response.ok || typeof result.url !== "string" || !result.url.startsWith("https://wa.me/")) {
+        setErrorMsg(result.error || "Keranjang belum bisa diteruskan.");
+        return;
+      }
+      setPreparedCart({ key: cartKey, url: result.url });
+    } catch {
+      setErrorMsg("Keranjang belum bisa diperiksa. Coba lagi.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
   const currency = settings.currency_symbol || "Rp";
 
   useEffect(() => {
@@ -110,6 +141,7 @@ export function CartDrawer() {
           variantId: it.variant?.id || null,
           productName: it.product.name,
           variantName: it.variant?.name || null,
+          notes: it.notes,
           unitPrice: it.unitPrice,
           quantity: it.quantity,
           imageUrl: it.product.images?.[0]?.storage_path,
@@ -135,6 +167,7 @@ export function CartDrawer() {
         items: items.map((it) => ({
           name: it.product.name,
           variantName: it.variant?.name,
+          notes: it.notes,
           quantity: it.quantity,
           subtotal: it.unitPrice * it.quantity,
         })),
@@ -328,6 +361,10 @@ export function CartDrawer() {
                             </p>
                           )}
 
+                          {item.notes && (
+                            <p className="whitespace-pre-wrap break-words text-xs">{item.notes}</p>
+                          )}
+
                           <div className="mt-2 flex items-center justify-between">
                             <span className="text-xs font-bold text-[var(--storefront-accent)]">
                               {formatPrice(item.unitPrice * item.quantity, currency)}
@@ -368,8 +405,8 @@ export function CartDrawer() {
                   </p>
                 ) : publicOrderIntake !== "enabled" ? (
                   <div className="rounded-xl border border-[var(--storefront-line)] bg-[var(--storefront-surface)] p-3 text-xs leading-relaxed text-stone-600 dark:text-stone-300">
-                    <p>{publicOrderIntake === "checking" ? "Memeriksa status pesanan…" : "Pesanan online belum dibuka. Nama, nomor WhatsApp, dan alamat tidak diminta atau dikirim."}</p>
-                    {publicOrderIntake === "disabled" && storeContactUrl && <a href={storeContactUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex font-semibold underline underline-offset-2">Tanya langsung ke toko via WhatsApp</a>}
+                    {canSendCartInquiry ? <p>Periksa harga dan ketersediaan, lalu kirim detail keranjang lewat WhatsApp.</p> : <p>{publicOrderIntake === "checking" ? "Memeriksa status pesanan…" : "Pesanan online belum dibuka. Nama, nomor WhatsApp, dan alamat tidak diminta atau dikirim."}</p>}
+                    {!canSendCartInquiry && publicOrderIntake === "disabled" && storeContactUrl && <a href={storeContactUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex font-semibold underline underline-offset-2">Tanya langsung ke toko via WhatsApp</a>}
                   </div>
                 ) : <form
                   id="cart-checkout-form"
@@ -543,14 +580,27 @@ export function CartDrawer() {
               </div>
               <div className="flex items-center justify-between pt-1.5 border-t border-stone-200/70 dark:border-white/10">
                 <span className="text-xs font-bold text-stone-700 dark:text-stone-200">
-                  Total Akhir
+                  {canSendCartInquiry && publicOrderIntake !== "enabled" ? "Estimasi" : "Total Akhir"}
                 </span>
                 <span className="font-serif text-xl font-bold text-stone-900 dark:text-white">
                   {formatPrice(totalAmount, currency)}
                 </span>
               </div>
             </div>
-            {isShowcasePreview || publicOrderIntake !== "enabled" ? (
+            {canSendCartInquiry && publicOrderIntake !== "enabled" && errorMsg && (
+              <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">{errorMsg}</p>
+            )}
+            {canSendCartInquiry && publicOrderIntake !== "enabled" ? (
+              preparedCart?.key === cartKey ? (
+                <a href={preparedCart.url} target="_blank" rel="noopener noreferrer" className="block rounded-full bg-green-700 px-4 py-3 text-center font-semibold text-white">
+                  Buka Draf Pesanan di WhatsApp
+                </a>
+              ) : (
+                <button type="button" disabled={submitting} onClick={() => void prepareWhatsAppCart()} className="w-full rounded-full bg-green-700 px-4 py-3 font-semibold text-white disabled:opacity-50">
+                  {submitting ? "Memeriksa…" : "Siapkan Pesan WhatsApp"}
+                </button>
+              )
+            ) : isShowcasePreview || publicOrderIntake !== "enabled" ? (
               <p className="text-center text-xs font-semibold text-stone-600 dark:text-stone-300">{isShowcasePreview ? "Checkout nonaktif di katalog contoh" : publicOrderIntake === "checking" ? "Memeriksa status pesanan…" : "Pesanan online belum dibuka"}</p>
             ) : <button
               type="submit"

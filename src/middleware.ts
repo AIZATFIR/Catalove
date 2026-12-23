@@ -52,6 +52,7 @@ export async function middleware(request: NextRequest) {
   const isPublicAdminAuthPage = [
     "/admin/login",
     "/admin/register",
+    "/admin/checkout",
     "/admin/forgot-password",
     "/admin/reset-password",
   ].includes(pathname);

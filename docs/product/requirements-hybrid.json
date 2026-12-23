@@ -1,0 +1,215 @@
+{
+  "version": "0.1",
+  "baseline": "b19d036",
+  "status": "draft",
+  "scope": [
+    "mandiri",
+    "jasa custom"
+  ],
+  "decisions": [
+    "coba tanpa akun",
+    "login sebelum QRIS",
+    "QRIS per tagihan dengan verifikasi server dan aktivasi Pro otomatis sejak rilis pertama",
+    "Gratis hanya pratinjau privat dengan produk contoh. Produk nyata dan berbagi memerlukan Pro aktif. Akses publik berhenti tepat saat Pro berakhir."
+  ],
+  "open": [
+    "penyedia QRIS, dukungan akun merchant dan biaya",
+    "retensi, perpanjangan dan refund",
+    "kuota produk dan media Pro"
+  ],
+  "requirements": [
+    {
+      "id": "HY-TRY",
+      "area": "Tamu",
+      "scenario": "Pilih templat, ubah warna dan muat ulang",
+      "expected": "Desain lokal pulih atau muncul peringatan gagal simpan. Hanya produk contoh terlihat.",
+      "priority_proposed": "P0",
+      "verification": "belum_diuji"
+    },
+    {
+      "id": "HY-EDIT",
+      "area": "Editor",
+      "scenario": "Tambah, geser, sembunyikan, hapus, pulihkan dan ulangi pada HP dan desktop",
+      "expected": "ID, isi dan urutan konsisten. Kontrol tetap terjangkau",
+      "priority_proposed": "P0",
+      "verification": "belum_diuji"
+    },
+    {
+      "id": "HY-SAVE",
+      "area": "Editor",
+      "scenario": "Putus jaringan saat produk berhasil tetapi alur gagal",
+      "expected": "Tidak ada sukses palsu. Ulangi tanpa duplikasi produk",
+      "priority_proposed": "P0",
+      "verification": "belum_diuji"
+    },
+    {
+      "id": "HY-AUTH",
+      "area": "Google",
+      "scenario": "Batalkan login, ulangi, lalu kembali dari Google",
+      "expected": "Draft utuh. Identitas tujuan terlihat sebelum pembayaran",
+      "priority_proposed": "P0",
+      "verification": "belum_diuji"
+    },
+    {
+      "id": "HY-CLAIM",
+      "area": "Draft lokal",
+      "scenario": "Lewati login dan checkout sambil memeriksa permintaan jaringan",
+      "expected": "Isi desain tetap di browser. Tidak ada klaim draft server, unggahan media atau penimpaan toko.",
+      "priority_proposed": "P0",
+      "verification": "belum_diuji"
+    },
+    {
+      "id": "HY-PRICE",
+      "area": "Harga",
+      "scenario": "Bandingkan Pro dengan jasa custom dari HP",
+      "expected": "Pro Rp47.000 per bulan konsisten sebelum login dan saat checkout. Kuota, hosting, domain dan biaya jasa custom dijelaskan terpisah.",
+      "priority_proposed": "P0",
+      "verification": "belum_diuji"
+    },
+    {
+      "id": "HY-QR",
+      "area": "Tagihan",
+      "scenario": "Klik dua kali, tutup tab dan buka kembali",
+      "expected": "Satu tagihan aktif dengan QRIS dinamis, referensi unik dan akun yang benar. Harga Pro satu bulan tetap 47000 IDR meski nominal dari browser berubah.",
+      "priority_proposed": "P0",
+      "verification": "belum_diuji"
+    },
+    {
+      "id": "HY-PAY",
+      "area": "Verifikasi",
+      "scenario": "Uji dua nominal sama, bukti gambar, event palsu, telat dan duplikat",
+      "expected": "Server mencocokkan merchant, tagihan, nominal, mata uang dan status final. Pembayaran sah mengaktifkan Pro otomatis tepat sekali tanpa admin. Bukti gambar tidak memberi akses.",
+      "priority_proposed": "P0",
+      "verification": "belum_diuji"
+    },
+    {
+      "id": "HY-PRO",
+      "area": "Aktivasi",
+      "scenario": "Bayar, tutup tab dan buka akun dari perangkat lain",
+      "expected": "Pro aktif sekali. Draft lokal tetap di browser asal dan tidak dijanjikan ikut pindah.",
+      "priority_proposed": "P0",
+      "verification": "belum_diuji"
+    },
+    {
+      "id": "HY-ISOLATE",
+      "area": "Isolasi",
+      "scenario": "Uji dua toko, pengguna anonim, perubahan paket dari klien dan batas media",
+      "expected": "Akses privat ditolak untuk pihak lain, kuota berlaku dan paket lama tetap sesuai",
+      "priority_proposed": "P0",
+      "verification": "belum_diuji"
+    },
+    {
+      "id": "HY-LIVE",
+      "area": "Publikasi",
+      "scenario": "Edit produk, harga dan foto di perangkat A. Buka perangkat B dan sesi pembeli. Uji publish gagal, ulangi hingga berhasil, lalu uji publish dari versi dasar lama.",
+      "expected": "Draft hanya terlihat di A. Versi publik tidak berubah saat publish gagal. Setelah berhasil, satu versi lengkap terlihat dari B. Draft tetap tersedia saat gagal dan konflik versi tidak menimpa katalog.",
+      "priority_proposed": "P0",
+      "verification": "belum_diuji"
+    },
+    {
+      "id": "HY-BUY",
+      "area": "Pembeli",
+      "scenario": "Uji varian, tanggal, PO tutup, WA dan checkout digital",
+      "expected": "Satu aksi utama sesuai produk. Tidak ada konfirmasi palsu atau tujuan milik demo",
+      "priority_proposed": "P0",
+      "verification": "belum_diuji"
+    },
+    {
+      "id": "HY-CUSTOM",
+      "area": "Jasa",
+      "scenario": "Minta bantuan, setujui revisi, cabut akses dan edit sendiri",
+      "expected": "Pemilik tetap menguasai katalog dan pendamping kehilangan akses",
+      "priority_proposed": "P0",
+      "verification": "belum_diuji"
+    },
+    {
+      "id": "HY-LIFE",
+      "area": "Siklus akun",
+      "scenario": "Buka URL toko dan produk sebelum, tepat saat dan sesudah Pro berakhir. Uji cache, API, pesan dari tab lama dan sesi pemilik.",
+      "expected": "Akses publik berhenti seketika. Tidak ada pemulihan katalog dari server setelah kedaluwarsa. Pratinjau privat hanya dari data lokal yang masih tersedia.",
+      "priority_proposed": "P0",
+      "verification": "belum_diuji"
+    },
+    {
+      "id": "HY-MEDIA",
+      "area": "Media",
+      "scenario": "Putar audio opsional, tolak URL tidak aman, uji gambar rusak",
+      "expected": "Audio hanya atas tindakan pengguna. Tidak ada lagu bawaan. Katalog tetap dapat dibuka",
+      "priority_proposed": "P1",
+      "verification": "belum_diuji"
+    },
+    {
+      "id": "HY-SYNC",
+      "area": "Pemulihan otomatis",
+      "scenario": "Tutup tab, hilangkan webhook sukses, lalu kirim ulang bersamaan dengan hasil API status dan event pending lama",
+      "expected": "Status akun menunjukkan satu periode Pro aktif tanpa memerlukan draft dari server.",
+      "priority_proposed": "P0",
+      "verification": "belum_diuji"
+    },
+    {
+      "id": "HY-TRIAL",
+      "area": "Batas uji coba",
+      "scenario": "Coba tambah produk, unggah, berbagi dan pesan sebagai tamu atau akun belum lunas lewat UI dan API",
+      "expected": "Hanya pratinjau privat. Setelah Pro aktif, toko tetap privat hingga pemilik menerbitkan.",
+      "priority_proposed": "P0",
+      "verification": "belum_diuji"
+    }
+  ],
+  "pricing": {
+    "pro": {
+      "amount": 47000,
+      "currency": "IDR",
+      "interval": "month",
+      "interval_count": 1
+    }
+  },
+  "access": {
+    "trial": "private_sample_preview",
+    "real_products_require_active_pro": true,
+    "sharing_requires_active_pro": true,
+    "grace_period_days": 0,
+    "trial_storage": "browser_only",
+    "post_expiry_catalog_recovery_days": 0,
+    "pro_draft_storage": "browser_only",
+    "pro_server_catalog_storage": "published_snapshot_and_referenced_media"
+  },
+  "pilot_proposal": {
+    "status": "usulan",
+    "prospects": 30,
+    "paid_pro_stores_target": 10,
+    "pricing_alternatives_idr": {
+      "pro_monthly": 49000,
+      "business_monthly": 149000,
+      "agency_monthly": 999000,
+      "theme_once": [
+        99000,
+        299000
+      ]
+    },
+    "alternative_free_public_products": 10,
+    "scenarios": [
+      {
+        "id": "PILOT-START",
+        "measure": "Detik dari editor Pro kosong sampai produk pertama terlihat di perangkat kedua, dengan foto dan harga siap",
+        "target_seconds": 180
+      },
+      {
+        "id": "PILOT-CART",
+        "expected": "Dua buket varian sama dengan tulisan berbeda tetap terpisah hingga draft WA."
+      },
+      {
+        "id": "PILOT-STOCK",
+        "expected": "Perubahan ketersediaan muncul sebelum pembeli melanjutkan keranjang lama."
+      },
+      {
+        "id": "PILOT-METRICS",
+        "expected": "Klik WA terpisah dari pesanan dan pendapatan terkonfirmasi."
+      }
+    ],
+    "confirmed_offer": {
+      "trial": "private_sample_preview",
+      "storage": "browser_only",
+      "pro_monthly_idr": 47000
+    }
+  }
+}

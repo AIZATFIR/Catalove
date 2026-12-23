@@ -89,14 +89,15 @@ export interface CartWhatsAppPayload {
   whatsappNumber: string;
   currencySymbol?: string;
   referenceCode?: string;
-  customerName: string;
-  customerPhone: string;
-  deliveryType: FulfillmentMethod;
+  customerName?: string;
+  customerPhone?: string;
+  deliveryType?: FulfillmentMethod;
   deliveryAddress?: string;
   notes?: string;
   items: {
     name: string;
     variantName?: string;
+    notes?: string;
     quantity: number;
     subtotal: number;
   }[];
@@ -113,7 +114,7 @@ export function generateCartWhatsAppUrl(payload: CartWhatsAppPayload): string | 
         `${idx + 1}. ${it.name}${it.variantName ? ` (${it.variantName})` : ""} × ${it.quantity} = ${formatPrice(
           it.subtotal,
           symbol
-        )}`
+        )}${it.notes ? `\n   Catatan: ${it.notes}` : ""}`
     )
     .join("\n");
 
@@ -121,16 +122,15 @@ export function generateCartWhatsAppUrl(payload: CartWhatsAppPayload): string | 
   const addressLine = payload.deliveryAddress ? `Alamat: ${payload.deliveryAddress}\n` : "";
   const notesLine = payload.notes ? `Catatan: ${payload.notes}\n` : "";
 
-  const message = `Halo ${payload.storeName}, saya ingin checkout keranjang belanja saya:
+  const customerName = payload.customerName ? `Nama: ${payload.customerName}\n` : "";
+  const customerPhone = payload.customerPhone ? `WhatsApp: ${payload.customerPhone}\n` : "";
+  const method = payload.deliveryType ? `Metode: ${formatFulfillmentLabel(payload.deliveryType)}\n` : "";
+  const message = `Halo ${payload.storeName}, saya ingin menanyakan pesanan berikut:
 
-${refLine}Nama: ${payload.customerName}
-WhatsApp: ${payload.customerPhone}
-
-Item Pesanan:
+${refLine}${customerName}${customerPhone}Item Pesanan:
 ${itemsText}
 
-Metode: ${formatFulfillmentLabel(payload.deliveryType)}
-${addressLine}${notesLine}Total Estimasi: ${formatPrice(payload.totalAmount, symbol)}
+${method}${addressLine}${notesLine}Total Estimasi: ${formatPrice(payload.totalAmount, symbol)}
 
 Mohon konfirmasi total akhir dan info pembayarannya. Terima kasih!`;
 

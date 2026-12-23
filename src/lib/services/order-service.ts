@@ -78,6 +78,7 @@ export interface CartCheckoutInput {
     variantId?: string | null;
     productName?: string;
     variantName?: string | null;
+    notes?: string | null;
     unitPrice?: number;
     quantity: number;
     imageUrl?: string | null;
@@ -117,7 +118,7 @@ export class OrderService {
     }
 
     if (isSupabaseConfigured() && typeof window !== "undefined" && !isLocalOrdersMode()) {
-      return submitOrderToApi({ mode: "cart", ...input, items: input.items.map(({ productId, variantId, quantity, imageUrl }) => ({ productId, variantId, quantity, imageUrl })) }, storeSlug);
+      return submitOrderToApi({ mode: "cart", ...input, items: input.items.map(({ productId, variantId, quantity, imageUrl, notes }) => ({ productId, variantId, quantity, imageUrl, notes })) }, storeSlug);
     }
 
     if (!isLocalOrdersMode()) {
@@ -136,6 +137,7 @@ export class OrderService {
             variantId: item.variantId || null,
             quantity: item.quantity,
             imageUrl: item.imageUrl || null,
+            notes: item.notes?.trim() || null,
           })),
           p_voucher_code: null,
         });
@@ -158,6 +160,7 @@ export class OrderService {
       product_variant_id: item.variantId || null,
       product_name_snapshot: item.productName || "Produk",
       variant_name_snapshot: item.variantName || null,
+      item_notes: item.notes?.trim() || null,
       unit_price_snapshot: item.unitPrice ?? 0,
       quantity: item.quantity,
       subtotal_snapshot: (item.unitPrice ?? 0) * item.quantity,
