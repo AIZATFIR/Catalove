@@ -376,6 +376,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
         is_active: isActive,
         is_featured: isFeatured,
         variants: variants.map((v, idx) => ({
+          id: v.id,
           name: v.name.trim(),
           price: Number(v.price),
           is_default: v.is_default,

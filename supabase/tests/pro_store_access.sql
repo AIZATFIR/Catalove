@@ -14,6 +14,7 @@ declare
   settings_revision uuid;
   affected integer;
   created_product text;
+  saved_variant text;
 begin
   begin
     perform public.create_store_for_current_user('Toko Pro', 'toko-pro-pilot');
@@ -67,6 +68,11 @@ begin
   assert (select name from public.products where id = 'pro-test-product') = 'Versi baru';
   assert (select count(*) from public.product_variants where product_id = 'pro-test-product') = 1;
   assert (select count(*) from public.product_images where product_id = 'pro-test-product') = 1;
+  select id into saved_variant from public.product_variants where product_id = 'pro-test-product';
+  assert public.publish_catalog_product(pro_store_id,'pro-test-product',new_revision,
+    jsonb_build_object('variants',jsonb_build_array(jsonb_build_object('id',saved_variant,'name','Medium','price',2000)))) = 'published';
+  assert (select name from public.product_variants where id = saved_variant) = 'Medium';
+  assert (select price from public.product_variants where id = saved_variant) = 2000;
 
   select catalog_revision into settings_revision from public.business_settings where store_id = pro_store_id;
   update public.business_settings set store_tagline = 'Versi terbaru'

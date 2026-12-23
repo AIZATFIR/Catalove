@@ -28,6 +28,7 @@ assert.deepEqual(
     "202612080007_private_pro_media.sql",
     "202612080008_expired_pro_catalog_cleanup.sql",
     "202612080009_atomic_product_create.sql",
+    "202612080010_preserve_catalog_variants.sql",
   ],
   "a clean Catalove database runs only Catalove-owned migrations"
 );
