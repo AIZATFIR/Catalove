@@ -192,9 +192,9 @@
       "id": "HY-QUOTE",
       "area": "Interactive quotation",
       "scenario": "Buyer selects seller-defined materials, print choices, quantity and deadline for a custom product",
-      "expected": "Seller configures bounded fields and an explicit estimate formula; output shows assumptions, per-unit estimate, total and optional deposit only when seller configured it; every estimate says seller confirmation required and the final WhatsApp draft contains all answers. Never imply confirmed stock, final price, payment, or production capacity.",
+      "expected": "Seller configures bounded typed fields, per-item option add-ons, quantity range, optional descending quantity tiers, and optional DP percent without arbitrary formulas. Buyer sees the selected unit price, quantity and total, plus a clearly labeled optional DP estimate; edits change only defined inputs and the saved rules have a version. WhatsApp keeps every answer and the same estimate/version for seller confirmation. Never imply confirmed stock, final price, payment, or production capacity.",
       "priority_proposed": "P1",
-      "verification": "product_opportunity_and_acceptance_spec_written; implementation_pending; validate with print/custom sellers before estimating formulas"
+      "verification": "bounded_estimator_and_admin_fields_implemented; product-request-fields.test.ts covers sanitized options/ranges, option additions, quantity tiers, DP arithmetic and rule version; mobile browser flow, live tenant persistence and seller validation pending"
     },
     {
       "id": "HY-ANALYTICS",

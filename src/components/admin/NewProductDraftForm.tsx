@@ -1000,7 +1000,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
             ))}
           </div>
 
-        <ProductRequestFieldsEditor fields={requestFields} onChange={setRequestFields} />
+        <ProductRequestFieldsEditor fields={requestFields} onChange={setRequestFields} basePrice={basePrice} />
         </div>
           </div>
         </details>

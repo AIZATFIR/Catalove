@@ -189,7 +189,7 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 - Buyer sees the estimate disclaimer, checks all details, and explicitly opens the correct seller WhatsApp.
 - A custom quote stays distinct from payment, invoice, confirmed production or order status.
 
-**Status:** specified as the next differentiation hypothesis; no quote engine or pricing rule storage is implemented.
+**Status:** bounded quote v1 is implemented in the editor and buyer WhatsApp path. It supports per-item option additions, bounded quantity, descending price tiers, optional DP estimate and a saved rule version. `tests/product-request-fields.test.ts` covers sanitization, limits, totals, tier selection, deposit and version behavior. Remaining: inspect the actual mobile editor and buyer flow in a browser; validate the price model with real print/custom sellers; verify persisted tenant settings and public WhatsApp on a reachable live database. Arbitrary fixed-fee/formula rules remain intentionally unsupported until a seller workflow proves they are needed.
 
 ## Milestone 4 — Responsive structured editor surface
 

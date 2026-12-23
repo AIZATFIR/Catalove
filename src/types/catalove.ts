@@ -169,7 +169,7 @@ export interface ProductSpec {
   value: string;
 }
 
-export type ProductRequestFieldType = "text" | "choice" | "date" | "note";
+export type ProductRequestFieldType = "text" | "choice" | "date" | "note" | "quantity";
 
 export interface ProductRequestField {
   id: string;
@@ -177,6 +177,14 @@ export interface ProductRequestField {
   label: string;
   required: boolean;
   options?: string[];
+  /** Optional, seller-defined per-item add-on for each choice value. */
+  option_surcharges?: Record<string, number>;
+  /** Quantity controls are bounded so buyer input cannot create unbounded estimates. */
+  quantity_min?: number;
+  quantity_max?: number;
+  quantity_unit?: string;
+  quantity_price_tiers?: Array<{ minimum_quantity: number; price_per_unit: number }>;
+  deposit_percent?: number;
 }
 
 export interface Product {
@@ -262,6 +270,8 @@ export interface BusinessSettings {
   product_order_paths?: Record<string, WorkflowMode>;
   /** Typed buyer prompts, stored with this tenant's catalog settings; answers stay in the buyer's browser until WhatsApp opens. */
   product_request_fields?: Record<string, ProductRequestField[]>;
+  /** Incremented only when saved quotation inputs or price rules change. */
+  product_quote_versions?: Record<string, number>;
   catalog_layout?: CatalogLayoutOption;
   enable_preloader?: boolean;
   story_image_url?: string;

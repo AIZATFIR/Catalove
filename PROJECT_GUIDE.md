@@ -34,6 +34,7 @@ SofizCake is a separate project and must not be changed while working in this re
 - Catalog persistence and local preview behavior are in `src/lib/services/cake-service.ts` and `src/lib/services/catalog-mode.ts`.
 - Storefront settings and debounced save/sync behavior are in `src/lib/business-settings.ts` and `src/app/api/settings/route.ts`.
 - Section ordering helpers live in `src/lib/canvas-sections.ts`; render/registry lists currently span `src/components/storefront/PricingSection.tsx`, `src/app/(storefront)/page.tsx`, and `src/components/storefront/LiveCustomizerDock.tsx`.
+- Product-specific question fields and bounded custom quote rules are sanitized in `src/lib/product-request-fields.ts`; estimate arithmetic is isolated in `src/lib/quote-estimator.ts`. Keep estimates provisional and carry the saved quote-rule version into buyer WhatsApp drafts.
 - Admin product pages are in `src/app/(admin)/admin/products`; seller settings are in `src/app/(admin)/admin/settings/page.tsx`.
 - SQL migrations and database policy tests live in `supabase/migrations` and `supabase/tests`.
 - Product intent and source wording: [Product Vision](docs/product/PRODUCT_VISION.md). Requirements and design history: [Catalog Creator PRD](docs/superpowers/specs/2026-12-08-catalove-catalog-creator-prd.md), [requirements JSON](docs/product/catalog-creator-requirements.json), [MVP roadmap](docs/product/catalog-creator-mvp-roadmap.md), and [implementation plan](docs/superpowers/plans/2026-12-08-catalove-editor-and-buyer-flow.md).

@@ -982,7 +982,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
         </section>
 
         <section className="space-y-3 border-t border-[#DBD0C5] pt-5 dark:border-white/10">
-          <ProductRequestFieldsEditor fields={requestFields} onChange={setRequestFields} />
+          <ProductRequestFieldsEditor fields={requestFields} onChange={setRequestFields} basePrice={basePrice} />
         </section>
 
         {/* Sticky Action Footer */}

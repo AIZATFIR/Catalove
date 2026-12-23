@@ -16,7 +16,7 @@ Harga Free 10 produk, Rp49.000 Pro, Rp149.000 Business, tema sekali beli dan whi
 
 1. **Fondasi storefront dan WA:** katalog publik stabil, produk/varian mudah ditambah dan diubah, stok manual, keranjang yang membawa detail dengan benar, nomor toko jelas, CTA sesuai cara pesan, dan seller dapat memperbarui dari HP.
 2. **Impor katalog:** mulai dari CSV ekspor spreadsheet dengan pratinjau dan validasi. Pemilik meninjau dan menambah foto; tidak ada ekstraksi diam-diam dari PDF, OCR, Excel binary atau folder foto pada MVP.
-3. **Penawaran interaktif:** produk custom dapat memiliki pertanyaan terstruktur dan aturan estimasi yang pemilik set sendiri. Hasil selalu diberi label estimasi dan tombol meminta konfirmasi melalui WhatsApp; belum menjadi quotation resmi, faktur atau janji kapasitas produksi.
+3. **Penawaran interaktif:** produk custom dapat meminta pilihan bahan/opsi, jumlah dengan batas min–maks, harga tier berdasarkan kuantitas dan DP perkiraan opsional. Catalove menghitung harga per item dan total secara deterministik dari nilai yang disetel penjual, menampilkan versi aturan, lalu menyiapkan WhatsApp yang dapat diperiksa. Angka tetap estimasi, bukan quotation resmi, faktur, pembayaran, konfirmasi order atau janji kapasitas produksi. Formula bebas dan biaya tersembunyi tidak diterima.
 4. **Analitik seller:** hitung tampilan/klik tindakan secara agregat dan terpisah dari transaksi. Jangan mengumpulkan isi pesan atau nomor pembeli hanya demi metrik.
 5. **Jaringan reseller, domain kustom, tema berbayar dan marketplace area:** riset lanjutan setelah ada toko aktif dan bukti kebutuhan. Jangan menambah setup atau beban operasional sebelum pola penggunaan mendukungnya.
 

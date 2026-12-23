@@ -149,6 +149,25 @@ const inquiryMsg = decodeURIComponent(inquiryProductUrl!.split("?text=")[1]);
 assert.ok(inquiryMsg.includes("penawaran") || inquiryMsg.includes("berkonsultasi"), "Inquiry path asks for consultation/quote");
 assert.ok(!inquiryMsg.includes("Jumlah:"), "Inquiry-only path omits quantity when not ordering fixed units");
 
+const configuredQuoteUrl = buildProductInquiryWhatsAppUrl({
+  phoneNumber: "081234567890",
+  storeName: "Sablon Lokal",
+  productName: "Kaos event",
+  orderPath: "inquiry_only",
+  priceLabel: "Rp10.500.000 (perkiraan); DP perkiraan Rp5.250.000",
+  customAnswers: [
+    { label: "Bahan", value: "Combed 24s" },
+    { label: "Jumlah (pcs)", value: "150" },
+    { label: "Versi aturan estimasi", value: "v2" },
+  ],
+});
+const configuredQuoteMessage = decodeURIComponent(configuredQuoteUrl!.split("?text=")[1]);
+assert.ok(configuredQuoteMessage.includes("Rp10.500.000 (perkiraan)"), "Quote handoff contains the same provisional estimate");
+assert.ok(configuredQuoteMessage.includes("DP perkiraan Rp5.250.000"), "Quote handoff contains only the configured deposit estimate");
+assert.ok(configuredQuoteMessage.includes("Jumlah (pcs): 150"), "Quote handoff includes requested quantity");
+assert.ok(configuredQuoteMessage.includes("Versi aturan estimasi: v2"), "Quote handoff identifies the price rule version");
+assert.ok(configuredQuoteMessage.includes("Mohon konfirmasi"), "Seller confirmation remains necessary");
+
 const longNotesUrl = buildProductInquiryWhatsAppUrl({
   phoneNumber: "081234567890",
   storeName: "Toko Panjang",

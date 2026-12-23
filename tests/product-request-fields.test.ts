@@ -6,6 +6,7 @@ import {
   sanitizeProductRequestFieldsByProduct,
 } from "../src/lib/product-request-fields";
 import type { BusinessSettings, ProductRequestField } from "../src/types/catalove";
+import { estimateConfiguredQuote } from "../src/lib/quote-estimator";
 
 const fields: ProductRequestField[] = [
   { id: "size", type: "choice", label: "Ukuran", required: true, options: ["S", "M"] },
@@ -60,5 +61,68 @@ assert.equal(hasRequiredProductAnswers(fields, { size: "", date: "2027-01-12" })
 assert.equal(hasRequiredProductAnswers(fields, { size: "XL", date: "2027-01-12" }), false);
 assert.equal(hasRequiredProductAnswers(fields, { size: "M", date: "" }), false);
 assert.equal(hasRequiredProductAnswers(fields, { size: "M", date: "2027-02-30" }), false);
+
+const quoteFields = sanitizeProductRequestFields([
+  {
+    id: "material", type: "choice", label: "Bahan", required: true,
+    options: ["Combed 24s", "Combed 30s"],
+    option_surcharges: { "Combed 24s": 5000, "Combed 30s": 0, "Unknown": 900000000 },
+  },
+  {
+    id: "qty", type: "quantity", label: "Jumlah", required: true,
+    quantity_min: 24, quantity_max: 1000, quantity_unit: "pcs",
+    quantity_price_tiers: [{ minimum_quantity: 100, price_per_unit: 65000 }, { minimum_quantity: 50, price_per_unit: 68000 }],
+    deposit_percent: 50,
+  },
+]);
+assert.deepEqual(quoteFields[0]?.option_surcharges, { "Combed 24s": 5000, "Combed 30s": 0 });
+assert.deepEqual(quoteFields[1]?.quantity_price_tiers, [
+  { minimum_quantity: 50, price_per_unit: 68000 },
+  { minimum_quantity: 100, price_per_unit: 65000 },
+]);
+assert.equal(hasRequiredProductAnswers(quoteFields, { material: "Combed 24s", qty: "150" }), true);
+assert.equal(hasRequiredProductAnswers(quoteFields, { material: "Combed 24s", qty: "1001" }), false);
+assert.equal(hasRequiredProductAnswers(quoteFields, { material: "Combed 24s", qty: "1.5" }), false);
+
+const quote = estimateConfiguredQuote(quoteFields, { material: "Combed 24s", qty: "150" }, 65000);
+assert.deepEqual(quote, {
+  configured: true,
+  complete: true,
+  quantity: 150,
+  unitEstimate: 70000,
+  totalEstimate: 10500000,
+  depositEstimate: 5250000,
+  selectedTierMinimum: 100,
+  optionAddOns: [{ label: "Bahan: Combed 24s", amountPerUnit: 5000 }],
+}, "seller rules calculate an explainable quantity x per-item estimate");
+assert.equal(
+  estimateConfiguredQuote(quoteFields, { material: "Combed 24s", qty: "" }, 65000).totalEstimate,
+  null,
+  "incomplete quote inputs do not show a made-up total"
+);
+assert.equal(
+  estimateConfiguredQuote(quoteFields, { material: "Combed 30s", qty: "24" }, 65000).totalEstimate,
+  1560000,
+  "the base unit price applies below the first seller price tier"
+);
+const quoteSettings = assignProductRequestFields(base, "p-quote", quoteFields);
+assert.equal(quoteSettings.product_quote_versions?.["p-quote"], 1, "first saved quote rules get a version");
+assert.equal(
+  assignProductRequestFields(quoteSettings, "p-quote", quoteFields).product_quote_versions?.["p-quote"],
+  1,
+  "saving unchanged rules does not bump the quote version"
+);
+assert.equal(
+  assignProductRequestFields(quoteSettings, "p-quote", [...quoteFields, { id: "date2", type: "date", label: "Deadline", required: false }]).product_quote_versions?.["p-quote"],
+  2,
+  "a changed saved quote configuration advances its version"
+);
+const clearedQuoteSettings = assignProductRequestFields(quoteSettings, "p-quote", []);
+assert.equal(clearedQuoteSettings.product_quote_versions?.["p-quote"], 2, "clearing rules preserves the previous version history");
+assert.equal(
+  assignProductRequestFields(clearedQuoteSettings, "p-quote", quoteFields).product_quote_versions?.["p-quote"],
+  3,
+  "re-adding rules never reuses an old version number"
+);
 
 console.log("✅ Product request field sanitization and required-answer checks passed");

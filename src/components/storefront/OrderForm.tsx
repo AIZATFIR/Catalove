@@ -19,7 +19,8 @@ import {
 } from "@/lib/utils/store-whatsapp";
 import { PUBLIC_SIGNUP_ENABLED } from "@/lib/auth/signup-policy";
 import { getProductOrderPath } from "@/lib/order-paths";
-import { getProductRequestFields, hasRequiredProductAnswers } from "@/lib/product-request-fields";
+import { getProductQuoteVersion, getProductRequestFields, hasRequiredProductAnswers } from "@/lib/product-request-fields";
+import { estimateConfiguredQuote } from "@/lib/quote-estimator";
 
 interface OrderFormProps {
   product: Product;
@@ -78,6 +79,8 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
 
   const unitPrice = selectedVariant ? selectedVariant.price : product.base_price;
   const subtotal = unitPrice * quantity;
+  const quoteEstimate = estimateConfiguredQuote(requestFields, requestAnswers, unitPrice);
+  const quoteVersion = getProductQuoteVersion(settings, product.id);
 
   const handleAddToCart = () => {
     if (!hasAllRequiredAnswers) {
@@ -109,7 +112,7 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
     );
   }
 
-  if (publicOrderIntake !== "enabled") {
+  if (publicOrderIntake !== "enabled" || isInquiryMode) {
     const handoffUrl = buildProductInquiryWhatsAppUrl({
       phoneNumber: settings.seller_whatsapp,
       storeName: settings.store_name || "toko ini",
@@ -119,9 +122,21 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
       quantity: isInquiryMode ? undefined : quantity,
       requestedDate: isPreorderMode ? requestedDate || undefined : undefined,
       fulfillmentMethod: isInquiryMode ? undefined : fulfillmentMethod,
-      priceLabel: formatPrice(subtotal, currency),
+      priceLabel: isInquiryMode
+        ? (quoteEstimate.totalEstimate === null
+          ? undefined
+          : `${formatPrice(quoteEstimate.totalEstimate, currency)} (perkiraan)${quoteEstimate.depositEstimate === null ? "" : `; DP perkiraan ${formatPrice(quoteEstimate.depositEstimate, currency)}`}`)
+        : formatPrice(subtotal, currency),
       notes: customerNotes.trim() || cakeInscription.trim() || undefined,
-      customAnswers: requestFields.map((field) => ({ label: field.label, value: requestAnswers[field.id] || "" })),
+      customAnswers: [
+        ...requestFields.map((field) => ({
+          label: field.type === "quantity" ? `${field.label} (${field.quantity_unit || "pcs"})` : field.label,
+          value: requestAnswers[field.id] || "",
+        })),
+        ...(isInquiryMode && quoteEstimate.configured && quoteVersion
+          ? [{ label: "Versi aturan estimasi", value: `v${quoteVersion}` }]
+          : []),
+      ],
     });
 
     const primaryCtaLabel = isInquiryMode
@@ -134,10 +149,12 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
       <section className="space-y-5 rounded-2xl border border-[var(--storefront-line)] bg-[var(--storefront-surface)] p-5 text-sm text-[var(--storefront-ink)]" aria-label="Pilih detail produk">
         <div className="space-y-1">
           <h2 className="font-semibold">
-            {publicOrderIntake === "checking" ? "Memeriksa status pesanan" : "Lanjutkan lewat WhatsApp"}
+            {isInquiryMode ? "Siapkan permintaan penawaran" : publicOrderIntake === "checking" ? "Memeriksa status pesanan" : "Lanjutkan lewat WhatsApp"}
           </h2>
           <p className="text-xs leading-5 opacity-75">
-            Pesanan online belum dibuka — data pemesan tidak dikirim atau disimpan. Pilih detail produk di bawah untuk menyiapkan draft pesan ke penjual.
+            {isInquiryMode
+              ? "Pilih kebutuhan kerja di bawah. Jawaban dan estimasi hanya masuk ke draft WhatsApp yang kamu periksa sebelum dikirim."
+              : "Pesanan online belum dibuka — data pemesan tidak dikirim atau disimpan. Pilih detail produk di bawah untuk menyiapkan draft pesan ke penjual."}
           </p>
         </div>
 
@@ -154,7 +171,10 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
                 className="min-h-11 w-full rounded-xl border border-[var(--storefront-line)] bg-[var(--storefront-background)] px-3 text-sm"
               >
                 <option value="">Pilih {field.label.toLowerCase()}</option>
-                {(field.options || []).map((option) => <option key={option} value={option}>{option}</option>)}
+              {(field.options || []).map((option) => {
+                const surcharge = field.option_surcharges?.[option] || 0;
+                return <option key={option} value={option}>{option}{surcharge > 0 ? ` (+${formatPrice(surcharge, currency)}/item)` : ""}</option>;
+              })}
               </select>
             ) : field.type === "date" ? (
               <input
@@ -163,6 +183,19 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
                 value={requestAnswers[field.id] || ""}
                 onChange={(event) => setRequestAnswers((current) => ({ ...current, [field.id]: event.target.value }))}
                 className="min-h-11 w-full rounded-xl border border-[var(--storefront-line)] bg-[var(--storefront-background)] px-3 text-sm"
+              />
+            ) : field.type === "quantity" ? (
+              <input
+                id={`buyer-request-${field.id}`}
+                type="number"
+                inputMode="numeric"
+                min={field.quantity_min ?? 1}
+                max={field.quantity_max ?? 1000}
+                step={1}
+                value={requestAnswers[field.id] || ""}
+                onChange={(event) => setRequestAnswers((current) => ({ ...current, [field.id]: event.target.value }))}
+                aria-describedby={`buyer-request-hint-${field.id}`}
+                className="min-h-11 w-full rounded-xl border border-[var(--storefront-line)] bg-[var(--storefront-background)] px-3 text-sm tabular-nums"
               />
             ) : field.type === "note" ? (
               <textarea
@@ -180,8 +213,50 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
                 className="min-h-11 w-full rounded-xl border border-[var(--storefront-line)] bg-[var(--storefront-background)] px-3 text-sm"
               />
             )}
+            {field.type === "quantity" && (
+              <p id={`buyer-request-hint-${field.id}`} className="text-xs opacity-65">
+                {field.quantity_min ?? 1}–{field.quantity_max ?? 1000} {field.quantity_unit || "pcs"}
+              </p>
+            )}
           </div>
         ))}
+
+        {isInquiryMode && quoteEstimate.configured && (
+          <div className="space-y-2 border-y border-[var(--storefront-line)] py-3" aria-live="polite">
+            <h3 className="text-sm font-semibold">Rangkuman estimasi</h3>
+            {quoteEstimate.totalEstimate === null ? (
+              <p className="text-sm opacity-75">Lengkapi detail wajib untuk melihat estimasi. Harga akhir tetap dikonfirmasi penjual.</p>
+            ) : (
+              <>
+                <div className="flex justify-between gap-3 text-sm">
+                  <span>{quoteEstimate.quantity} × {formatPrice(quoteEstimate.unitEstimate, currency)}</span>
+                  <strong className="tabular-nums">{formatPrice(quoteEstimate.totalEstimate, currency)}</strong>
+                </div>
+                {quoteEstimate.optionAddOns.length > 0 && (
+                  <ul className="space-y-1 text-xs opacity-70">
+                    {quoteEstimate.optionAddOns.map((addOn) => (
+                      <li key={addOn.label} className="flex justify-between gap-3">
+                        <span>{addOn.label}</span>
+                        <span>+{formatPrice(addOn.amountPerUnit, currency)} / item</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {quoteEstimate.selectedTierMinimum !== null && (
+                  <p className="text-xs opacity-70">Harga jumlah besar: tier mulai {quoteEstimate.selectedTierMinimum} item.</p>
+                )}
+                {quoteEstimate.depositEstimate !== null && (
+                  <div className="flex justify-between gap-3 text-sm">
+                    <span>DP perkiraan</span>
+                    <strong className="tabular-nums">{formatPrice(quoteEstimate.depositEstimate, currency)}</strong>
+                  </div>
+                )}
+                {quoteVersion && <p className="text-xs opacity-65">Versi aturan harga v{quoteVersion}</p>}
+              </>
+            )}
+            <p className="text-xs leading-5 opacity-70">Ini perkiraan dari pilihan yang kamu isi, bukan harga final atau konfirmasi produksi.</p>
+          </div>
+        )}
 
         {product.variants && product.variants.length > 0 && (
           <div className="space-y-2">
@@ -701,7 +776,7 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
             <MessageCircle className="w-5 h-5 shrink-0" />
             <span>
               {isInquiryMode
-                ? "Konsultasi / Request Quote via WhatsApp"
+                ? "Kirim detail & minta penawaran via WhatsApp"
                 : "Pesan Instan & Chat WhatsApp"}
             </span>
           </Button>
