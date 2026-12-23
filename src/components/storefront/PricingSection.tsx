@@ -14,6 +14,7 @@ import { buildStoreContactWhatsAppUrl } from "@/lib/utils/store-whatsapp";
 import { isTenantStorefrontPath } from "@/lib/store-routing";
 import { DEFAULT_CANVAS_DRAFT_ORDER } from "@/lib/canvas-sections";
 import { DEFAULT_CATALOVE_HOME_SECTION_ORDER } from "@/lib/storefront-sections";
+export { ALL_CANVAS_SECTIONS } from "@/lib/canvas-section-registry";
 
 export type CatalovePlanId = CatalovePlan;
 
@@ -22,28 +23,6 @@ export const DEFAULT_CANVAS_ORDER: CanvasSectionId[] = [...DEFAULT_CANVAS_DRAFT_
 export const DEFAULT_SHOWCASE_ORDER: CanvasSectionId[] = [...DEFAULT_CATALOVE_HOME_SECTION_ORDER];
 
 export const DEFAULT_SECTION_ORDER: CanvasSectionId[] = DEFAULT_SHOWCASE_ORDER;
-
-export const ALL_CANVAS_SECTIONS: {
-  id: CanvasSectionId;
-  title: string;
-  desc: string;
-}[] = [
-  { id: "hero", title: "Hero", desc: "Banner pembuka, tipografi & tombol aksi" },
-  { id: "feed", title: "Katalog", desc: "Grid/Waterfall/Snap + editor produk" },
-  { id: "featured_split", title: "Sorotan", desc: "Foto besar 1 produk + detail cepat" },
-  { id: "collection_index", title: "Daftar Harga", desc: "Indeks tipografi nama & harga" },
-  { id: "statement_banner", title: "Pernyataan", desc: "Teks besar penegas konsep brand" },
-  { id: "lookbook", title: "Lookbook", desc: "Kartu visual bertumpuk interaktif" },
-  { id: "showcase", title: "Showcase", desc: "Foto penuh melebar saat di-scroll" },
-  { id: "carousel", title: "Galeri", desc: "Carousel putar koleksi produk" },
-  { id: "process_steps", title: "Alur", desc: "Langkah order 01-03 yang jelas" },
-  { id: "feature_comparison", title: "Keunggulan", desc: "Checklist nilai tambah brand" },
-  { id: "sponsor_slot", title: "Sponsor", desc: "Banner promo atau tautan luar" },
-  { id: "faq_minimal", title: "FAQ", desc: "Pertanyaan & jawaban ringkas" },
-  { id: "pricing", title: "Paket", desc: "Gratis, Business, dan Enterprise" },
-  { id: "cta", title: "Ajakan", desc: "Banner split + tautan WhatsApp" },
-  { id: "custom_content", title: "Kustom", desc: "Blok teks, foto, dan tombol" },
-];
 
 const PLAN_DETAILS: Record<
   CatalovePlanId,

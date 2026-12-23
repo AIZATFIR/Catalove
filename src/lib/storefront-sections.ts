@@ -1,6 +1,7 @@
 import type { CanvasSectionId } from "@/types/catalove";
 import { normalizeCanvasSections } from "@/lib/canvas-sections";
 import { isCanvasSandboxPath, isTenantStorefrontPath } from "@/lib/store-routing";
+import { CANVAS_SECTION_REGISTRY } from "@/lib/canvas-section-registry";
 
 export const DEFAULT_TENANT_SECTION_ORDER: CanvasSectionId[] = [
   "hero",
@@ -24,7 +25,7 @@ export function getAllowedStorefrontSections<T extends { id: CanvasSectionId }>(
   sections: readonly T[]
 ): T[] {
   return isTenantStorefrontPath(pathname) || isCanvasSandboxPath(pathname)
-    ? sections.filter((section) => section.id !== "pricing")
+    ? sections.filter((section) => CANVAS_SECTION_REGISTRY[section.id].tenantAllowed)
     : [...sections];
 }
 
@@ -37,7 +38,7 @@ export function getStorefrontSectionOrder(
 ): CanvasSectionId[] {
   const isolatedStore = isTenantStorefrontPath(pathname) || isCanvasSandboxPath(pathname);
   const allowedIds = isolatedStore
-    ? new Set([...validIds].filter((id) => id !== "pricing"))
+    ? new Set([...validIds].filter((id) => CANVAS_SECTION_REGISTRY[id].tenantAllowed))
     : validIds;
   const safeFallback = (isolatedStore ? DEFAULT_TENANT_SECTION_ORDER : fallback).filter(
     (id) => allowedIds.has(id)

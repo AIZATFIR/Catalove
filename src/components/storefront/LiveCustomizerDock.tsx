@@ -77,11 +77,11 @@ import { cakeService } from "@/lib/services/cake-service";
 import { normalizeHexColor } from "@/lib/theme-colors";
 import { THEME_COLOR_MAP } from "@/components/theme/ThemeProvider";
 import {
-  ALL_CANVAS_SECTIONS,
   DEFAULT_CANVAS_ORDER,
   DEFAULT_SHOWCASE_ORDER,
   openCataloveWhatsApp,
 } from "@/components/storefront/PricingSection";
+import { ALL_CANVAS_SECTIONS } from "@/lib/canvas-section-registry";
 import { getAllowedStorefrontSections } from "@/lib/storefront-sections";
 import { getStoreSlugFromPath, isCanvasSandboxPath, isTenantStorefrontPath } from "@/lib/store-routing";
 import type {

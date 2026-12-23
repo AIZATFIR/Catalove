@@ -8,24 +8,7 @@ import type {
   CatalogDocumentV2,
   ThemeConfig,
 } from "@/types/catalove";
-
-export const CANVAS_SECTION_IDS: readonly CanvasSectionId[] = [
-  "hero",
-  "feed",
-  "featured_split",
-  "collection_index",
-  "statement_banner",
-  "lookbook",
-  "showcase",
-  "carousel",
-  "process_steps",
-  "feature_comparison",
-  "sponsor_slot",
-  "faq_minimal",
-  "pricing",
-  "cta",
-  "custom_content",
-];
+import { CANVAS_SECTION_IDS } from "@/lib/canvas-section-registry";
 
 const sectionTypeSchema = z.enum(CANVAS_SECTION_IDS as [CanvasSectionId, ...CanvasSectionId[]]);
 

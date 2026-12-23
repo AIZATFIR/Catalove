@@ -24,12 +24,12 @@ import {
   StatementBannerSection,
 } from "@/components/storefront/CustomCanvasSections";
 import {
-  ALL_CANVAS_SECTIONS,
   DEFAULT_CANVAS_ORDER,
   DEFAULT_SHOWCASE_ORDER,
   PricingSection,
   openCataloveWhatsApp,
 } from "@/components/storefront/PricingSection";
+import { ALL_CANVAS_SECTIONS, CANVAS_SECTION_ID_SET } from "@/lib/canvas-section-registry";
 import { StickyCard002 } from "@/components/ui/skiper-ui/skiper17";
 import { Skiper8 } from "@/components/ui/skiper-ui/skiper8";
 import { Category, Product } from "@/types/bakery";
@@ -77,9 +77,11 @@ const SECTION_TITLE_MAP: Record<CanvasSectionId, string> = ALL_CANVAS_SECTIONS.r
   {} as Record<CanvasSectionId, string>
 );
 
-const VALID_SECTION_IDS = new Set<CanvasSectionId>(
-  ALL_CANVAS_SECTIONS.map((s) => s.id)
-);
+const VALID_SECTION_IDS = CANVAS_SECTION_ID_SET;
+
+function assertNeverCanvasSection(sectionId: never): never {
+  throw new Error(`Missing Canvas renderer for section: ${sectionId}`);
+}
 
 const HERO_MODELS: { id: HeroStyleOption; label: string }[] = [
   { id: "split_dynamic", label: "Split Kanan" },
@@ -608,6 +610,8 @@ export default function HomePage() {
         return <BrandStory isCanvasMode={isCanvasMode} />;
       case "custom_content":
         return <CustomContentSection isCanvasMode={isCanvasMode} />;
+      default:
+        return assertNeverCanvasSection(id);
     }
   };
 
