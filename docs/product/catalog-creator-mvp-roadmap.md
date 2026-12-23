@@ -180,6 +180,8 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 
 **P0 product availability follow-up (2026-12-23):** create, full edit and quick edit now persist a typed `availability_mode`: ready, made-to-order, date-based preorder or unavailable. The seller can leave an unavailable item visible with its product details while the public detail page and catalog cards suppress order/cart actions; cart submission also rejects it server-side. This remains a manual availability statement and does not count or reserve units. The additive `202612230002_product_availability_modes.sql` migration backfills legacy lead-time/order-path states and extends the service-role product publish RPC. Local tests cover allowed values, legacy mapping, buyer WhatsApp/cart blocking and migration wiring. Live Pro save and buyer behavior remain unverified until the Catalove database is reachable and both migrations are applied.
 
+**Custom content element parity (2026-12-23):** the custom-content section now supports a divider alongside text, photo and link blocks. Divider blocks use stable IDs and the same local draft save, reorder, remove, and publish filtering path as other blocks; their preview renderer uses a semantic separator without adding a framed content card. Add controls meet the 44px touch target. Local logic tests cover divider preservation and published output.
+
 ## Milestone 3B — Configurable custom quote
 
 **Goal:** handle custom products where the buyer needs to describe a job before the seller can confirm the price.

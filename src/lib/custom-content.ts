@@ -102,6 +102,8 @@ export function publishedCustomContentBlocks(
         return Boolean(block.alt.trim() && isSafeCustomContentUrl(block.image_url));
       case "button":
         return Boolean(block.label.trim() && isSafeCustomContentUrl(block.url));
+      case "divider":
+        return true;
     }
   });
 }

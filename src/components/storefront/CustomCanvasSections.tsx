@@ -68,7 +68,9 @@ export function CustomContentSection({
         ? { id, type, title: "Judul baru", text: "Tulis sesuatu tentang brandmu." }
         : type === "image"
         ? { id, type, image_url: "", alt: "" }
-        : { id, type, label: "Lihat selengkapnya", url: "/catalog" };
+        : type === "button"
+          ? { id, type, label: "Lihat selengkapnya", url: "/catalog" }
+          : { id, type };
     updateConfig({ content_blocks: appendCustomContentBlock(blocks, next) });
   };
 
@@ -86,11 +88,14 @@ export function CustomContentSection({
     <section aria-label="Konten Kustom" className="mx-auto max-w-5xl px-4 sm:px-8 lg:px-12">
       <div className="space-y-5">
         {visibleBlocks.map((block, index) => (
-          <article key={block.id} className="relative min-w-0 overflow-hidden rounded-2xl bg-[var(--storefront-surface)] p-5 sm:p-8">
+          <article
+            key={block.id}
+            className={`relative min-w-0 ${block.type === "divider" ? "py-3" : "overflow-hidden rounded-2xl bg-[var(--storefront-surface)] p-5 sm:p-8"}`}
+          >
             {isCanvasMode && (
               <div className="mb-4 flex items-center justify-between gap-3 border-b border-black/[0.05] dark:border-white/[0.08] pb-3">
                 <span className="text-xs font-semibold text-[var(--storefront-accent)]">
-                  {block.type === "text" ? "Teks" : block.type === "image" ? "Foto" : "Link"} · {index + 1}
+                  {block.type === "text" ? "Teks" : block.type === "image" ? "Foto" : block.type === "button" ? "Link" : "Pembatas"} · {index + 1}
                 </span>
                 <div className="flex items-center gap-1">
                   <button type="button" disabled={index === 0} onClick={() => updateOrder(block.id, -1)} aria-label="Pindahkan blok ke atas" className="rounded-lg bg-[var(--storefront-background)] p-1.5 disabled:opacity-30"><ArrowUp className="h-4 w-4" /></button>
@@ -149,15 +154,20 @@ export function CustomContentSection({
                 )}
               </div>
             )}
+
+            {block.type === "divider" && (
+              <hr aria-label="Pembatas konten" className="border-0 border-t border-[var(--storefront-ink)]/20" />
+            )}
           </article>
         ))}
 
         {isCanvasMode && (
           <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-[var(--storefront-surface)] p-4">
             <span className="mr-1 text-xs font-semibold text-[var(--storefront-ink)]">+ Elemen:</span>
-            <button type="button" onClick={() => addBlock("text")} className="rounded-full bg-[var(--storefront-accent)] px-4 py-2 text-xs sm:text-sm font-semibold text-white">+ Teks</button>
-            <button type="button" onClick={() => addBlock("image")} className="rounded-full bg-[var(--storefront-background)] px-4 py-2 text-xs sm:text-sm font-semibold text-[var(--storefront-ink)]">+ Foto</button>
-            <button type="button" onClick={() => addBlock("button")} className="rounded-full bg-[var(--storefront-background)] px-4 py-2 text-xs sm:text-sm font-semibold text-[var(--storefront-ink)]">+ Link</button>
+            <button type="button" onClick={() => addBlock("text")} className="min-h-11 rounded-full bg-[var(--storefront-accent)] px-4 py-2 text-xs sm:text-sm font-semibold text-white">+ Teks</button>
+            <button type="button" onClick={() => addBlock("image")} className="min-h-11 rounded-full bg-[var(--storefront-background)] px-4 py-2 text-xs sm:text-sm font-semibold text-[var(--storefront-ink)]">+ Foto</button>
+            <button type="button" onClick={() => addBlock("button")} className="min-h-11 rounded-full bg-[var(--storefront-background)] px-4 py-2 text-xs sm:text-sm font-semibold text-[var(--storefront-ink)]">+ Link</button>
+            <button type="button" onClick={() => addBlock("divider")} className="min-h-11 rounded-full bg-[var(--storefront-background)] px-4 py-2 text-xs sm:text-sm font-semibold text-[var(--storefront-ink)]">+ Pembatas</button>
           </div>
         )}
       </div>

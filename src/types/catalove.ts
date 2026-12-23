@@ -84,6 +84,7 @@ export type SectionSpacingOption = "compact" | "normal" | "spacious";
 export type CustomContentBlock =
   | { id: string; type: "text"; title: string; text: string }
   | { id: string; type: "image"; image_url: string; alt: string }
+  | { id: string; type: "divider" }
   | { id: string; type: "button"; label: string; url: string };
 
 export interface SectionCustomConfig {
