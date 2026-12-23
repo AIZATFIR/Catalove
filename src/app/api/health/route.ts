@@ -12,11 +12,17 @@ function unavailable() {
 }
 
 export async function GET() {
-  if (!isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) return unavailable();
+  if (!isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    console.error("Catalove health check: Supabase environment unavailable");
+    return unavailable();
+  }
 
   try {
     const admin = await getAdminSupabase();
-    if (!admin) return unavailable();
+    if (!admin) {
+      console.error("Catalove health check: service client unavailable");
+      return unavailable();
+    }
 
     const { data, error } = await admin
       .from("stores")
@@ -25,13 +31,24 @@ export async function GET() {
       .eq("status", "published")
       .maybeSingle();
 
-    if (error || !data) return unavailable();
+    if (error) {
+      console.error("Catalove health check: store query failed", error.code || "unknown");
+      return unavailable();
+    }
+    if (!data) {
+      console.error("Catalove health check: published showcase missing");
+      return unavailable();
+    }
 
     return NextResponse.json(
       { status: "ok" },
       { headers: { "Cache-Control": "no-store" } }
     );
-  } catch {
+  } catch (error) {
+    console.error(
+      "Catalove health check: unexpected failure",
+      error instanceof Error ? error.name : "unknown"
+    );
     return unavailable();
   }
 }

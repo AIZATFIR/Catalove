@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Check, Plus, Trash2, UploadCloud, X, Loader2, Sparkles, RefreshCw, AlertCircle } from "lucide-react";
+import { ArrowLeft, Check, Plus, Trash2, UploadCloud, X, Loader2, Sparkles, AlertCircle, FileSpreadsheet, Download } from "lucide-react";
 import { cakeService } from "@/lib/services/cake-service";
 import type { Category } from "@/types/bakery";
 import { ProductImage } from "@/components/storefront/ProductImage";
@@ -11,6 +11,7 @@ import { MotionIcon } from "@/components/ui/MotionIcon";
 import { prepareCatalogImage } from "@/lib/prepare-catalog-image";
 import { withStoreSlug } from "@/lib/store-routing";
 import { discardUnattachedStoreImage } from "@/lib/services/store-media-client";
+import { CATALOG_CSV_TEMPLATE, parseCatalogCsv } from "@/lib/admin/catalog-csv-import";
 
 type PhotoItem = {
   id: string;
@@ -24,6 +25,7 @@ type PhotoItem = {
 
 type BulkRow = {
   key: string;
+  requestId: string;
   name: string;
   price: string;
   categoryId: string;
@@ -31,10 +33,12 @@ type BulkRow = {
   description: string;
   flavorNotes: string[];
   photos: PhotoItem[];
+  photoRequired: boolean;
 };
 
 const makeRow = (): BulkRow => ({
   key: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+  requestId: crypto.randomUUID(),
   name: "",
   price: "",
   categoryId: "",
@@ -42,6 +46,7 @@ const makeRow = (): BulkRow => ({
   description: "",
   flavorNotes: [],
   photos: [],
+  photoRequired: true,
 });
 
 export default function BulkProductsPage() {
@@ -50,11 +55,12 @@ export default function BulkProductsPage() {
   const [isAddingNewCategory, setIsAddingNewCategory] = useState(false);
   const [newCatName, setNewCatName] = useState("");
   const [creatingCategory, setCreatingCategory] = useState(false);
-  const [rows, setRows] = useState<BulkRow[]>(() => Array.from({ length: 4 }, makeRow));
+  const [rows, setRows] = useState<BulkRow[]>(() => [makeRow()]);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [aiLoadingKey, setAiLoadingKey] = useState<string | null>(null);
   const objectUrls = useRef(new Set<string>());
+  const csvInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     cakeService.getCategories().then((cats) => {
@@ -237,6 +243,44 @@ export default function BulkProductsPage() {
     setRows((current) => current.filter((item) => item.key !== key));
   };
 
+  const importCsv = async (file: File | undefined) => {
+    if (!file) return;
+    let result: ReturnType<typeof parseCatalogCsv>;
+    try {
+      result = parseCatalogCsv(await file.text());
+    } catch {
+      setFeedback("File CSV belum bisa dibaca. Simpan ulang sebagai CSV UTF-8 lalu coba lagi.");
+      return;
+    }
+    if (result.rows.length === 0) {
+      setFeedback(result.errors.join(" ") || "Tidak ada baris produk valid di file ini.");
+      return;
+    }
+
+    const hasExistingRows = rows.some((row) => row.name.trim() || row.price.trim() || row.photos.length);
+    if (hasExistingRows && !window.confirm(`Tambahkan ${result.rows.length} produk dari CSV ke daftar ini? Baris yang sudah diisi tetap ada.`)) return;
+
+    const mappedRows: BulkRow[] = result.rows.map((item) => {
+      const category = categories.find((candidate) => candidate.name.toLowerCase() === item.categoryName.toLowerCase());
+      return {
+        ...makeRow(),
+        name: item.name,
+        price: String(item.price),
+        categoryId: category?.id ?? "",
+        description: item.description,
+        leadTime: String(item.leadTimeDays),
+        photoRequired: false,
+      };
+    });
+    setRows((current) => [...current.filter((row) => row.name.trim() || row.price.trim() || row.photos.length), ...mappedRows]);
+    const unknownCategory = result.rows.some((item) => item.categoryName && !categories.some((category) => category.name.toLowerCase() === item.categoryName.toLowerCase()));
+    setFeedback([
+      `${mappedRows.length} produk siap ditinjau. Tambah foto jika ada, lalu simpan.`,
+      result.errors.length ? `Baris dilewati: ${result.errors.join(" ")}` : "",
+      unknownCategory ? "Kategori yang belum ada dibiarkan kosong." : "",
+    ].filter(Boolean).join(" "));
+  };
+
   const requestAiSuggestions = async (rowKey: string) => {
     const row = rows.find((r) => r.key === rowKey);
     const firstUploaded = row?.photos.find((p) => p.status === "success" && p.storagePath?.startsWith("stores/"));
@@ -287,8 +331,8 @@ export default function BulkProductsPage() {
       setFeedback("Setiap baris perlu nama dan harga minimal Rp1.000.");
       return;
     }
-    if (filled.some((row) => row.photos.length === 0)) {
-      setFeedback("Pilih minimal satu foto untuk setiap kue yang akan ditambahkan.");
+    if (filled.some((row) => row.photoRequired && row.photos.length === 0)) {
+      setFeedback("Pilih minimal satu foto untuk setiap produk yang ditambahkan manual.");
       return;
     }
 
@@ -310,11 +354,12 @@ export default function BulkProductsPage() {
 
     try {
       for (const row of filled) {
-        const primaryImage = row.photos[0];
         await cakeService.createProduct({
           name: row.name.trim(),
           category_id: row.categoryId,
-          description: row.description.trim() || `${row.name.trim()} produk pilihan dengan kualitas terjaga.`,
+          description: row.description.trim().length >= 10
+            ? row.description.trim()
+            : `${row.name.trim()} produk pilihan dengan kualitas terjaga.`,
           flavor_notes: row.flavorNotes.length > 0 ? row.flavorNotes : ["Best Seller", "Kualitas Premium"],
           specs: [],
           base_price: Number(row.price),
@@ -328,7 +373,7 @@ export default function BulkProductsPage() {
             is_primary: index === 0,
             display_order: index + 1,
           })),
-        });
+        }, undefined, row.requestId);
       }
 
       setFeedback(`${filled.length} produk berhasil ditambahkan ke katalog.`);
@@ -355,8 +400,30 @@ export default function BulkProductsPage() {
       </header>
 
       <aside className="border-l-2 border-caramel-500 bg-vanilla-100 px-4 py-3 text-sm leading-6 text-cocoa-700 dark:bg-stone-900 dark:border-[#C88A42] dark:text-stone-300">
-        <strong className="font-semibold text-cocoa-900 dark:text-white">Cara cepat:</strong> pilih foto untuk setiap produk. Foto pertama menjadi foto sampul. Nama, harga, dan kategori tetap bisa diatur sendiri.
+        <strong className="font-semibold text-cocoa-900 dark:text-white">Mulai cepat:</strong> isi satu produk atau impor daftar CSV dari spreadsheet. Foto bisa ditambahkan sebelum atau sesudah produk tersimpan.
       </aside>
+
+      <section className="flex flex-col gap-3 border-b border-caramel-200 pb-5 sm:flex-row sm:items-center sm:justify-between dark:border-white/10" aria-label="Impor produk dari spreadsheet">
+        <input
+          ref={csvInput}
+          type="file"
+          accept=".csv,text/csv"
+          className="sr-only"
+          aria-label="Pilih file CSV produk"
+          onChange={(event) => {
+            const input = event.currentTarget;
+            void importCsv(input.files?.[0]).finally(() => { input.value = ""; });
+          }}
+        />
+        <button type="button" onClick={() => csvInput.current?.click()} className="touch-target inline-flex min-h-12 items-center justify-center gap-2 border border-caramel-400 bg-white px-5 text-sm font-semibold text-cocoa-900 hover:bg-vanilla-50 dark:border-white/20 dark:bg-stone-900 dark:text-white dark:hover:bg-stone-800">
+          <FileSpreadsheet size={18} aria-hidden="true" />
+          Impor daftar produk
+        </button>
+        <a href={`data:text/csv;charset=utf-8,${encodeURIComponent(CATALOG_CSV_TEMPLATE)}`} download="template-katalog-catalove.csv" className="inline-flex min-h-11 items-center justify-center gap-2 text-sm font-medium text-cocoa-700 underline underline-offset-4 hover:text-cocoa-950 dark:text-stone-300 dark:hover:text-white">
+          <Download size={16} aria-hidden="true" />
+          Unduh format CSV
+        </a>
+      </section>
 
       {feedback && (
         <div role="alert" className="border-l-2 border-caramel-600 bg-white p-4 text-sm text-cocoa-900 shadow-sm dark:bg-stone-900 dark:text-stone-200 flex items-center justify-between">
@@ -412,14 +479,14 @@ export default function BulkProductsPage() {
       <div className="divide-y divide-caramel-200 border-y border-caramel-200 dark:divide-white/10 dark:border-white/10">
         {rows.map((row, index) => (
           <section key={row.key} className="grid gap-4 border-b border-caramel-100 py-6 xl:grid-cols-[3rem_minmax(14rem,1.5fr)_minmax(10rem,.9fr)_minmax(19rem,1.7fr)_12rem_auto] xl:items-end dark:border-white/5">
-            <span className="text-xs font-semibold text-cocoa-500 dark:text-stone-400">Kue {index + 1}</span>
+            <span className="text-xs font-semibold text-cocoa-500 dark:text-stone-400">Produk {index + 1}</span>
 
             <label className="block text-xs font-semibold text-cocoa-700 dark:text-stone-200">
-              Nama kue
+              Nama produk
               <input
                 value={row.name}
                 onChange={(event) => updateRow(row.key, { name: event.target.value })}
-                placeholder="Contoh: Tart Stroberi Chantilly"
+                placeholder="Contoh: Buket mawar"
                 className="mt-1 w-full border-b border-caramel-300 bg-transparent px-0 py-2 text-sm text-cocoa-950 placeholder:text-cocoa-400 focus:border-caramel-700 focus:outline-none dark:border-white/20 dark:text-white dark:focus:border-[#C88A42]"
               />
             </label>

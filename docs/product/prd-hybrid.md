@@ -1,5 +1,27 @@
 # PRD Catalove Hybrid
 
+## Arah produk yang dikunci
+
+Catalove adalah katalog jualan yang bisa dikelola pemilik usaha dari HP. Penjual menyimpan satu tautan untuk bio dan promosi; pembeli menemukan produk, memilih varian atau memberi detail pesanan, lalu melanjutkan ke WhatsApp atau checkout yang sudah dipilih penjual. Catalove tidak menjadi marketplace checkout lokal, tidak mengambil komisi transaksi, dan tidak menyediakan kurir. Penjual dan pembeli menyepakati ambil sendiri, pengiriman lokal atau kurir mereka secara langsung.
+
+Pengalaman awal harus menunjukkan nilai itu sebelum meminta akun: buka contoh katalog, lihat jalur pembeli, lalu coba tampilan dengan data contoh. Pro Rp47.000 per bulan membuka produk nyata dan katalog publik. Draft tetap di perangkat. Hanya snapshot katalog terbit dan media yang dipakai katalog publik yang disimpan di server; setelah Pro habis, katalog publik ditutup dan data server tidak disimpan sebagai arsip pemulihan.
+
+**Sasaran pertama:** usaha sosial dan lokal yang memasarkan lewat Instagram/WhatsApp, punya beberapa produk/varian, dan perlu mengubah harga, ketersediaan atau cara pesan tanpa mengirim ulang PDF atau meminta coder mengubah website. Contoh awal: bakery/preorder, florist, hampers, custom print/konveksi dan seller produk digital.
+
+**Janji yang boleh dibuat:** satu katalog terkini, kontrol mandiri, dan pesan WhatsApp yang membawa detail pilihan pembeli. **Bukan janji:** tambahan traffic, transaksi selesai, pembayaran buyer terverifikasi, stok real-time, atau layanan pengiriman.
+
+Harga Free 10 produk, Rp49.000 Pro, Rp149.000 Business, tema sekali beli dan white-label pada strategi yang ditempel pemilik adalah hipotesis untuk diuji. Model yang saat ini dipilih tetap preview sampel lokal dan Pro Rp47.000/bulan; harga atau batas itu tidak berubah dari dokumen hipotesis tanpa keputusan baru.
+
+## Urutan produk
+
+1. **Fondasi storefront dan WA:** katalog publik stabil, produk/varian mudah ditambah dan diubah, stok manual, keranjang yang membawa detail dengan benar, nomor toko jelas, CTA sesuai cara pesan, dan seller dapat memperbarui dari HP.
+2. **Impor katalog:** mulai dari CSV ekspor spreadsheet dengan pratinjau dan validasi. Pemilik meninjau dan menambah foto; tidak ada ekstraksi diam-diam dari PDF, OCR, Excel binary atau folder foto pada MVP.
+3. **Penawaran interaktif:** produk custom dapat memiliki pertanyaan terstruktur dan aturan estimasi yang pemilik set sendiri. Hasil selalu diberi label estimasi dan tombol meminta konfirmasi melalui WhatsApp; belum menjadi quotation resmi, faktur atau janji kapasitas produksi.
+4. **Analitik seller:** hitung tampilan/klik tindakan secara agregat dan terpisah dari transaksi. Jangan mengumpulkan isi pesan atau nomor pembeli hanya demi metrik.
+5. **Jaringan reseller, domain kustom, tema berbayar dan marketplace area:** riset lanjutan setelah ada toko aktif dan bukti kebutuhan. Jangan menambah setup atau beban operasional sebelum pola penggunaan mendukungnya.
+
+Ukuran keberhasilan paling awal adalah seller dapat menambah dan memperbarui produk sendiri, lalu mengirim link yang tetap sama. Tes kualitatifnya: lima pemilik usaha dapat memasukkan produk pertama dan mengubah ketersediaan tanpa arahan langsung; uji kelanjutan penjualannya memisahkan klik WA dari pesanan yang benar-benar dikonfirmasi.
+
 Seorang florist mengganti harga buket di HP, menutup pesanan Sabtu, lalu membagikan tautan lama. Pembeli memilih ukuran dan tanggal yang masih tersedia. Pesan WhatsApp sudah memuat detail yang biasanya harus ditanyakan admin. Ini contoh untuk diuji, belum menjadi klaim kemampuan aplikasi.
 
 ## Keputusan pemilik

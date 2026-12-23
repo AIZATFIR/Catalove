@@ -149,6 +149,48 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 - Enabling more than one store path does not create ambiguous CTAs; each product has one primary path.
 - A malformed seller contact or checkout URL cannot create a broken buyer action.
 
+## Milestone 3A — Spreadsheet catalog import
+
+**Goal:** let a seller bring an existing product list into Catalove without copying every name and price by hand.
+
+### MVP contract
+
+- Accept CSV exported from Excel or Google Sheets, not binary `.xlsx`, PDF, images or archive files.
+- Read Indonesian and English headings for name, price, category, description and preparation days. Handle UTF-8, quoted commas and comma, semicolon or tab delimiters.
+- Cap each file at 200 KB and 100 data rows. Validate each row and show why invalid rows were skipped.
+- Review imported rows in the existing batch form. Keep text editable; allow photos to be added before or after save. Missing categories stay unassigned and are reported.
+- Keep import local until the seller presses save. Pro API authorization still runs on every product write. Use a stable idempotency ID for each row so retry does not duplicate successful products.
+- Never evaluate spreadsheet formulas, fetch arbitrary URLs or claim that images were imported.
+
+### Exit evidence
+
+- A representative UTF-8 spreadsheet export imports and keeps names, Rupiah prices and descriptions intact.
+- Quoted commas, semicolon delimiters, blank rows, invalid values, duplicate retries, 101 rows, malformed quotes and oversize files produce a clear and bounded result.
+- Seller can edit, remove, add photos and save the reviewed rows on a phone; a failed save preserves edits and retry does not duplicate prior successes.
+
+**Implementation status:** parser, bounded template and file-picker flow are implemented locally. Unit tests cover parsing and validation. Pro-authenticated save, file-picker interaction and mobile browser verification are still open.
+
+## Milestone 3B — Configurable custom quote
+
+**Goal:** handle custom products where the buyer needs to describe a job before the seller can confirm the price.
+
+### Work
+
+1. Validate the job with print, apparel, florist or furniture sellers before deciding a formula model.
+2. Let a seller configure a bounded list of input fields (such as material, print sides, quantity and requested date) and explicit price rules.
+3. Show a transparent estimate with input assumptions and a seller-confirmation notice. Only calculate a deposit when the seller sets it.
+4. Include all inputs and estimate context in a reviewable WhatsApp draft. Keep buyer answers on device until the buyer chooses to send.
+5. Prevent arbitrary formulas, script input, hidden charges, final-price language and claims of production capacity.
+
+### Exit evidence
+
+- Seller can reproduce a known quote case and explain every amount.
+- Changing a field changes only the formula outputs defined by the seller.
+- Buyer sees the estimate disclaimer, checks all details, and explicitly opens the correct seller WhatsApp.
+- A custom quote stays distinct from payment, invoice, confirmed production or order status.
+
+**Status:** specified as the next differentiation hypothesis; no quote engine or pricing rule storage is implemented.
+
 ## Milestone 4 — Responsive structured editor surface
 
 **Goal:** create the comfortable creator flow without reverting to a fragile free-position canvas.

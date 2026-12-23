@@ -1,8 +1,8 @@
 {
-  "version": "0.1",
-  "product_direction": "Easy social catalog link for local sellers: simple private sample preview, quick phone product entry, direct WhatsApp or existing checkout, seller/buyer arrange local fulfillment, and area marketplace remains future opt-in.",
-  "baseline": "b19d036",
-  "status": "draft",
+  "version": "0.2",
+  "product_direction": "Mobile-first editable storefront for social and local sellers: one maintained bio link, products and variants, seller-controlled availability, WhatsApp or external checkout, and no Catalove courier or transaction commission. Private sample preview stays local; real products and public catalogs require Pro Rp47,000/month.",
+  "baseline": "109146a",
+  "status": "implementation",
   "scope": [
     "mandiri",
     "jasa custom"
@@ -170,6 +170,54 @@
       "expected": "Hanya pratinjau privat. Setelah Pro aktif, toko tetap privat hingga pemilik menerbitkan.",
       "priority_proposed": "P0",
       "verification": "belum_diuji"
+    },
+    {
+      "id": "HY-IMPORT",
+      "area": "Spreadsheet import",
+      "scenario": "Import a seller CSV, review names/prices/categories/descriptions, then add product photos and save",
+      "expected": "Accept UTF-8 CSV with Indonesian or English headers, quoted commas and comma/semicolon/tab delimiters; cap at 100 rows and 200 KB; validate each row; show skipped-row reasons; keep imported text in an editable review list; use idempotent request IDs for safe retry.",
+      "priority_proposed": "P1",
+      "verification": "parser_unit_test_passed; CSV_template_and_file_picker_implemented; browser_file_picker_and_authenticated_Pro_save_pending"
+    },
+    {
+      "id": "HY-QUOTE",
+      "area": "Interactive quotation",
+      "scenario": "Buyer selects seller-defined materials, print choices, quantity and deadline for a custom product",
+      "expected": "Seller configures bounded fields and an explicit estimate formula; output shows assumptions, per-unit estimate, total and optional deposit only when seller configured it; every estimate says seller confirmation required and the final WhatsApp draft contains all answers. Never imply confirmed stock, final price, payment, or production capacity.",
+      "priority_proposed": "P1",
+      "verification": "product_opportunity_and_acceptance_spec_written; implementation_pending; validate with print/custom sellers before estimating formulas"
+    },
+    {
+      "id": "HY-ANALYTICS",
+      "area": "Seller analytics",
+      "scenario": "Seller sees which catalog items receive interest and which CTA is used",
+      "expected": "Use low-data aggregated events; separate product views, cart actions and WhatsApp/checkout clicks from seller-confirmed orders; do not store buyer phone numbers or message content for analytics.",
+      "priority_proposed": "P2",
+      "verification": "product_spec_written; implementation_pending; define retention and privacy disclosure before collection"
+    },
+    {
+      "id": "HY-RESELLER",
+      "area": "Reseller network",
+      "scenario": "A producer supplies a current product list and optional pricing/material to authorized resellers",
+      "expected": "Only build after a producer validates access, price override, image rights, update propagation and reseller separation; a producer or distributor is the payer.",
+      "priority_proposed": "P2",
+      "verification": "hypothesis_only; no schema_or_UI"
+    },
+    {
+      "id": "HY-LOCAL-DISCOVERY",
+      "area": "Area discovery",
+      "scenario": "A buyer discovers nearby sellers by area",
+      "expected": "Future opt-in discovery with seller consent, location scope and clear ranking rules; does not change the current direct-link social catalog promise.",
+      "priority_proposed": "P3",
+      "verification": "hypothesis_only; no schema_or_UI"
+    },
+    {
+      "id": "HY-HEALTH",
+      "area": "Preview database health",
+      "scenario": "Open public health route after adding Preview-only Supabase variables",
+      "expected": "Health returns OK only when admin connection can read a published Catalove store; all failures return generic unavailable to visitors and log only a safe failure category/code for operator diagnosis.",
+      "priority_proposed": "P0",
+      "verification": "Preview Supabase variable format and service-role claim checked without printing secrets; health returned 503; safe diagnostic categories implemented; root-cause verification after deploy pending"
     }
   ],
   "pricing": {
@@ -228,5 +276,26 @@
       "storage": "browser_only",
       "pro_monthly_idr": 47000
     }
+  },
+  "strategy": {
+    "source": "Owner strategy in conversation and attached Catalove opportunity notes",
+    "core_job": "Keep a seller’s product catalog current and let interested buyers carry their selections and custom details into the seller’s chosen WhatsApp or checkout path.",
+    "initial_segments": [
+      "Instagram and WhatsApp sellers with changing products, prices, variants, or preorder windows",
+      "Local custom businesses such as bakery, florist, hampers, print, and apparel",
+      "Digital-product sellers who already use an external checkout"
+    ],
+    "boundaries": [
+      "No courier dispatch, delivery promise, or commission on seller transactions",
+      "Clicks are not orders and orders are not revenue until seller-confirmed",
+      "Area marketplace, reseller networks, custom domains, and paid themes stay later and opt-in",
+      "The pasted Free 10-products and Rp49k/Rp149k price table is a hypothesis; the confirmed offer remains private sample preview and Pro Rp47k/month"
+    ],
+    "pilot_success": [
+      "Seller independently adds and edits a product from a phone",
+      "The same shared catalog URL shows the latest published version",
+      "Buyer selection and custom answers remain distinct in the WhatsApp draft",
+      "Seller confirms the first real update was less work than the prior PDF or chat workflow"
+    ]
   }
 }

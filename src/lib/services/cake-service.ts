@@ -658,7 +658,11 @@ export class CakeService {
         throw new Error(data.error || "Produk belum tersimpan.");
       }
       const state = readBrowserStorage();
-      writeBrowserStorage(state.categories, [...state.products, data.product], false);
+      const existingIndex = state.products.findIndex((product) => product.id === data.product.id);
+      const nextProducts = existingIndex < 0
+        ? [...state.products, data.product]
+        : state.products.map((product, index) => index === existingIndex ? data.product : product);
+      writeBrowserStorage(state.categories, nextProducts, false);
       return data.product as Product;
     }
 

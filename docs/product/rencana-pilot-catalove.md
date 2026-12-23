@@ -50,6 +50,8 @@ Uji Catalove sebagai etalase ringan untuk penjualan dari Instagram ke WhatsApp. 
 
 [Usulan pilot penjualan di PRD](prd-hybrid.md#pilot-penjualan) membahas 30 calon pelanggan, target 10 toko berbayar, pengujian harga dan usulan fitur lanjutan. Enam sesi kegunaan bisa diambil dari kelompok yang sama. Pemilik menegaskan pilot memakai preview lokal dan Pro Rp47.000 per bulan. Gunakan kebijakan ini untuk penawaran ke 30 prospek.
 
+Uji hambatan katalog lama secara langsung: minta calon seller membawa CSV yang memang mereka pakai, bukan menyusun data contoh untuk Catalove. Ukur apakah impor dan pemeriksaan daftar lebih cepat daripada input satu per satu. Untuk jasa custom, amati seller menghitung satu order nyata sebelum menawarkan mesin estimasi; jangan mengasumsikan satu formula bisa mewakili semua printer, florist, konveksi atau furniture.
+
 ## Pertanyaan terbuka
 
 - Penyedia mana yang bisa mengaktifkan integrasi QRIS untuk merchant Catalove dan berapa biayanya?
