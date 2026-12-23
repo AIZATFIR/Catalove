@@ -2,12 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 import { formatPrice } from "@/lib/utils/formatters";
 import { useBusinessSettings } from "@/hooks/useBusinessSettings";
+import { getProductDetailPath } from "@/lib/store-routing";
 
 export interface Skiper17CardData {
   id: number | string;
@@ -35,6 +37,7 @@ export function StickyCard002({
   containerClassName,
   imageClassName,
 }: StickyCard002Props) {
+  const pathname = usePathname() || "/";
   const settings = useBusinessSettings();
   const currency = settings.currency_symbol || "Rp";
   const container = useRef<HTMLDivElement>(null);
@@ -151,7 +154,7 @@ export function StickyCard002({
                   </div>
                   {card.slug && (
                     <Link
-                      href={`/product/${card.slug}`}
+                      href={getProductDetailPath(pathname, card.slug)}
                       className="touch-target shrink-0 inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white backdrop-blur-md transition-colors hover:bg-white hover:text-stone-950"
                     >
                       <span>Detail</span>

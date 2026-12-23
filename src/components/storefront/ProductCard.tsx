@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { getProductDetailPath } from "@/lib/store-routing";
 import {
   ArrowLeft,
   ArrowRight,
@@ -296,7 +297,7 @@ export function ProductCard({
           </button>
         ) : (
           <Link
-            href={`/product/${product.slug}`}
+            href={getProductDetailPath(pathname, product.slug)}
             className="block w-full h-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--storefront-accent)]"
             aria-label={product.name}
           >
@@ -523,7 +524,7 @@ export function ProductCard({
         </div>
       ) : (
         <Link
-          href={`/product/${product.slug}`}
+          href={getProductDetailPath(pathname, product.slug)}
           className={`block min-w-0 ${isFlushCard ? "px-3 pb-3 pt-2.5" : "pt-2.5"}`}
         >
           <div className="flex items-baseline justify-between gap-2 min-w-0">

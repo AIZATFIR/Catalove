@@ -27,7 +27,7 @@ import { ProductImage } from "@/components/storefront/ProductImage";
 import { openStorefrontWhatsApp } from "@/components/storefront/PricingSection";
 import { buildCataloveInquiryWhatsAppUrl } from "@/lib/utils/catalove-whatsapp";
 import { buildStoreContactWhatsAppUrl } from "@/lib/utils/store-whatsapp";
-import { isTenantStorefrontPath } from "@/lib/store-routing";
+import { getProductDetailPath, isTenantStorefrontPath } from "@/lib/store-routing";
 import type { Product } from "@/types/catalove";
 
 export default function BioLinkPage() {
@@ -330,7 +330,7 @@ export default function BioLinkPage() {
                     className="group flex flex-col space-y-2.5"
                   >
                     <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-[var(--storefront-surface)]">
-                      <Link href={`/product/${product.slug}`} className="block h-full w-full">
+                      <Link href={getProductDetailPath(pathname, product.slug)} className="block h-full w-full">
                         <ProductImage
                           src={img}
                           alt={product.name}
@@ -362,7 +362,7 @@ export default function BioLinkPage() {
                     <div className="flex flex-1 flex-col justify-between space-y-2">
                       <div>
                         <Link
-                          href={`/product/${product.slug}`}
+                          href={getProductDetailPath(pathname, product.slug)}
                           className="font-serif text-sm font-semibold leading-snug line-clamp-2 text-[var(--storefront-ink)] hover:text-[var(--storefront-accent)]"
                         >
                           {product.name}

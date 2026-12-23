@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { Navbar } from "@/components/storefront/Navbar";
 import { Footer } from "@/components/storefront/Footer";
 import { ProductGallery } from "@/components/storefront/ProductGallery";
@@ -17,10 +17,14 @@ import { ChevronRight, Clock, ShieldCheck, Heart, Tag, ArrowLeft } from "lucide-
 import { Badge } from "@/components/ui/Badge";
 import { safeExternalCheckoutUrl } from "@/lib/utils/external-checkout";
 import { ExternalCheckoutAction } from "@/components/storefront/ExternalCheckoutAction";
+import { getStorefrontCatalogPath, getStorefrontHomePath } from "@/lib/store-routing";
 
 export default function ProductDetailPage() {
   const params = useParams<{ slug: string }>();
   const slug = typeof params?.slug === "string" ? params.slug : "";
+  const pathname = usePathname() || "/";
+  const homePath = getStorefrontHomePath(pathname);
+  const catalogPath = getStorefrontCatalogPath(pathname);
   const settings = useBusinessSettings();
   const { toggleLike, isLiked, getLikeCount } = useCart();
 
@@ -116,14 +120,14 @@ export default function ProductDetailPage() {
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <Link
-              href="/catalog"
+              href={catalogPath}
               className="touch-target inline-flex items-center gap-2 rounded-full bg-[var(--storefront-accent)] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-soft"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Lihat Semua Katalog</span>
             </Link>
             <Link
-              href="/"
+              href={homePath}
               className="touch-target inline-flex items-center gap-2 rounded-full border border-[#DBD0C5] px-6 py-3 text-xs font-bold uppercase tracking-wider text-[#4D3040] dark:border-white/15 dark:text-[#FAF4EE]"
             >
               Kembali ke Beranda
@@ -157,11 +161,11 @@ export default function ProductDetailPage() {
       <main id="main-content" className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-8 sm:py-10 lg:px-12">
         {/* Breadcrumbs */}
         <nav className="flex items-center gap-1.5 text-xs text-cocoa-500 dark:text-[#C5B5A8] mb-6">
-          <Link href="/" className="hover:text-[var(--storefront-accent)]">
+          <Link href={homePath} className="hover:text-[var(--storefront-accent)]">
             Beranda
           </Link>
           <ChevronRight className="w-3.5 h-3.5" />
-          <Link href="/catalog" className="hover:text-[var(--storefront-accent)]">
+          <Link href={catalogPath} className="hover:text-[var(--storefront-accent)]">
             Katalog
           </Link>
           <ChevronRight className="w-3.5 h-3.5" />

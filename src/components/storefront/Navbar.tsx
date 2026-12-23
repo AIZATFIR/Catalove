@@ -72,12 +72,12 @@ export function Navbar({ onOpenQuiz }: NavbarProps) {
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           {isCanvasSandbox && (
             <Link
-              href="/"
-              aria-label="Kembali ke Beranda"
+              href={pathname === "/canvas" ? "/" : "/canvas"}
+              aria-label={pathname === "/canvas" ? "Kembali ke Beranda Catalove" : "Kembali ke katalog preview"}
               className="touch-target shrink-0 inline-flex items-center gap-1.5 rounded-full bg-[var(--storefront-surface)] px-3 py-1.5 text-xs sm:text-sm font-semibold text-[var(--storefront-ink)] hover:brightness-95 transition-all"
             >
               <ArrowLeft className="h-4 w-4" />
-              <span className="hidden sm:inline">Beranda</span>
+              <span className="hidden sm:inline">{pathname === "/canvas" ? "Beranda" : "Katalog"}</span>
             </Link>
           )}
 

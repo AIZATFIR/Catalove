@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { getStoreScopedStorageKey, getStoreSlugFromPath, getStorefrontNavigationLinks, getStorefrontPath, isCanvasSandboxPath, isCataloveShowcaseStoreSlug, isTenantStorefrontPath } from "../src/lib/store-routing";
+import { getProductDetailPath, getStoreScopedStorageKey, getStoreSlugFromPath, getStorefrontCatalogPath, getStorefrontHomePath, getStorefrontNavigationLinks, getStorefrontPath, isCanvasSandboxPath, isCataloveShowcaseStoreSlug, isTenantStorefrontPath } from "../src/lib/store-routing";
 import { getAllowedStorefrontSections, getStorefrontSectionOrder } from "../src/lib/storefront-sections";
 
 assert.equal(getStoreSlugFromPath("/"), "catalove");
@@ -11,6 +11,11 @@ assert.equal(getStoreSlugFromPath("/s/UPPERCASE/product/a"), "catalove");
 assert.equal(getStoreSlugFromPath("/s/../admin"), "catalove");
 assert.equal(getStorefrontPath("/catalog", "toko-kue"), "/s/toko-kue/catalog");
 assert.equal(getStorefrontPath("/catalog", "catalove"), "/catalog");
+assert.equal(getProductDetailPath("/canvas", "buket-sample"), "/canvas/product/buket-sample");
+assert.equal(getProductDetailPath("/s/toko-kue/catalog", "roti-manis"), "/s/toko-kue/product/roti-manis");
+assert.equal(getProductDetailPath("/catalog", "roti-manis"), "/product/roti-manis");
+assert.equal(getStorefrontCatalogPath("/canvas/product/roti-manis"), "/canvas");
+assert.equal(getStorefrontHomePath("/s/toko-kue/product/roti-manis"), "/s/toko-kue");
 assert.equal(isTenantStorefrontPath("/s/toko-kue"), true);
 assert.equal(isTenantStorefrontPath("/s/catalove/catalog"), true);
 assert.equal(isTenantStorefrontPath("/catalog"), false);

@@ -91,6 +91,7 @@ Bima uploads a supported CSV or spreadsheet and optionally maps a folder of phot
 **Description:** The no-account Preview is usable for trying the builder and sample content. It is not a free hosted storefront. Real seller catalog data and a shareable link require active Pro. Real published data is isolated by tenant and only the published snapshot plus referenced media is stored server-side.
 
 - **FR-1 Preview:** A visitor can create and edit a Local Draft without creating an account. It persists on the same device, is clearly marked private, and has export/import backup. There is no public slug or share action in Preview.
+- **FR-1a Local product preview routes:** Product cards, search/recommendation surfaces, related products, and cart item links opened from the sandbox stay under `/canvas/` so the browser reads the `canvas-sandbox` draft. These URLs must not be presented as published or shareable seller links.
 - **FR-2 Pro purchase:** A seller can review the Rp47.000/month offer, service limits, data responsibility, and cancellation/expiry behavior before paying. Prices, user IDs, and entitlements are decided server-side.
 - **FR-3 Activation:** Pro activates only after a signed, idempotent payment-provider event is reconciled with an unexpired server invoice for the authenticated account. Browser redirects or client-supplied status cannot activate Pro.
 - **FR-4 Publish:** An active Pro seller can publish a complete validated snapshot. Failed save/publish keeps the previous public version and exposes retry; draft changes remain local.

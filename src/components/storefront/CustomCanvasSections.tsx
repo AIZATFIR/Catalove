@@ -14,7 +14,7 @@ import { DEFAULT_THEME_CONFIG } from "@/lib/data/universal-presets";
 import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/utils/formatters";
 import { openStorefrontWhatsApp } from "@/components/storefront/PricingSection";
-import { isTenantStorefrontPath } from "@/lib/store-routing";
+import { getProductDetailPath, isTenantStorefrontPath } from "@/lib/store-routing";
 import {
   appendCustomContentBlock,
   isSafeCustomContentUrl,
@@ -176,6 +176,7 @@ export function FeaturedSplitSection({
   products: Product[];
   isCanvasMode?: boolean;
 }) {
+  const pathname = usePathname() || "/";
   const { settings, config, updateConfig } = useSectionConfig("featured_split");
   const { addItem, openCart } = useCart();
   const currency = settings.currency_symbol || "Rp";
@@ -297,7 +298,7 @@ export function FeaturedSplitSection({
             )}
 
             <Link
-              href={`/product/${selected.slug}`}
+              href={getProductDetailPath(pathname, selected.slug)}
               className="touch-target inline-flex items-center rounded-full bg-[var(--storefront-surface)] px-6 py-3.5 text-sm font-semibold text-[var(--storefront-ink)] hover:brightness-95 transition-all"
             >
               Detail
@@ -319,6 +320,7 @@ export function CollectionIndexSection({
   products: Product[];
   isCanvasMode?: boolean;
 }) {
+  const pathname = usePathname() || "/";
   const { settings, config, updateConfig } =
     useSectionConfig("collection_index");
   const { addItem, openCart } = useCart();
@@ -372,7 +374,7 @@ export function CollectionIndexSection({
             >
               <dt className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3 min-w-0">
                 <Link
-                  href={`/product/${product.slug}`}
+                  href={getProductDetailPath(pathname, product.slug)}
                   className="font-serif text-lg sm:text-xl font-medium text-[var(--storefront-ink)] hover:text-[var(--storefront-accent)] transition-colors truncate"
                 >
                   {product.name}

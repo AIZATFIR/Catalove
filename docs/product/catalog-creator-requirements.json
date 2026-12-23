@@ -263,6 +263,7 @@
       "acceptance": [
         "Preview uses sample or local draft data and is visibly private.",
         "Drafts are stored in that browser only and can be exported/imported by the owner.",
+        "Product detail links opened from the local builder remain inside the canvas sandbox and never resolve through a public seller route.",
         "No public slug or share action is exposed before a successful Pro publish.",
         "Only the last validated published snapshot and referenced media are server-side."
       ]

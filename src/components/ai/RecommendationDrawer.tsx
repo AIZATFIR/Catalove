@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import Image from "next/image";
 import {
   X,
@@ -15,6 +16,7 @@ import { Product } from "@/types/bakery";
 import { formatPrice } from "@/lib/utils/formatters";
 import { useBusinessSettings } from "@/hooks/useBusinessSettings";
 import { useCart } from "@/context/CartContext";
+import { getProductDetailPath } from "@/lib/store-routing";
 
 interface RecommendationDrawerProps {
   isOpen: boolean;
@@ -27,6 +29,7 @@ export const RecommendationDrawer: React.FC<RecommendationDrawerProps> = ({
   onClose,
   products,
 }) => {
+  const pathname = usePathname() || "/";
   const settings = useBusinessSettings();
   const { addItem } = useCart();
 
@@ -367,7 +370,7 @@ export const RecommendationDrawer: React.FC<RecommendationDrawerProps> = ({
                           <ShoppingBag className="w-4 h-4" />
                         </button>
                         <Link
-                          href={`/product/${product.slug}`}
+                          href={getProductDetailPath(pathname, product.slug)}
                           onClick={onClose}
                           className="p-2.5 rounded-full border border-stone-200 dark:border-white/15 hover:bg-stone-100 dark:hover:bg-white/10"
                           aria-label={`Lihat ${product.name}`}

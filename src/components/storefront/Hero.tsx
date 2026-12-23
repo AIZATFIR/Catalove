@@ -15,6 +15,7 @@ import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/utils/formatters";
 import { useStorefrontEditorAccess } from "@/hooks/useStorefrontEditorAccess";
 import { PUBLIC_SIGNUP_ENABLED } from "@/lib/auth/signup-policy";
+import { getProductDetailPath } from "@/lib/store-routing";
 
 interface HeroProps {
   products: Product[];
@@ -334,7 +335,7 @@ export function Hero({
                   return (
                     <Link
                       key={p.id}
-                      href={`/product/${p.slug}`}
+                      href={getProductDetailPath(pathname || "/", p.slug)}
                       className="group block min-w-0 text-left space-y-2"
                     >
                       <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-[var(--storefront-surface)]">
@@ -435,7 +436,7 @@ export function Hero({
                 return (
                   <Link
                     key={p.id}
-                    href={`/product/${p.slug}`}
+                    href={getProductDetailPath(pathname || "/", p.slug)}
                     className={`group relative overflow-hidden rounded-xl bg-[var(--storefront-surface)] ${
                       idx === 0
                         ? "row-span-2 aspect-[3/4] sm:aspect-auto"

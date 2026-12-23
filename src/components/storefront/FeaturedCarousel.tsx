@@ -6,12 +6,15 @@ import { ChevronLeft, ChevronRight, ArrowUpRight } from "lucide-react";
 import { Product } from "@/types/bakery";
 import { formatIDR } from "@/lib/utils/formatters";
 import { ProductImage } from "@/components/storefront/ProductImage";
+import { usePathname } from "next/navigation";
+import { getProductDetailPath } from "@/lib/store-routing";
 
 interface FeaturedCarouselProps {
   products: Product[];
 }
 
 export const FeaturedCarousel: React.FC<FeaturedCarouselProps> = ({ products }) => {
+  const pathname = usePathname() || "/";
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ atStart: true, atEnd: false });
 
@@ -128,7 +131,7 @@ export const FeaturedCarousel: React.FC<FeaturedCarouselProps> = ({ products }) 
                 <div className="group flex h-full flex-col border-b border-[#DBD0C5] bg-transparent pb-4 transition-colors duration-300 motion-reduce:transition-none">
                   {/* Image Container */}
                   <Link
-                    href={`/product/${product.slug}`}
+                    href={getProductDetailPath(pathname, product.slug)}
                     className="relative block aspect-[4/3] w-full overflow-hidden bg-[#EADBD3]"
                   >
                     <ProductImage
@@ -166,7 +169,7 @@ export const FeaturedCarousel: React.FC<FeaturedCarouselProps> = ({ products }) 
 
                       {/* Product Name */}
                       <Link
-                        href={`/product/${product.slug}`}
+                        href={getProductDetailPath(pathname, product.slug)}
                         className="line-clamp-2 font-serif text-xl font-semibold text-[#4D3040] transition-colors group-hover:text-[#B8794A]"
                       >
                         {product.name}
@@ -190,7 +193,7 @@ export const FeaturedCarousel: React.FC<FeaturedCarouselProps> = ({ products }) 
                       </div>
 
                       <Link
-                        href={`/product/${product.slug}`}
+                        href={getProductDetailPath(pathname, product.slug)}
                         className="touch-target inline-flex items-center justify-center border border-[#4D3040] px-5 py-2 text-xs font-semibold text-[#4D3040] transition-colors hover:bg-[#4D3040] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cocoa-900 motion-reduce:transition-none"
                       >
                         <span>Lihat kue</span>

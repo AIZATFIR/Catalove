@@ -28,6 +28,9 @@ const TENANT_NAVIGATION_LINKS = [
 ];
 
 export function getStorefrontNavigationLinks(pathname: string) {
+  if (isCanvasSandboxPath(pathname)) {
+    return [{ href: "/canvas", label: "Katalog" }];
+  }
   return isTenantStorefrontPath(pathname)
     ? TENANT_NAVIGATION_LINKS
     : CATALOVE_NAVIGATION_LINKS;
@@ -46,6 +49,22 @@ export function getStorefrontPath(path: string, storeSlug: string): string {
   if (normalizedSlug === DEFAULT_STORE_SLUG) return path;
   if (!/^[a-z0-9](?:[a-z0-9-]{0,48}[a-z0-9])?$/.test(normalizedSlug)) return "/";
   return `/s/${normalizedSlug}${path === "/" ? "" : path}`;
+}
+
+export function getProductDetailPath(pathname: string, productSlug: string): string {
+  const productPath = `/product/${encodeURIComponent(productSlug)}`;
+  if (isCanvasSandboxPath(pathname)) return `/canvas${productPath}`;
+  return getStorefrontPath(productPath, getStoreSlugFromPath(pathname));
+}
+
+export function getStorefrontHomePath(pathname: string): string {
+  if (isCanvasSandboxPath(pathname)) return "/canvas";
+  return getStorefrontPath("/", getStoreSlugFromPath(pathname));
+}
+
+export function getStorefrontCatalogPath(pathname: string): string {
+  if (isCanvasSandboxPath(pathname)) return "/canvas";
+  return getStorefrontPath("/catalog", getStoreSlugFromPath(pathname));
 }
 
 export function getCurrentStoreSlug(): string {

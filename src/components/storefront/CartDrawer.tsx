@@ -24,7 +24,7 @@ import { buildStoreContactWhatsAppUrl } from "@/lib/utils/store-whatsapp";
 import { usePublicOrderIntake } from "@/hooks/usePublicOrderIntake";
 import { getProductOrderPath } from "@/lib/order-paths";
 import type { FulfillmentMethod, Product } from "@/types/catalove";
-import { getStoreSlugFromPath, isCataloveShowcaseStoreSlug } from "@/lib/store-routing";
+import { getProductDetailPath, getStoreSlugFromPath, isCataloveShowcaseStoreSlug } from "@/lib/store-routing";
 import { PUBLIC_SIGNUP_ENABLED } from "@/lib/auth/signup-policy";
 import { useCatalogImageSource } from "@/hooks/useCatalogImageSource";
 
@@ -340,7 +340,7 @@ export function CartDrawer() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-start justify-between gap-2">
                             <Link
-                              href={`/product/${item.product.slug}`}
+                              href={getProductDetailPath(pathname, item.product.slug)}
                               onClick={() => setIsDrawerOpen(false)}
                               className="text-xs font-bold leading-snug hover:underline line-clamp-2"
                             >
@@ -509,7 +509,7 @@ export function CartDrawer() {
                     className="flex gap-3 p-3 rounded-2xl bg-white dark:bg-white/5 border border-stone-200/80 dark:border-white/10"
                   >
                     <Link
-                      href={`/product/${product.slug}`}
+                      href={getProductDetailPath(pathname, product.slug)}
                       onClick={() => setIsDrawerOpen(false)}
                       className="w-20 h-24 rounded-xl overflow-hidden bg-stone-100 shrink-0"
                     >
@@ -525,7 +525,7 @@ export function CartDrawer() {
                       <div>
                         <div className="flex items-start justify-between gap-2">
                           <Link
-                            href={`/product/${product.slug}`}
+                            href={getProductDetailPath(pathname, product.slug)}
                             onClick={() => setIsDrawerOpen(false)}
                             className="text-xs font-bold leading-snug hover:underline line-clamp-2"
                           >
@@ -554,7 +554,7 @@ export function CartDrawer() {
                           + Bag
                         </button>
                         <Link
-                          href={`/product/${product.slug}`}
+                          href={getProductDetailPath(pathname, product.slug)}
                           onClick={() => setIsDrawerOpen(false)}
                           className="p-1.5 rounded-full border border-stone-200 dark:border-white/15 hover:bg-stone-100 dark:hover:bg-white/10"
                         >

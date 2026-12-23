@@ -2,11 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { getProductDetailPath } from "@/lib/store-routing";
 import ScrollExpand from "@/components/react-bits/ScrollExpand";
 import type { Product } from "@/types/bakery";
 import { useBusinessSettings } from "@/hooks/useBusinessSettings";
 
 export function CakeScrollShowcase({ products }: { products: Product[] }) {
+  const pathname = usePathname() || "/";
   const settings = useBusinessSettings();
   const photos = useMemo(
     () =>
@@ -59,7 +62,7 @@ export function CakeScrollShowcase({ products }: { products: Product[] }) {
             Visual penuh yang fokus ke produkmu.
           </p>
           <Link
-            href={`/product/${featured.product.slug}`}
+            href={getProductDetailPath(pathname, featured.product.slug)}
             className="mt-5 inline-flex min-h-11 items-center rounded-full bg-white/20 px-6 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:bg-white hover:text-stone-950"
           >
             {settings.scroll_showcase_button || "Detail"}

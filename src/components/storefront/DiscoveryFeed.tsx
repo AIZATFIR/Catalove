@@ -33,7 +33,7 @@ import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/utils/formatters";
 import { buildProductInquiryWhatsAppUrl } from "@/lib/utils/store-whatsapp";
 import { safeExternalCheckoutUrl } from "@/lib/utils/external-checkout";
-import { getStoreSlugFromPath, isCataloveShowcaseStoreSlug } from "@/lib/store-routing";
+import { getProductDetailPath, getStoreSlugFromPath, isCataloveShowcaseStoreSlug } from "@/lib/store-routing";
 import { getProductCreatePath } from "@/lib/services/catalog-mode";
 import { getProductOrderPath } from "@/lib/order-paths";
 import { ProductCard, type CanvasProductPatch } from "@/components/storefront/ProductCard";
@@ -504,7 +504,7 @@ function TikTokVerticalFeed({
 
   const handleShare = (product: Product) => {
     if (typeof window === "undefined") return;
-    const url = `${window.location.origin}/product/${product.slug}`;
+    const url = `${window.location.origin}${getProductDetailPath(pathname, product.slug)}`;
     navigator.clipboard?.writeText(url);
     setCopiedId(product.id);
     setTimeout(() => setCopiedId(null), 2000);
@@ -832,7 +832,7 @@ function TikTokVerticalFeed({
                         )
                       )}
                       <Link
-                        href={`/product/${product.slug}`}
+                        href={getProductDetailPath(pathname, product.slug)}
                         className="inline-flex items-center justify-center rounded-full bg-white/15 backdrop-blur-md border border-white/25 px-3 py-2 text-xs font-bold text-white hover:bg-white/25"
                       >
                         Detail
@@ -882,7 +882,7 @@ function TikTokVerticalFeed({
                 <span>+ Bag</span>
               </button>
               <Link
-                href={`/product/${activeProduct.slug}`}
+                href={getProductDetailPath(pathname, activeProduct.slug)}
                 className="py-3 px-5 rounded-full border border-stone-300 dark:border-white/20 text-xs font-bold hover:bg-stone-100 dark:hover:bg-white/10"
               >
                 Detail →
@@ -1154,7 +1154,7 @@ function QuickViewModal({
                 )
               )}
               <Link
-                href={`/product/${product.slug}`}
+                href={getProductDetailPath(pathname, product.slug)}
                 onClick={onClose}
                 className="py-2.5 px-4 rounded-full border border-stone-300 dark:border-white/15 text-xs font-bold flex items-center gap-1 hover:bg-stone-100 dark:hover:bg-white/10"
               >
