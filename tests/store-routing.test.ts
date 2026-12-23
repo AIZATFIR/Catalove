@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { getProductDetailPath, getStoreScopedStorageKey, getStoreSlugFromPath, getStorefrontCatalogPath, getStorefrontHomePath, getStorefrontNavigationLinks, getStorefrontPath, isCanvasSandboxPath, isCataloveShowcaseStoreSlug, isTenantStorefrontPath } from "../src/lib/store-routing";
-import { getAllowedStorefrontSections, getStorefrontSectionOrder } from "../src/lib/storefront-sections";
+import { DEFAULT_CATALOVE_HOME_SECTION_ORDER, getAllowedStorefrontSections, getStorefrontSectionOrder } from "../src/lib/storefront-sections";
 
 assert.equal(getStoreSlugFromPath("/"), "catalove");
 assert.equal(getStoreSlugFromPath("/canvas"), "canvas-sandbox");
@@ -36,6 +36,11 @@ assert.deepEqual(
 );
 const allSections = ["hero", "feed", "collection_index", "pricing"] as const;
 const allSectionIds = new Set(allSections);
+assert.deepEqual(
+  DEFAULT_CATALOVE_HOME_SECTION_ORDER,
+  ["hero", "process_steps", "feature_comparison", "feed", "pricing", "faq_minimal", "cta"],
+  "the platform story and workflow should lead before the compact sample catalog"
+);
 assert.deepEqual(
   getStorefrontSectionOrder("/s/toko-kue", ["hero", "pricing", "feed"], allSectionIds, ["hero", "pricing", "feed"]),
   ["hero", "feed"],

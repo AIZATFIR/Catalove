@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {
+  DEFAULT_CANVAS_DRAFT_ORDER,
   addCanvasSection,
   createCanvasHistory,
   getAvailableCanvasSections,
@@ -18,6 +19,12 @@ import {
   updateCanvasSectionOrder,
   setCanvasSectionVisibility,
 } from "../src/lib/canvas-sections";
+
+assert.deepEqual(
+  DEFAULT_CANVAS_DRAFT_ORDER,
+  ["hero", "feed", "process_steps"],
+  "new Canvas drafts start with a usable storefront and clear buyer flow"
+);
 import type { CanvasSectionId } from "../src/types/catalove";
 import { DEFAULT_THEME_CONFIG } from "../src/lib/data/universal-presets";
 

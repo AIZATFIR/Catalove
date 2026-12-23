@@ -9,6 +9,7 @@ import {
   withStoreSlug,
 } from "@/lib/store-routing";
 import { DEFAULT_TENANT_SECTION_ORDER } from "@/lib/storefront-sections";
+import { DEFAULT_CANVAS_DRAFT_ORDER } from "@/lib/canvas-sections";
 
 function getDefaultSettings(storeSlug: string): BusinessSettings {
   if (storeSlug === DEFAULT_STORE_SLUG) return INITIAL_SETTINGS;
@@ -25,8 +26,8 @@ function getDefaultSettings(storeSlug: string): BusinessSettings {
       theme_config: {
         ...INITIAL_SETTINGS.theme_config,
         hero_style: "split_dynamic",
-        section_order: ["hero"],
-        canvas_draft_order: ["hero"],
+        section_order: [...DEFAULT_CANVAS_DRAFT_ORDER],
+        canvas_draft_order: [...DEFAULT_CANVAS_DRAFT_ORDER],
         hidden_sections: [],
       },
     };

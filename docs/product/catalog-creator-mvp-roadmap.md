@@ -182,6 +182,10 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 
 **Custom content element parity (2026-12-23):** the custom-content section now supports a divider alongside text, photo and link blocks. Divider blocks use stable IDs and the same local draft save, reorder, remove, and publish filtering path as other blocks; their preview renderer uses a semantic separator without adding a framed content card. Add controls meet the 44px touch target. Local logic tests cover divider preservation and published output.
 
+**Complete starter catalog follow-up (2026-12-23):** a fresh Canvas draft now begins with Hero, Katalog, and Alur pesan so sellers can see products and the buyer's next step immediately. This replaces the one-Hero-only starter for new drafts and sample profiles; existing saved section orders are preserved. The order is a single shared default used by the editor and sample settings, with regression coverage.
+
+**Platform-first landing hierarchy (2026-12-23):** Catalove's landing page now puts its value, workflow, and seller benefits before one compact demo catalog. Redundant lookbook, carousel, and product showcase sections remain available for a seller to add from Canvas, but no longer lead the product story by default. Pricing, FAQ, and a direct CTA remain in the starter page.
+
 ## Milestone 3B — Configurable custom quote
 
 **Goal:** handle custom products where the buyer needs to describe a job before the seller can confirm the price.

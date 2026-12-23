@@ -12,22 +12,14 @@ import type { CanvasSectionId } from "@/types/catalove";
 import { buildCataloveInquiryWhatsAppUrl, type CatalovePlan } from "@/lib/utils/catalove-whatsapp";
 import { buildStoreContactWhatsAppUrl } from "@/lib/utils/store-whatsapp";
 import { isTenantStorefrontPath } from "@/lib/store-routing";
+import { DEFAULT_CANVAS_DRAFT_ORDER } from "@/lib/canvas-sections";
+import { DEFAULT_CATALOVE_HOME_SECTION_ORDER } from "@/lib/storefront-sections";
 
 export type CatalovePlanId = CatalovePlan;
 
-export const DEFAULT_CANVAS_ORDER: CanvasSectionId[] = ["hero"];
+export const DEFAULT_CANVAS_ORDER: CanvasSectionId[] = [...DEFAULT_CANVAS_DRAFT_ORDER];
 
-export const DEFAULT_SHOWCASE_ORDER: CanvasSectionId[] = [
-  "hero",
-  "lookbook",
-  "showcase",
-  "carousel",
-  "feed",
-  "process_steps",
-  "pricing",
-  "faq_minimal",
-  "cta",
-];
+export const DEFAULT_SHOWCASE_ORDER: CanvasSectionId[] = [...DEFAULT_CATALOVE_HOME_SECTION_ORDER];
 
 export const DEFAULT_SECTION_ORDER: CanvasSectionId[] = DEFAULT_SHOWCASE_ORDER;
 

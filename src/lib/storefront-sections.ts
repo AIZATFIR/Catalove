@@ -8,6 +8,17 @@ export const DEFAULT_TENANT_SECTION_ORDER: CanvasSectionId[] = [
   "collection_index",
 ];
 
+/** Catalove's platform story comes before one compact, usable catalog example. */
+export const DEFAULT_CATALOVE_HOME_SECTION_ORDER: readonly CanvasSectionId[] = [
+  "hero",
+  "process_steps",
+  "feature_comparison",
+  "feed",
+  "pricing",
+  "faq_minimal",
+  "cta",
+];
+
 export function getAllowedStorefrontSections<T extends { id: CanvasSectionId }>(
   pathname: string,
   sections: readonly T[]

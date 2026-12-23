@@ -368,18 +368,44 @@ export function DiscoveryFeed({
         {filteredProducts.length === 0 ? (
           <div className="rounded-3xl bg-[var(--storefront-surface)] py-16 px-4 text-center space-y-3">
             <p className="font-serif text-xl font-medium">
-              Kosong
+              {isLandingPage ? "Contoh katalog belum tampil." : "Belum ada produk yang cocok."}
             </p>
-            <button
-              type="button"
-              onClick={() => {
-                setQuickFilter("all");
-                setSelectedCategoryId("all");
-              }}
-              className="rounded-full bg-[var(--storefront-accent)] px-5 py-2.5 text-sm font-semibold text-white"
-            >
-              Reset
-            </button>
+            <p className="mx-auto max-w-md text-sm text-[var(--storefront-muted)]">
+              {isLandingPage
+                ? "Lihat semua produk contoh di halaman katalog."
+                : "Ubah filter atau kata pilihanmu untuk melihat produk lain."}
+            </p>
+            <div className="flex flex-wrap justify-center gap-3 pt-1">
+              {(quickFilter !== "all" || selectedCategoryId !== "all") && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuickFilter("all");
+                    setSelectedCategoryId("all");
+                  }}
+                  className="min-h-11 rounded-full border border-[var(--storefront-line)] px-5 py-2.5 text-sm font-semibold"
+                >
+                  Hapus filter
+                </button>
+              )}
+              {isLandingPage && (
+                <Link
+                  href="/catalog"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--storefront-accent)] px-5 py-2.5 text-sm font-semibold text-white"
+                >
+                  Lihat katalog contoh <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              )}
+              {isCanvasMode && canEditProductData && !isLandingPage && (
+                <button
+                  type="button"
+                  onClick={handleAddProduct}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--storefront-accent)] px-5 py-2.5 text-sm font-semibold text-white"
+                >
+                  <Plus className="h-4 w-4" aria-hidden="true" /> Tambah produk
+                </button>
+              )}
+            </div>
           </div>
         ) : viewMode === "tiktok" ? (
           /* TIKTOK / REELS FULLSCREEN VERTICAL SNAP FEED */

@@ -2,6 +2,13 @@ import type { CanvasSectionId, ThemeConfig } from "@/types/catalove";
 
 export type CanvasSectionEdit = "add" | "remove" | "move-up" | "move-down";
 
+/** Small, complete starter catalog: brand intro, products, and the buying process. */
+export const DEFAULT_CANVAS_DRAFT_ORDER: readonly CanvasSectionId[] = [
+  "hero",
+  "feed",
+  "process_steps",
+];
+
 export function normalizeCanvasSections(
   order: readonly CanvasSectionId[] | undefined,
   validIds: ReadonlySet<CanvasSectionId>,
