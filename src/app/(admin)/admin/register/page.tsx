@@ -3,12 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, MessageCircle, Store } from "lucide-react";
+import { ArrowRight, Store } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { authService } from "@/lib/services/auth-service";
 import { TurnstileField } from "@/components/auth/TurnstileField";
 import { PUBLIC_SIGNUP_ENABLED, TURNSTILE_CAPTCHA_ENABLED } from "@/lib/auth/signup-policy";
-import { buildCataloveInquiryWhatsAppUrl } from "@/lib/utils/catalove-whatsapp";
 
 function makeSlug(value: string) {
   return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
@@ -68,20 +67,20 @@ export default function RegisterStorePage() {
           <div className="w-14 h-14 rounded-full bg-butter-500 border border-butter-600 flex items-center justify-center text-cocoa-900 mx-auto shadow-soft">
             <Store className="w-7 h-7 text-caramel-800" />
           </div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-cocoa-950 dark:text-white">Mulai katalog tokomu</h1>
-          <p className="text-sm text-cocoa-600 dark:text-stone-300">Buat satu katalog Free hingga 25 produk dan 50 foto (100 MiB). Ini masih preview: isi dengan data contoh dulu dan jangan gunakan untuk menerima order penting sebelum layanan server produksi dan pemulihan data siap.</p>
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-cocoa-950 dark:text-white">Coba bikin katalog</h1>
+          <p className="text-sm text-cocoa-600 dark:text-stone-300">Mulai tanpa akun dengan produk contoh. Draft disimpan di browser ini. Produk nyata dan tautan publik memerlukan Pro; pembelian Pro belum dibuka.</p>
         </div>
 
         {!PUBLIC_SIGNUP_ENABLED ? (
           <div role="status" className="rounded-2xl border border-caramel-200 bg-vanilla-50 p-4 text-sm text-cocoa-800 dark:border-white/10 dark:bg-stone-900 dark:text-stone-200">
-            Pendaftaran katalog baru belum dibuka. Kami sedang menyiapkan perlindungan akun dan layanan penyimpanan. Kamu tetap bisa menjelajahi demo tanpa membuat akun.
+            Preview desain tersedia tanpa akun. Katalog produksi, akun penjual, dan pembayaran Pro belum dibuka karena layanan database dan pembayaran belum siap.
             <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-              <Link href="/catalog" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-caramel-300 bg-white px-4 py-2 text-sm font-semibold text-cocoa-900 transition-colors hover:border-caramel-600 dark:border-white/15 dark:bg-stone-800 dark:text-white">
-                Lihat demo katalog <ArrowRight className="h-4 w-4" />
+              <Link href="/canvas" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-caramel-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-caramel-800">
+                Coba editor katalog <ArrowRight className="h-4 w-4" />
               </Link>
-              <a href={buildCataloveInquiryWhatsAppUrl()} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-caramel-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-caramel-800">
-                Tanya lewat WhatsApp <MessageCircle className="h-4 w-4" />
-              </a>
+              <Link href="/catalog" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-caramel-300 bg-white px-5 py-3 text-sm font-semibold text-cocoa-900 transition-colors hover:border-caramel-600 dark:border-white/15 dark:bg-stone-800 dark:text-white">
+                Lihat contoh katalog
+              </Link>
             </div>
           </div>
         ) : confirmationSent ? (
@@ -121,7 +120,7 @@ export default function RegisterStorePage() {
               <TurnstileField key={captchaRevision} onTokenChange={setCaptchaToken} />
             )}
             <p className="text-[11px] leading-relaxed text-cocoa-500 dark:text-stone-400">
-              Akun Free tidak dikenakan tagihan otomatis. Belum ada pembayaran langsung di website. Untuk paket berbayar, kami kirim penawaran tertulis termasuk biaya server/domain dan periode tagihannya; pengerjaan hanya dimulai setelah kamu menyetujuinya. Baca <Link href="/privacy" className="font-semibold underline underline-offset-2">Kebijakan Privasi</Link>.
+              Saat ini belum ada akun penjual, checkout, atau tagihan di website. Pro direncanakan Rp47.000 per bulan; pembelian baru dibuka setelah login, verifikasi pembayaran, database, dan aturan layanan siap. Baca <Link href="/privacy" className="font-semibold underline underline-offset-2">Kebijakan Privasi</Link>.
             </p>
             {error && <p role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-800 dark:border-rose-900/40 dark:bg-rose-950/30 dark:text-rose-200">{error}</p>}
             <Button type="submit" isLoading={loading} className="w-full py-3.5 gap-2 text-sm shadow-warm">

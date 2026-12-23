@@ -13,25 +13,25 @@ export default function PrivacyPage() {
       <Link href="/" className="text-sm font-semibold text-[var(--storefront-accent)]">← Kembali ke Catalove</Link>
       <p className="mt-10 text-xs font-bold uppercase tracking-[0.18em] text-stone-500">Privasi</p>
       <h1 className="mt-3 font-serif text-4xl font-semibold sm:text-5xl">Kebijakan Privasi</h1>
-      <p className="mt-4 text-sm text-stone-500">Terakhir diperbarui: 28 November 2026</p>
+      <p className="mt-4 text-sm text-stone-500">Terakhir diperbarui: 23 Desember 2026</p>
 
       <aside className="mt-8 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm leading-6 text-amber-950 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-100">
         <h2 className="font-bold">Preview Catalove</h2>
-        <p className="mt-1">Catalove masih preview dan belum untuk pesanan atau data pelanggan sungguhan. Jika kamu mendaftar dan menyimpan katalog, data akun serta katalog dikirim ke project Supabase khusus Catalove pada paket Free; project dapat dipause setelah tidak aktif dan tidak memiliki backup otomatis. Mode demo lokal dapat menyimpan sebagian perubahan hanya di browser ini. Jangan masukkan alamat, nomor WhatsApp, atau catatan milik pembeli sungguhan.</p>
+        <p className="mt-1">Catalove masih preview. Deployment Vercel yang tersedia saat ini belum memiliki koneksi database atau autentikasi penjual; jangan gunakan untuk pesanan atau data pelanggan sungguhan. Perubahan di editor contoh tersimpan di browser dan perangkat ini saja. Catalove tidak memiliki salinan pemulihan untuk draft lokal. Menghapus data situs browser dapat menghapus draft.</p>
       </aside>
 
       <div className="mt-10 space-y-8 text-sm leading-7 text-stone-700 dark:text-stone-300">
         <section>
           <h2 className="font-bold text-stone-900 dark:text-white">Data yang digunakan</h2>
-          <p>Pendaftaran pengelola menggunakan alamat email, kata sandi yang diproses oleh Supabase Auth, nama brand, dan alamat katalog. Pengelola juga dapat menyimpan nama produk, harga, varian, status kesiapan dan waktu persiapan, foto, nomor WhatsApp toko, dan pengaturan tampilan. Foto produk di katalog bersifat publik. Formulir permintaan order dapat meminta nama, nomor WhatsApp, produk dan jumlah, tanggal, metode pemenuhan, alamat, serta catatan. Catalove belum menghitung atau mengurangi jumlah stok unit secara otomatis; penjual mengonfirmasi stok aktual. Jangan gunakan form order demo untuk pembeli sungguhan.</p>
+          <p>Preview saat ini tidak membuka pendaftaran penjual dan tidak menyimpan katalog ke database Catalove. Draft editor contoh dapat berisi tema, urutan bagian, produk demo, dan perubahan produk yang kamu buat; data itu disimpan lokal oleh browser ini. Jangan masukkan kontak, alamat, atau catatan pelanggan. Jika fitur akun dan katalog terbit dibuka kelak, data yang diminta, penyimpanan, akses, dan batas layanan akan dijelaskan kembali sebelum kamu menggunakannya.</p>
         </section>
         <section>
           <h2 className="font-bold text-stone-900 dark:text-white">Pengelolaan data pesanan</h2>
-          <p>Permintaan order pada layanan terhubung dapat disimpan di database sebelum pembeli memilih untuk membuka dan mengirim pesan WhatsApp. Pengelola toko bertanggung jawab atas kebenaran produk, harga, ketersediaan, konfirmasi, pembayaran, dan pemenuhan. Catalove mengoperasikan perangkat lunak dan dapat mengakses data seperlunya untuk keamanan dan dukungan; peran hukum setiap pihak harus dituangkan dalam ketentuan layanan sebelum pilot. Data kontak order tidak digunakan untuk iklan Catalove.</p>
+          <p>Preview ini bukan kanal penerimaan pesanan pelanggan dan tidak menyimpan pesanan toko di database Catalove. Tautan WhatsApp, bila dipakai, berpindah ke WhatsApp; pesan baru terkirim hanya jika pengunjung menekan tombol kirim di WhatsApp. Jangan gunakan contoh untuk transaksi sungguhan.</p>
         </section>
         <section>
           <h2 className="font-bold text-stone-900 dark:text-white">Penyedia layanan</h2>
-          <p>Situs publik dan preview saat ini di-host di Vercel; Supabase digunakan untuk autentikasi, database, dan foto katalog. Project Supabase Catalove untuk preview berada di Singapura (ap-southeast-1). Jika verifikasi CAPTCHA diaktifkan pada formulir akun, Cloudflare Turnstile memproses verifikasi browser dan Supabase Auth menerima tokennya. Layanan produksi katalog klien di Cloud Run Jakarta belum dikonfigurasi dan belum dibuka. Supabase Free tidak menyediakan backup otomatis dan dapat dipause setelah periode tidak aktif. Saat membuka tautan WhatsApp, kamu berpindah ke layanan WhatsApp dan tunduk pada kebijakan layanan tersebut. Sebelum produksi, pemrosesan lintas negara, perlindungan, dan kontrak penyedia akan ditinjau; detail provider dan lokasi akan diperbarui. Jangan kirim data pembeli sungguhan melalui preview.</p>
+          <p>Situs preview di-host di Vercel. Koneksi Supabase untuk akun, database, dan media belum dikonfigurasi pada deployment ini. Verifikasi Cloudflare Turnstile belum diaktifkan; jika nanti diaktifkan pada formulir akun, penyedia tersebut memproses token verifikasi browser. Saat membuka tautan WhatsApp, kamu berpindah ke layanan WhatsApp dan tunduk pada kebijakan layanan tersebut. Sebelum akun atau katalog produksi dibuka, Catalove akan memperbarui informasi penyedia, data yang diproses, lokasi pemrosesan, dan ketentuan layanan.</p>
         </section>
         <section>
           <h2 className="font-bold text-stone-900 dark:text-white">Saran AI dari foto</h2>
@@ -39,11 +39,11 @@ export default function PrivacyPage() {
         </section>
         <section>
           <h2 className="font-bold text-stone-900 dark:text-white">Penyimpanan dan permintaan data</h2>
-          <p>Jadwal retensi dan penghapusan data layanan klien belum ditetapkan; karena itu, jangan kirim data pembeli sungguhan lewat preview. Untuk akses, koreksi, atau penghapusan akun/data preview, hubungi Catalove lewat halaman <Link className="font-semibold text-[var(--storefront-accent)] underline" href="/contact">Kontak</Link>. Untuk data order toko, hubungi pengelola toko. Preferensi dan katalog demo tersimpan di browser dan dapat dihapus dengan membersihkan data situs.</p>
+          <p>Draft lokal bertahan sampai dihapus oleh pengguna atau data situs browser dibersihkan; Catalove tidak dapat memulihkannya dari server. Fitur akun dan permintaan akses atau penghapusan data akun belum tersedia. Preferensi serta katalog demo dapat dihapus dengan membersihkan data situs pada browser ini.</p>
         </section>
         <section>
           <h2 className="font-bold text-stone-900 dark:text-white">Pembayaran</h2>
-          <p>Belum ada checkout atau pembayaran paket Catalove di website. Tanya paket lewat WhatsApp; kami harus mengirim rincian harga, periode tagihan, dan biaya server/domain secara tertulis sebelum pengerjaan atau pembayaran. Catalove tidak meminta detail kartu. Pembayaran pesanan pelanggan diatur langsung oleh masing-masing toko.</p>
+          <p>Belum ada checkout atau pembayaran Catalove di website. Pro direncanakan Rp47.000 per bulan untuk produk nyata dan publikasi katalog, tetapi pembelian belum tersedia. Jangan mengirim pembayaran sebelum Catalove menyediakan alur resmi yang menampilkan harga, periode, syarat layanan, dan konfirmasi pembayaran. Pembayaran untuk produk penjual tidak diproses oleh preview Catalove.</p>
         </section>
         <section>
           <h2 className="font-bold text-stone-900 dark:text-white">Hubungi kami</h2>

@@ -74,12 +74,12 @@ assert.match(cart, /Checkout mencatat nama, nomor WhatsApp/);
 assert.match(orderForm, /href=\{PUBLIC_SIGNUP_ENABLED \? "\/admin\/register" : "\/catalog"\}/);
 assert.match(orderForm, /PUBLIC_SIGNUP_ENABLED \? "Buat katalog gratis" : "Lihat demo katalog"/);
 assert.match(privacy, /Preview Catalove/);
-assert.match(privacy, /Jangan masukkan alamat, nomor WhatsApp, atau catatan milik pembeli sungguhan/i);
-assert.match(privacy, /paket Free/i);
+assert.match(privacy, /jangan gunakan untuk pesanan atau data pelanggan sungguhan/i);
+assert.match(privacy, /draft lokal/i);
 assert.match(privacy, /Supabase/);
-assert.match(privacy, /Cloud Run Jakarta belum dikonfigurasi/);
-assert.match(privacy, /status kesiapan dan waktu persiapan/i);
-assert.match(privacy, /belum menghitung atau mengurangi jumlah stok unit secara otomatis/i);
+assert.match(privacy, /koneksi Supabase.*belum dikonfigurasi pada deployment ini/i);
+assert.doesNotMatch(privacy, /project Supabase Catalove untuk preview berada di Singapura/i);
+assert.doesNotMatch(privacy, /paket Free/i);
 assert.doesNotMatch(privacy, /variasi, stok, foto/i);
 assert.match(adminDashboard, /Atur ketersediaan &amp; tanggal/);
 
