@@ -8,6 +8,7 @@ import { Skiper19 } from "@/components/ui/skiper-ui/skiper19";
 export function StorefrontMotion({ children }: { children: React.ReactNode }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+  const showScrollFlourish = pathname !== "/" && !pathname.startsWith("/canvas") && !pathname.startsWith("/admin");
 
   useGSAP(() => {
     const media = gsap.matchMedia();
@@ -97,7 +98,7 @@ export function StorefrontMotion({ children }: { children: React.ReactNode }) {
     <div ref={rootRef} className="storefront-editorial">
       <div id="smooth-wrapper">
         <div id="smooth-content" className="relative">
-          {pathname !== "/" && <Skiper19 />}
+          {showScrollFlourish && <Skiper19 />}
           <div className="relative z-[2]">{children}</div>
         </div>
       </div>

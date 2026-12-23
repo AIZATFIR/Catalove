@@ -73,6 +73,8 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 
 **Section settings draft boundary follow-up (2026-12-23):** the shared inspector helper now reads Canvas draft settings while editing, merges section config patches without discarding other sections/theme values, and writes tenant Canvas changes to browser-local draft storage. Outside Canvas Mode, the existing business settings writer remains in use. Tests cover merge preservation and the tenant Canvas/non-Canvas/sandbox writer boundary. Commit `f7e6fc6` is pushed and its Vercel Preview is Ready; the branch alias redirects through SSO. Runtime tenant publishing and multi-device visibility still require the unavailable Supabase deployment and must not be inferred from these local tests.
 
+**Quick product entry and mobile editor follow-up (2026-12-23):** removed the scroll-drawn flourish from `/canvas` and `/admin` so it cannot cross editor controls. On a 390×844 mobile viewport, the product form was observed without the overlaid line. Product photo selection now enforces the displayed 10-photo maximum for gallery files and HTTPS URLs; URL input rejects non-HTTPS schemes. Unit coverage verifies capacity, overflow, URL protocol and form validation. Full mobile file-picker/upload/save remains open; the local browser has no real seller publish path.
+
 **2026-12-23 release correction:** free use is a private sample-only preview with local draft; real products and sharing require active Pro at Rp47.000/month. Do not replace this with a free public 10-product plan. Public client catalogs cannot be claimed live while Supabase is inactive or QRIS merchant/webhook configuration is incomplete.
 
 ## Milestone 1 — Catalog document and section registry

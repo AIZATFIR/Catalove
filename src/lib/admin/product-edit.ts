@@ -1,5 +1,22 @@
 import type { ProductSpec, WorkflowMode } from "@/types/catalove";
 
+export const MAX_PRODUCT_IMAGES = 10;
+
+export function getProductImageCapacity(currentCount: number, incomingCount: number) {
+  const remaining = Math.max(0, MAX_PRODUCT_IMAGES - Math.max(0, currentCount));
+  const accepted = Math.min(Math.max(0, incomingCount), remaining);
+  return { accepted, rejected: Math.max(0, incomingCount - accepted), remaining };
+}
+
+export function safeProductImageUrl(value: string): string | null {
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === "https:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 export const PRODUCT_ORDER_PATH_OPTIONS: ReadonlyArray<{
   value: WorkflowMode;
   label: string;
@@ -44,6 +61,9 @@ export function validateProductFormInput(input: {
   }
   if (input.imageCount < 1) {
     return { valid: false, error: "Minimal harus ada 1 foto produk." };
+  }
+  if (input.imageCount > MAX_PRODUCT_IMAGES) {
+    return { valid: false, error: `Maksimal ${MAX_PRODUCT_IMAGES} foto per produk.` };
   }
   return { valid: true };
 }

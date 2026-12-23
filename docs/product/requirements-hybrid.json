@@ -25,7 +25,7 @@
       "scenario": "Add a product from a phone with photo, name, price and buyer path; optionally open more details",
       "expected": "The core task is short and obvious, optional variants/custom fields remain available, failed saves retain inputs, and no unrequested courier/marketplace step is added.",
       "priority_proposed": "P0",
-      "verification": "source_tests_and_build_passed; desktop_add_edit_reload_observed; mobile_flow_pending"
+      "verification": "source_tests_and_build_passed; desktop_add_edit_reload_observed; mobile_editor_visual_and_photo_limits_unit_tested; mobile_file_upload_save_pending"
     },
     {
       "id": "HY-TRY",

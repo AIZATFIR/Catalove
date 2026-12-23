@@ -29,7 +29,10 @@ import { discardUnattachedStoreImage } from "@/lib/services/store-media-client";
 import { ExternalCheckoutUrlField } from "@/components/admin/ExternalCheckoutUrlField";
 import {
   buildProductEditPayload,
+  getProductImageCapacity,
+  MAX_PRODUCT_IMAGES,
   PRODUCT_ORDER_PATH_OPTIONS,
+  safeProductImageUrl,
   validateProductFormInput,
 } from "@/lib/admin/product-edit";
 import { flushBusinessSettings, readBusinessSettings, saveBusinessSettings } from "@/lib/business-settings";
@@ -156,18 +159,21 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
   const handleAddImageUrl = () => {
     const trimmed = imageUrlInput.trim();
     if (!trimmed) return;
-    try {
-      new URL(trimmed);
-    } catch {
-      setFeedbackMessage("URL foto tidak valid. Pastikan diawali https://");
+    if (images.length >= MAX_PRODUCT_IMAGES) {
+      setFeedbackMessage(`Maksimal ${MAX_PRODUCT_IMAGES} foto per produk.`);
+      return;
+    }
+    const safeUrl = safeProductImageUrl(trimmed);
+    if (!safeUrl) {
+      setFeedbackMessage("Gunakan URL foto HTTPS yang valid.");
       return;
     }
 
     const newItem: UploadedImageItem = {
       id: `url-${Date.now()}`,
-      previewUrl: trimmed,
-      uploadedUrl: trimmed,
-      storagePath: trimmed,
+      previewUrl: safeUrl,
+      uploadedUrl: safeUrl,
+      storagePath: safeUrl,
       isPrimary: images.length === 0,
       status: "success",
     };
@@ -180,8 +186,14 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
     const files = Array.from(e.target.files);
+    const capacity = getProductImageCapacity(images.length, files.length);
+    if (capacity.accepted === 0) {
+      setFeedbackMessage(`Maksimal ${MAX_PRODUCT_IMAGES} foto per produk.`);
+      e.currentTarget.value = "";
+      return;
+    }
 
-    const newItems: UploadedImageItem[] = files.map((file, idx) => ({
+    const newItems: UploadedImageItem[] = files.slice(0, capacity.accepted).map((file, idx) => ({
       id: `upload-${Date.now()}-${idx}`,
       file,
       previewUrl: URL.createObjectURL(file),
@@ -190,6 +202,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
     }));
 
     setImages((prev) => [...prev, ...newItems]);
+    setFeedbackMessage(capacity.rejected ? `Ditambahkan ${capacity.accepted} foto. Maksimal ${MAX_PRODUCT_IMAGES} foto per produk.` : "");
     e.currentTarget.value = "";
 
   };
@@ -497,7 +510,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
             Tambah foto
           </span>
           <span className="text-[11px] text-cocoa-500 dark:text-[#C5B5A8] mt-1">
-            Pilih dari galeri atau kamera · hingga 10 foto
+            Pilih dari galeri atau kamera · maksimal {MAX_PRODUCT_IMAGES} foto
           </span>
           <input
             type="file"
@@ -514,7 +527,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
             type="url"
             value={imageUrlInput}
             onChange={(e) => setImageUrlInput(e.target.value)}
-            placeholder="Atau tempel URL foto produk (https://...)"
+            placeholder="Tempel URL foto HTTPS (opsional)"
             className="flex-1 px-3.5 py-2 rounded-xl bg-vanilla-50 dark:bg-[#2C2421] border border-caramel-300 dark:border-white/15 text-xs text-cocoa-900 dark:text-stone-100 focus:outline-none focus:border-caramel-600"
           />
           <button

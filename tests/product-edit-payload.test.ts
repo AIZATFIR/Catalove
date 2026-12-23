@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import {
   buildProductEditPayload,
+  getProductImageCapacity,
+  MAX_PRODUCT_IMAGES,
   PRODUCT_ORDER_PATH_OPTIONS,
+  safeProductImageUrl,
   validateProductFormInput,
 } from "../src/lib/admin/product-edit";
 
@@ -57,6 +60,15 @@ assert.deepEqual(
 assert.deepEqual(
   validateProductFormInput({ name: "Paket Hampers", basePrice: 50000, imageCount: 0 }),
   { valid: false, error: "Minimal harus ada 1 foto produk." }
+);
+assert.deepEqual(getProductImageCapacity(8, 4), { accepted: 2, rejected: 2, remaining: 2 });
+assert.deepEqual(getProductImageCapacity(10, 1), { accepted: 0, rejected: 1, remaining: 0 });
+assert.equal(safeProductImageUrl("https://images.example/item.jpg"), "https://images.example/item.jpg");
+assert.equal(safeProductImageUrl("http://images.example/item.jpg"), null);
+assert.equal(safeProductImageUrl("javascript:alert(1)"), null);
+assert.deepEqual(
+  validateProductFormInput({ name: "Paket Hampers", basePrice: 50000, imageCount: MAX_PRODUCT_IMAGES + 1 }),
+  { valid: false, error: `Maksimal ${MAX_PRODUCT_IMAGES} foto per produk.` }
 );
 assert.deepEqual(
   validateProductFormInput({ name: "Paket Hampers", basePrice: 50000, imageCount: 1 }),
