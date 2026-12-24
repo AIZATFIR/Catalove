@@ -249,6 +249,8 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 
 **Quote handoff breakdown (2026-12-24):** the inquiry WhatsApp draft now includes the same quantity × estimated unit price = total calculation shown on the product page, plus selected option surcharges and the applicable quantity tier. Incomplete required answers produce no estimate breakdown. Deterministic tests cover the 150-piece example, tier/add-on details, and the incomplete-input case. Live seller WhatsApp remains gated by the inactive Supabase project.
 
+**Mobile catalog and custom-block check (2026-12-24):** a real Chromium run of `/canvas` showed product names squeezed beside long price labels in two-column cards. Cards now stack name and price below `sm`, while desktop retains the side-by-side row. At 390px the six demo product names and prices are fully legible; 360px custom-block editing stays within viewport width. Added a Kustom section, added and edited a text block, and confirmed it survived reload with no browser errors. Product-card checks at 390px and 1440px both reported `scrollWidth === innerWidth`. This verifies the local Canvas UI only; authenticated seller publish and physical phones remain unverified.
+
 ## Milestone 4 — Responsive structured editor surface
 
 **Goal:** create the comfortable creator flow without reverting to a fragile free-position canvas.

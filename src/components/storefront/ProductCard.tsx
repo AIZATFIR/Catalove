@@ -542,11 +542,11 @@ export function ProductCard({
           href={getProductDetailPath(pathname, product.slug)}
           className={`block min-w-0 ${isFlushCard ? "px-3 pb-3 pt-2.5" : "pt-2.5"}`}
         >
-          <div className="flex items-baseline justify-between gap-2 min-w-0">
-            <h3 className="min-w-0 font-serif text-sm sm:text-base font-medium leading-snug text-[var(--storefront-ink)] transition-colors group-hover:text-[var(--storefront-accent)] line-clamp-1">
+          <div className="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
+            <h3 className="min-w-0 font-serif text-sm sm:text-base font-medium leading-snug text-[var(--storefront-ink)] transition-colors group-hover:text-[var(--storefront-accent)] line-clamp-2 sm:line-clamp-1">
               {product.name}
             </h3>
-            <span className="shrink-0 text-xs sm:text-sm font-semibold tabular-nums text-[var(--storefront-ink)]">
+            <span className="max-w-full text-xs sm:shrink-0 sm:text-right sm:text-sm font-semibold tabular-nums leading-tight text-[var(--storefront-ink)]">
               {formatProductPrice(product.price_mode, product.base_price, currency, Boolean(product.variants?.length))}
             </span>
           </div>
