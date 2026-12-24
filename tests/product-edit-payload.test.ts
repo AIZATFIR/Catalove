@@ -3,6 +3,7 @@ import {
   buildProductEditPayload,
   getProductFormFieldErrors,
   getProductImageCapacity,
+  getProductOrderPathOptions,
   MAX_PRODUCT_IMAGES,
   parseProductLabels,
   PRODUCT_ORDER_PATH_OPTIONS,
@@ -64,6 +65,16 @@ assert.deepEqual(parseProductLabels(""), [], "empty product labels must not crea
 assert.deepEqual(parseProductLabels(" Handmade, Custom, "), ["Handmade", "Custom"]);
 
 assert.equal(PRODUCT_ORDER_PATH_OPTIONS.length, 4, "all 4 canonical order paths are exposed to create and edit forms");
+assert.deepEqual(
+  getProductOrderPathOptions(["whatsapp_direct", "cart_checkout"]).map((option) => option.value),
+  ["whatsapp_direct", "cart_checkout"],
+  "product form only offers the store's enabled order paths"
+);
+assert.deepEqual(
+  getProductOrderPathOptions(["whatsapp_direct"], "quote").map((option) => option.value),
+  ["whatsapp_direct", "inquiry_only"],
+  "quote pricing adds its required inquiry handoff while preserving enabled store paths"
+);
 assert.deepEqual(
   validateProductFormInput({ name: "   ", basePrice: 25000, imageCount: 1 }),
   { valid: false, error: "Nama produk wajib diisi." }

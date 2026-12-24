@@ -208,6 +208,8 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 
 **Product entry refinement (2026-12-29):** kept gallery upload as the main photo action and moved paste-by-URL into a secondary disclosure. Form feedback now distinguishes errors from successful draft recovery/save and AI suggestions, with matching accessible alert/status semantics. Full test suite, TypeScript, lint (0 errors; 72 existing warnings), and production build passed. Commit `e4bdeba` is pushed to `catalove/hybrid-preview`; Vercel reports a new Ready Preview at `https://catalove-8un5ha2tr-zafirs-projects-5b3c6ef2.vercel.app`. Browser seller-form verification remains gated by the Pro route and inactive Supabase; this change is verified in code/build, not an authenticated seller journey.
 
+**Product order-path alignment:** create/edit now show only the store-enabled order paths, while quote-priced products also expose the inquiry path they require and explain that it will be enabled for the store. Coverage checks both filtering and quote behavior. Full test suite, TypeScript, and production build pass; authenticated seller UI remains unverified until Pro access and Supabase are available.
+
 **Environment check (2026-12-29):** Vercel Preview variables exist and the configured Supabase hostname matches `vrugrxcajlkhsvmnayfc.supabase.co`; no values were printed. Supabase CLI confirms the Catalove project is `INACTIVE`, so live migration status and rate limiting cannot be verified or changed yet. The isolated PostgreSQL migration suite now includes the rate-limit migration and its RLS, function privilege, input validation, and cap assertions; local execution passed.
 
 ## Milestone 3B — Configurable custom quote

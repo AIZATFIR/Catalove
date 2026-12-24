@@ -48,6 +48,17 @@ export const PRODUCT_ORDER_PATH_OPTIONS: ReadonlyArray<{
   },
 ];
 
+export function getProductOrderPathOptions(
+  enabledPaths: readonly WorkflowMode[],
+  priceMode: ProductPriceMode = "fixed"
+) {
+  const eligible = new Set(enabledPaths);
+  // Quote products always need an inquiry handoff. The product form enables this
+  // reusable path when the seller chooses quote pricing, then persists it with the product.
+  if (priceMode === "quote") eligible.add("inquiry_only");
+  return PRODUCT_ORDER_PATH_OPTIONS.filter((option) => eligible.has(option.value));
+}
+
 export type ProductFormField = "name" | "price" | "images";
 export type ProductFormFieldErrors = Partial<Record<ProductFormField, string>>;
 

@@ -43,14 +43,14 @@ import {
   buildProductEditPayload,
   getProductFormFieldErrors,
   getProductImageCapacity,
+  getProductOrderPathOptions,
   MAX_PRODUCT_IMAGES,
   parseProductLabels,
-  PRODUCT_ORDER_PATH_OPTIONS,
   type ProductFormFieldErrors,
   safeProductImageUrl,
 } from "@/lib/admin/product-edit";
 import { flushBusinessSettings, readBusinessSettings, saveBusinessSettings } from "@/lib/business-settings";
-import { assignProductOrderPath, getProductOrderPath } from "@/lib/order-paths";
+import { assignProductOrderPath, getEnabledOrderPaths, getProductOrderPath } from "@/lib/order-paths";
 import { usePathname } from "next/navigation";
 import { isCanvasSandboxPath } from "@/lib/store-routing";
 import { deleteLocalCatalogMedia, saveLocalCatalogMedia } from "@/lib/admin/local-catalog-media";
@@ -91,6 +91,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
   const [description, setDescription] = useState("");
   const [basePrice, setBasePrice] = useState<number>(0);
   const [priceMode, setPriceMode] = useState<ProductPriceMode>("fixed");
+  const availableOrderPaths = getProductOrderPathOptions(getEnabledOrderPaths(settings), priceMode);
   const [compareAtPrice, setCompareAtPrice] = useState<string>("");
   const [orderPath, setOrderPath] = useState<WorkflowMode>(() => settings.workflow_mode || "whatsapp_direct");
   const [hasChosenOrderPath, setHasChosenOrderPath] = useState(false);
@@ -777,7 +778,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
             Pembeli pesan lewat apa?
           </legend>
           <div className="grid grid-cols-2 gap-2">
-            {PRODUCT_ORDER_PATH_OPTIONS.map((option) => {
+            {availableOrderPaths.map((option) => {
               const isSelected = orderPath === option.value;
               const OptionIcon = option.value === "whatsapp_direct"
                 ? MessageCircle
@@ -820,8 +821,13 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
             })}
           </div>
           <p className="min-h-5 text-xs leading-5 text-cocoa-500 dark:text-stone-400" aria-live="polite">
-            {PRODUCT_ORDER_PATH_OPTIONS.find((option) => option.value === orderPath)?.hint}
+            {availableOrderPaths.find((option) => option.value === orderPath)?.hint}
           </p>
+          {priceMode === "quote" && !getEnabledOrderPaths(settings).includes("inquiry_only") && (
+            <p className="text-xs leading-5 text-cocoa-600 dark:text-stone-400">
+              Alur tanya akan diaktifkan untuk toko ini karena produk memakai harga penawaran.
+            </p>
+          )}
         </fieldset>
 
         <details className="group rounded-2xl border border-caramel-200/80 dark:border-white/10 bg-vanilla-50/50 dark:bg-white/[0.03] p-4">
