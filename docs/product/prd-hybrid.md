@@ -1,5 +1,15 @@
 # PRD Catalove Hybrid
 
+## Arah bisnis baru — dua jalur dari fondasi yang sama
+
+Catalove mengembangkan tiga aset yang saling mendukung: portofolio komersial untuk mendapatkan proyek custom, commerce engine yang dapat dipakai ulang lintas klien, serta SaaS mandiri bagi penjual. Proyek custom boleh memakai infrastruktur dan storefront sendiri; klien tidak diwajibkan pindah ke SaaS Catalove.
+
+Prioritas komersial terdekat adalah demo apparel/merchandise custom yang menunjukkan katalog, pilihan produk, kuantitas, ukuran, metode cetak, kebutuhan artwork dan estimasi harga dengan aturan deterministik. Demo harus memakai merek fiktif dan materi berizin, serta menyebut angka sebagai ilustrasi. Ia bukan bukti pelanggan, kontrak produksi atau hasil komersial.
+
+Hipotesis harga proyek internasional ($500+ landing page, $1.000+ katalog custom, $2.000+ storefront dengan CMS, $3.500+ sistem quotation interaktif, $5.000+ platform custom dan pemeliharaan $50–200/bulan) hanya untuk perencanaan internal dan validasi penawaran. Jangan mengganti harga publik, menagih, atau menjanjikan lingkup dari angka ini. Harga setup lokal yang sudah ada juga tidak berubah.
+
+Supabase tetap menjadi jalur infrastruktur SaaS ter-host dan dikerjakan terpisah. Selama layanan belum aktif, lanjutkan fitur lokal, fondasi commerce, demo, dokumentasi dan pengujian. Jangan berpura-pura bahwa autentikasi, pembayaran, penyimpanan remote atau publish sudah berhasil. Temuan apparel yang sudah diverifikasi dan implikasi demo dicatat di [riset komersial](COMMERCIAL-RESEARCH.md).
+
 ## Arah produk yang dikunci
 
 Catalove adalah katalog jualan yang bisa dikelola pemilik usaha dari HP. Penjual menyimpan satu tautan untuk bio dan promosi; pembeli menemukan produk, memilih varian atau memberi detail pesanan, lalu melanjutkan ke WhatsApp atau checkout yang sudah dipilih penjual. Catalove tidak menjadi marketplace checkout lokal, tidak mengambil komisi transaksi, dan tidak menyediakan kurir. Penjual dan pembeli menyepakati ambil sendiri, pengiriman lokal atau kurir mereka secara langsung.
@@ -14,11 +24,14 @@ Harga Free 10 produk, Rp49.000 Pro, Rp149.000 Business, tema sekali beli dan whi
 
 ## Urutan produk
 
-1. **Fondasi storefront dan WA:** katalog publik stabil, produk/varian mudah ditambah dan diubah, stok manual, keranjang yang membawa detail dengan benar, nomor toko jelas, CTA sesuai cara pesan, dan seller dapat memperbarui dari HP.
-2. **Impor katalog:** mulai dari CSV ekspor spreadsheet dengan pratinjau dan validasi. Pemilik meninjau dan menambah foto; tidak ada ekstraksi diam-diam dari PDF, OCR, Excel binary atau folder foto pada MVP.
-3. **Penawaran interaktif:** produk custom dapat meminta pilihan bahan/opsi, jumlah dengan batas min–maks, harga tier berdasarkan kuantitas dan DP perkiraan opsional. Catalove menghitung harga per item dan total secara deterministik dari nilai yang disetel penjual, menampilkan versi aturan, lalu menyiapkan WhatsApp yang dapat diperiksa. Angka tetap estimasi, bukan quotation resmi, faktur, pembayaran, konfirmasi order atau janji kapasitas produksi. Formula bebas dan biaya tersembunyi tidak diterima.
-4. **Analitik seller:** hitung tampilan/klik tindakan secara agregat dan terpisah dari transaksi. Jangan mengumpulkan isi pesan atau nomor pembeli hanya demi metrik.
-5. **Jaringan reseller, domain kustom, tema berbayar dan marketplace area:** riset lanjutan setelah ada toko aktif dan bukti kebutuhan. Jangan menambah setup atau beban operasional sebelum pola penggunaan mendukungnya.
+1. **P0 — Lengkapi seller dan buyer:** editor katalog, siklus produk, onboarding lokal, alur harga/varian/ketersediaan, keranjang dan WhatsApp. Catat setiap kontrol yang belum terbukti; jangan samakan unit test dengan alur pengguna berhasil.
+2. **P1 — Commerce engine yang dipakai:** ekstrak aturan produk, variant, harga/quote, media, tema dan provider ke batas modul hanya ketika membantu demo atau workflow nyata.
+3. **P2 — Flagship apparel:** bangun guided shopping, konfigurator 2D, ukuran dan pembagian kuantitas, artwork lokal, quotation rinci serta ringkasan inquiry.
+4. **P3 — Fleksibilitas visual:** bawa token, section dan layout ke industri berbeda tanpa membuat tema yang sekadar variasi warna.
+5. **P4 — Sales assets:** siapkan screenshot, demo walkthrough dan case-study template yang jujur; labeli demo konseptual.
+6. **Later — Analitik, domain, reseller dan marketplace area:** hanya setelah ada bukti permintaan dan biaya operasi jelas.
+
+Impor spreadsheet yang sudah ada dipertahankan sebagai workflow P0/P1: pratinjau dan validasi sebelum membuat draft. Penawaran custom harus menghitung deterministik, memakai asumsi terlihat, dan tidak disebut quotation final atau order yang terkonfirmasi.
 
 Ukuran keberhasilan paling awal adalah seller dapat menambah dan memperbarui produk sendiri, lalu mengirim link yang tetap sama. Tes kualitatifnya: lima pemilik usaha dapat memasukkan produk pertama dan mengubah ketersediaan tanpa arahan langsung; uji kelanjutan penjualannya memisahkan klik WA dari pesanan yang benar-benar dikonfirmasi.
 
@@ -58,7 +71,7 @@ Kedua jalur memakai editor yang sama. Pembayaran QRIS di sini untuk membeli laya
 
 - **Kanvas.** Templat awal bakery, florist, produk umum dan digital sebagai usulan. Edit judul, isi, foto, tombol, tautan, pembatas, daftar produk, urutan, jarak, tipografi, warna latar, teks dan aksen. Ganti templat dengan pratinjau dampak dan opsi kembali. Pertahankan kontrol tema. Di HP dan desktop, pemilik dapat menambah, menggeser, menyembunyikan/menampilkan kembali, menghapus lalu menambah kembali section. Section tersembunyi tetap mempertahankan ID, isi, konfigurasi dan posisi draft; setidaknya satu section harus tetap terlihat. Contoh visual tidak mendominasi layar pertama. Audio opsional lewat URL HTTPS yang diizinkan pemilik, diputar atas tindakan pengunjung.
 - **Produk.** Buat dan edit dengan kontrak yang sama untuk foto, kategori, varian, harga, spesifikasi, ketersediaan manual, waktu persiapan dan tujuan. Pencarian dan penyaringan harus membantu pengunjung menemukan barang di katalog besar. Tautan produk tetap berfungsi setelah harga berubah.
-- **Alur tambah produk.** Di ponsel, mulai dengan satu tombol besar “Tambah produk”. Form utama hanya meminta foto, nama, harga, dan satu pilihan tujuan pesanan; tujuan tampil sebagai empat kartu ikon yang bisa disentuh, bukan opsi tersembunyi di dropdown. Rincian kategori, deskripsi, varian, stok/preorder dan pertanyaan custom tetap bisa dibuka di bagian “Rincian produk”. Tawarkan simpan draft lokal yang jelas, tampilkan progres upload foto, dan pertahankan isian jika simpan/publikasi gagal. Ukur dari buka form hingga produk pertama tersimpan tanpa bantuan.
+- **Alur tambah produk.** Di ponsel, mulai dengan satu tombol besar “Tambah produk”. Foto dapat ditambahkan sekarang atau nanti; ketiadaan foto tidak menghalangi penjual menyiapkan nama, harga dan tujuan pesanan. Beri fallback gambar yang jelas di katalog sampai foto tersedia. Tujuan tampil sebagai empat kartu ikon yang bisa disentuh, bukan opsi tersembunyi di dropdown. Rincian kategori, deskripsi, varian, stok/preorder dan pertanyaan custom tetap bisa dibuka di bagian “Rincian produk”. Tawarkan simpan draft lokal yang jelas, tampilkan progres upload foto, dan pertahankan isian jika simpan/publikasi gagal. Ukur dari buka form hingga produk pertama tersimpan tanpa bantuan.
 - **Beranda penjual.** Prioritaskan satu aksi utama yang bisa langsung dimengerti: tambah produk. Pesanan, status tayang, jadwal, dan desain tetap satu langkah dari halaman beranda. Hindari mengulang penjelasan fitur yang sudah tampak dari nama tombol dan statusnya.
 - **Setup toko.** Saat katalog pertama kali dibuat, minta nama usaha, WhatsApp penjual, dan alamat katalog di satu form. Terangkan singkat bahwa WhatsApp dipakai pembeli untuk tanya/pesan. Validasi nomor di server; bila penyimpanan nomor gagal, pertahankan form dan izinkan kirim ulang tanpa membuat katalog duplikat.
 - **Pembeli.** Toko memilih beberapa alur. Produk punya satu tindakan utama. Untuk preorder minta tanggal dan jumlah, untuk custom minta rincian relevan, untuk digital dukung tujuan checkout eksternal tervalidasi. Tampilkan status tutup sebelum meminta isian. Draf WA bisa diperiksa sebelum dikirim. Jangan mengklaim stok terpotong atau transaksi selesai.

@@ -533,11 +533,6 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
   };
 
   const continueToProduct = () => {
-    if (images.length === 0) {
-      setFieldErrors((previous) => ({ ...previous, images: "Pilih setidaknya satu foto produk." }));
-      showFeedback("Tambahkan foto produk untuk lanjut.");
-      return;
-    }
     setFieldErrors((previous) => ({ ...previous, images: undefined }));
     showFeedback("", "info");
     setActiveStep("product");
@@ -561,7 +556,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
           <p className="text-xs text-cocoa-600 dark:text-stone-300">
             {isLocalPreview
               ? productId ? "Ubah rincian, foto, dan varian di perangkat ini." : "Buat produk nyata dalam draft lokal. Belum ada yang dipublikasikan atau dibagikan."
-              : "Foto, nama, harga, lalu pilih cara pesan."}
+              : "Nama, harga, lalu pilih cara pesan. Foto boleh ditambahkan sekarang atau nanti."}
           </p>
         </div>
       </div>
@@ -586,7 +581,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
       <div aria-label="Langkah tambah produk" className="space-y-2">
         <div className="flex items-center justify-between text-sm">
           <span className={activeStep === "photo" ? "font-semibold text-cocoa-950 dark:text-white" : "text-cocoa-500 dark:text-stone-400"} aria-current={activeStep === "photo" ? "step" : undefined}>
-            1. Foto
+            1. Foto (opsional)
           </span>
           <span className={activeStep === "product" ? "font-semibold text-cocoa-950 dark:text-white" : "text-cocoa-500 dark:text-stone-400"} aria-current={activeStep === "product" ? "step" : undefined}>
             2. Info produk
@@ -609,10 +604,10 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
       <div className="rounded-3xl bg-white dark:bg-[#211B19] border border-caramel-200/80 dark:border-white/10 p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold text-cocoa-900 dark:text-[#FAF4EE]">
-            Foto produk <span className="text-rose-600">*</span>{images.length ? ` · ${images.length}` : ""}
+            Foto produk{images.length ? ` · ${images.length}` : ""}
           </h2>
           <span className="text-xs text-cocoa-500 dark:text-[#C5B5A8]">
-            {images.length ? "Pilih utama" : "Wajib"}
+            {images.length ? "Pilih utama" : "Opsional · bisa nanti"}
           </span>
         </div>
 
@@ -623,7 +618,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
             Tambah foto
           </span>
           <span className="text-xs text-cocoa-500 dark:text-[#C5B5A8] mt-1">
-            Galeri atau kamera · maks. {MAX_PRODUCT_IMAGES} foto
+            Galeri atau kamera · maks. {MAX_PRODUCT_IMAGES} foto · bisa ditambahkan nanti
           </span>
           <input
             type="file"

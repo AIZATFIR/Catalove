@@ -3,6 +3,26 @@
   "product_direction": "Mobile-first editable storefront for social and local sellers: one maintained bio link, products and variants, seller-controlled availability, WhatsApp or external checkout, and no Catalove courier or transaction commission. Private sample preview stays local; real products and public catalogs require Pro Rp47,000/month.",
   "baseline": "109146a",
   "status": "implementation",
+  "commercial_direction": {
+    "tracks": [
+      "commercial_portfolio_for_custom_projects",
+      "reusable_commerce_engine",
+      "self_service_catalog_saas"
+    ],
+    "near_term_asset": "original_custom_apparel_and_merchandise_demo",
+    "international_project_price_points": "unvalidated_internal_hypotheses_only",
+    "custom_clients_must_migrate_to_catalove_saas": false,
+    "supabase_activation": "deferred; local feature and portfolio work continues"
+  },
+  "readiness_gates": {
+    "local_product": "evaluate independently",
+    "portfolio": "evaluate independently",
+    "sales_demo": "evaluate independently",
+    "custom_delivery": "requires scoped operational and production checks",
+    "hosted_saas": "requires live auth, tenant isolation, publish and storage checks",
+    "commercial_release": "requires payments, support, reliability and customer validation"
+  },
+  "next_focus": "Complete and verify remaining P0 seller/editor/buyer workflows; THREADSET is an implemented local portfolio concept, not a live supplier quote or public sales demo.",
   "scope": [
     "mandiri",
     "jasa custom"
@@ -23,10 +43,10 @@
     {
       "id": "HY-QUICK-ENTRY",
       "area": "Seller product entry",
-      "scenario": "Add a product from a phone with photo, name, price and buyer path; optionally open more details",
-      "expected": "The core task is short and obvious, optional variants/custom fields remain available, failed saves retain inputs, and no unrequested courier/marketplace step is added.",
+      "scenario": "Add a product from a phone with name, price and buyer path; add the photo now or later and optionally open more details",
+      "expected": "The core task is short and obvious; missing photo does not block preparing a product; an honest storefront fallback is used until a photo is added; optional variants/custom fields remain available; failed saves retain inputs; no unrequested courier/marketplace step is added.",
       "priority_proposed": "P0",
-      "verification": "source_tests_and_build_passed; product_order_path_icon_cards_source_tested; seller_dashboard_primary_add_product_action_added_and_source_tested; desktop_add_edit_reload_observed; actual_mobile_product_entry_blocked_by_pro_unavailable_in_preview; mobile_file_upload_save_pending"
+      "verification": "photo_optional_validation_unit_test_passed; 390px_chromium_saved_no_photo_product_and_neutral_fallback_without_horizontal_overflow_or_js_errors; product_order_path_icon_cards_source_tested; seller_dashboard_primary_add_product_action_source_tested; authenticated_mobile_upload_and_publish_pending"
     },
     {
       "id": "HY-SETUP",
@@ -227,6 +247,14 @@
       "expected": "Health returns OK only when admin connection can read a published Catalove store; all failures return generic unavailable to visitors and log only a safe failure category/code for operator diagnosis.",
       "priority_proposed": "P0",
       "verification": "Preview environment values and service-role claim verified without printing secrets; health repeatedly returns generic 503; Vercel runtime log reports DNS resolver EBUSY for vrugrxcajlkhsvmnayfc.supabase.co; no schema or row result was observed, so project/database status remains unverified"
+    },
+    {
+      "id": "HY-APPAREL",
+      "area": "Portfolio apparel demo",
+      "scenario": "Configure an illustrative custom merchandise run and prepare a supplier inquiry",
+      "expected": "Select garment/color, distribute whole quantities across sizes, choose decoration and artwork placement, preview artwork locally, see deterministic example estimate and inspect/copy a clear inquiry brief. No production order, supplier price or upload is implied.",
+      "priority_proposed": "P1",
+      "verification": "seven Chromium viewport widths 320–1440 with no horizontal overflow; minimum feedback, estimate, save/restore and visible brief observed locally; pricing unit tests pass; customer/supplier validation and public deployment pending"
     }
   ],
   "pricing": {

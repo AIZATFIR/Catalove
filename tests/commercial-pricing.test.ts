@@ -12,6 +12,7 @@ const orderForm = readFileSync(join(process.cwd(), "src/components/storefront/Or
 const privacy = readFileSync(join(process.cwd(), "src/app/(storefront)/privacy/page.tsx"), "utf8");
 const adminDashboard = readFileSync(join(process.cwd(), "src/app/(admin)/admin/page.tsx"), "utf8");
 const newProduct = readFileSync(join(process.cwd(), "src/components/admin/NewProductDraftForm.tsx"), "utf8");
+const productImage = readFileSync(join(process.cwd(), "src/components/storefront/ProductImage.tsx"), "utf8");
 
 assert.match(source, /href="\/canvas"/);
 assert.match(source, /href="\/admin\/checkout"/);
@@ -28,14 +29,16 @@ assert.match(hero, /Katalog online yang terasa seperti brandmu\./);
 assert.doesNotMatch(hero, /Katalog digital untuk brand yang sedang tumbuh|Sparkles/);
 assert.match(hero, /Tampilkan produk dengan rapi\. Pembeli pilih, lalu lanjut ke WhatsApp atau alur tokomu/i);
 assert.match(presets, /Satu link katalog\. Semua produk rapi\./i);
-assert.match(newProduct, /Foto, nama, harga, lalu pilih cara pesan\./);
+assert.match(newProduct, /Nama, harga, lalu pilih cara pesan\. Foto boleh ditambahkan sekarang atau nanti\./);
 assert.match(newProduct, /Rincian produk/);
 assert.match(newProduct, /min-h-36[\s\S]*Tambah foto/);
 assert.match(newProduct, /Nama produk[\s\S]*ProductPriceModeSelector[\s\S]*priceMode === "quote"[\s\S]*Pembeli pesan lewat apa\?/);
 assert.match(newProduct, /aria-pressed=\{isSelected\}/, "order path choices must expose their selected state to assistive technology");
 assert.match(newProduct, /availableOrderPaths\.map/, "product form must only render store-enabled order paths");
 assert.match(newProduct, /getProductOrderPathOptions\(getEnabledOrderPaths\(settings\), priceMode\)/);
-assert.match(newProduct, /Foto produk[\s\S]*Wajib[\s\S]*Galeri atau kamera · maks\./);
+assert.match(newProduct, /Foto produk[\s\S]*Opsional · bisa nanti[\s\S]*Galeri atau kamera · maks\./);
+assert.match(productImage, /Foto belum tersedia/);
+assert.doesNotMatch(productImage, /Ilustrasi katalog|cx="120" cy="178"/);
 assert.match(adminDashboard, /Kelola toko[\s\S]*href="\/admin\/products\/new"[\s\S]*Tambah produk/);
 assert.match(source, /Business/);
 assert.match(source, /Enterprise/);

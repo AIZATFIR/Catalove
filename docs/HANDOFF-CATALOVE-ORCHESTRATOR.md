@@ -9,7 +9,7 @@
 
 ## 1. Mission
 
-Continue building Catalove until its core catalog creation and buyer handoff features work smoothly enough to use and demonstrate. Improve reliability, seller control, buyer clarity, and commercial trust. Complete and verify local features, then push the authorized Catalove branch and deploy its Vercel preview. Keep production service and payment claims blocked until the live database and merchant integrations are verified.
+Continue building Catalove as three connected assets: a commercial portfolio for scoped custom projects, a reusable commerce engine, and an eventual self-service SaaS. Complete and verify local features and the flagship apparel demo without waiting for Supabase. Follow existing authorization for branch pushes and Preview deployments; do not publish to Production, modify live services, apply remote migrations, contact prospects, or incur charges without explicit authorization. Keep each readiness gate truthful.
 
 **Do not declare success because the docs are complete or because the app builds.** Trace, implement, and verify the remaining accepted plan tasks against the actual UI and persistence behavior. Keep this handoff current as evidence changes.
 
@@ -31,7 +31,15 @@ The owner explicitly chose a private, local sample preview for free; real produc
 
 Local and custom businesses can arrange pickup, delivery, courier, quantity, timing and payment directly with buyers. Catalove does not dispatch couriers, take seller-transaction commission, or replace every seller's checkout. Area-based marketplace discovery is a later opt-in hypothesis, not current scope.
 
-Immediate usability direction: large, familiar mobile controls; short labels; product photo/name/price/order path first; variants, category, prep time, custom fields and style options remain available under optional details. Do not call the product a “3-minute setup” until seller observation supports that claim.
+### Revised commercial strategy — 2026-12-24
+
+The owner added an agency-funded SaaS direction. Maintain all three tracks together: (1) portfolio work that can win custom projects, (2) reusable commerce modules, and (3) self-service catalog SaaS. Custom clients are not forced to migrate to Catalove. The near-term commercial demonstration is an original fictional custom-apparel/merchandise storefront with guided shopping, a 2D configurator, transparent deterministic estimate and reviewed inquiry summary. Never present demo pricing as a supplier quote or demo data as client results. International project price points remain internal hypotheses; do not update public pricing or collect payment from them.
+
+Supabase remains the planned hosted SaaS provider and is intentionally deferred. Keep its integration, migrations, policies and activation runbook. Continue local product/editor/buyer work, commerce-engine seams and portfolio demo independently. Separate Local Product, Portfolio, Sales Demo, Custom Delivery, Hosted SaaS and Commercial Release readiness; never infer one from another.
+
+Evidence and the immediate build implications are tracked in [`product/COMMERCIAL-RESEARCH.md`](product/COMMERCIAL-RESEARCH.md). Product photo is optional at create time, with a neutral storefront fallback. The local apparel concept route now has size-run configurator, illustrative deterministic estimate, local artwork preview, save/restore and reviewable inquiry summary. Seven viewport widths (320–1440px) showed no horizontal overflow; the flow passed locally with no browser exceptions. The remaining P0 seller/editor/buyer workflows still need their own complete journey checks. Authenticated Pro upload and publish remain unverified.
+
+Immediate usability direction: large, familiar mobile controls; short labels; name/price/order path first; a photo can be added now or later; variants, category, prep time, custom fields and style options remain available under optional details. Do not call the product a “3-minute setup” until seller observation supports that claim.
 
 The owner's core requests, retained from the conversation and consolidated in [`PRODUCT_VISION.md`](product/PRODUCT_VISION.md), are:
 
@@ -95,14 +103,13 @@ The plan is a live checklist. Update it and the roadmap only when a work item is
 
 ## 5. Current repository facts at handoff
 
-- Current branch: `catalove/hybrid-preview`, tracking `origin/catalove/hybrid-preview`. Latest pushed commit is `65ae939 Record rate limit release status`; verify with Git before starting.
-- There are uncommitted local changes for a mobile editor-entry cleanup, its PRD/requirements/roadmap record, and SQL assertions for the new API rate-limit migration. Preserve them; do not reset or overwrite. Re-run `git status` before continuing.
-- The UI change removes duplicate Canvas entry buttons from Hero and Navbar. Landing has one `Coba editor` CTA; `/canvas` has one sticky `Edit Canvas` / `Preview` control; the style dock remains reachable from the edit toolbar. A 390px browser pass verified these states.
-- Local checks for the current worktree: `npm test`, `npx tsc --noEmit`, `npm run lint -- --no-warn-ignored` (0 errors, 72 existing warnings), `npm run test:tenant-db` (including API-rate-limit RLS/function/cap assertions), `npm run build`, and `git diff --check` passed.
-- Preview product creation remains correctly gated: no-account Preview uses sample products and reports that real products need Pro. The Pro account/create/upload/publish path has not been verified because Supabase is inactive and Pro checkout is disabled.
-- Vercel is authenticated and the Preview environment is configured for the dedicated Catalove Supabase host. A deployment attempt for commit `4a59e65` failed at Vercel's free `api-deployments-free-per-day` limit (over 100 in 24 hours). No deployment was created for that commit. Production still has no Supabase environment variables.
-- Supabase CLI is authenticated, but the project is inactive; remote migration history timed out and no remote migration was applied. The Supabase dashboard is open at the Catalove project sign-in page and awaits the owner login. Never request or repeat credentials in chat.
-- Browser verification covers demo section add/remove/re-add and phone entry/preview controls only. Product CRUD for an authenticated Pro seller, actual upload and publish, save-failure recovery against live Supabase, and the real buyer WhatsApp round trip are still open.
+- Current branch: `catalove/hybrid-preview`. Verify branch, remote, commits and worktree status before each handoff.
+- Revised commercial strategy: build the portfolio, reusable commerce engine and self-service SaaS together. The next commercial asset is an original apparel/merchandise demo. Custom clients are not required to migrate into Catalove SaaS; proposed international prices are internal hypotheses only. See [`COMMERCIAL-RESEARCH.md`](product/COMMERCIAL-RESEARCH.md).
+- Supabase activation is deferred by the owner. Preserve its integration, migrations, RLS and runbook; continue local work without claiming server-backed auth, publish, storage, payment or production readiness.
+- Product entry now accepts a product without a photo and uses a neutral `Foto belum tersedia` storefront fallback. A 390px Chromium run saved the local product and confirmed the fallback, no horizontal overflow and no JavaScript errors. Authenticated Pro upload and publish remain unverified.
+- Full `npm test`, TypeScript, lint (0 errors, 72 existing warnings) and production build passed after this change. The temporary browser harness was removed.
+- Production still does not have the latest branch changes. Preview access is protected by Vercel SSO; production health returned 503 because live Supabase is inactive/unconfigured. Do not claim a public sales demo or hosted SaaS gate until independently verified.
+- Immediate next work: continue the P0 editor/product/buyer audit from the roadmap, fix gaps with regression coverage, then do a separate seller-to-buyer end-to-end pass. Apparel demo is an implemented local concept, not a supplier quote or deployed public sales demo.
 
 Historical facts below may be stale. Re-run branch, remote, status and deployment checks before acting.
 - Current `git status --short` before handoff:

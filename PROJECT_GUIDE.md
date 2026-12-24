@@ -13,6 +13,7 @@ SofizCake is a separate project and must not be changed while working in this re
 
 ## Product direction
 
+- Build three connected business assets on a shared, practical foundation: commercial portfolio work, reusable commerce modules and a future self-service SaaS. Custom clients can use their own storefront/data provider and are not forced to migrate to Catalove's hosted service. The near-term flagship commercial demo is a clearly fictional, original custom-apparel experience; see [commercial research](docs/product/COMMERCIAL-RESEARCH.md).
 - Keep first use simple: choose a starting catalog, add products, pick how buyers should continue, share one link.
 - Foreground photo, product name, price and one primary buyer path. Keep variants, prep time, category, custom fields and presentation controls available as optional details. Use large touch targets, short labels and labeled icons.
 - Free remains private sample preview with local draft only. Real products and public sharing require active Pro at Rp47.000/month; do not replace this with a free public plan.
@@ -24,6 +25,7 @@ SofizCake is a separate project and must not be changed while working in this re
 - Manual ready/preorder/unavailable states are descriptive. Stock is not reserved or decremented automatically.
 - Do not promise traffic, free production hosting, unlimited uploads, an unmeasured monthly bill, or automatic sales lift.
 - Use external audio URLs only if the feature is retained; require explicit playback and seller rights attestation. Never bundle tracks or autoplay.
+- Supabase activation is deferred while local feature, commerce-engine and portfolio work continues. Preserve its integration and production-readiness gates; never simulate hosted auth, publishing, payment or persistence.
 
 ## Current architecture
 

@@ -65,7 +65,7 @@ The buyer can browse on a phone, understand the product and its stated availabil
 ## Simple start, complete control
 
 - After Pro is active, the first screen in the seller editor asks for the next concrete thing: add a product, choose a preset, or set how buyers should contact the seller. Before that, the no-account visitor stays in the sample preview.
-- Product entry starts with the photo, product name, price, and one clear order action. Variants, custom questions, delivery notes, tags, comparison price and styling stay available as optional details.
+- Product entry starts with a product name, price and one clear order action. A photo can be added immediately or later; never invent an image or force an image upload before the seller can save product details. Variants, custom questions, delivery notes, tags, comparison price and styling stay available as optional details.
 - Use large touch targets and familiar icons with short labels. Do not require sellers to understand editor terminology such as “canvas”, “section registry”, or “document schema”.
 - Save the catalog link once and reuse it. Product links, prices and availability can change without asking followers to save a new PDF.
 - Local fulfillment is arranged by the seller. A product may offer pickup, seller delivery, courier agreed directly, preorder, custom quotation, WhatsApp, or an existing checkout; Catalove is not a courier or marketplace.
@@ -125,12 +125,19 @@ On narrow screens, put Catalove's value and primary action before the sample-pro
 
 ## Business direction
 
-Serve both ends over time:
+Build one reusable commerce foundation that supports three connected outcomes:
 
-1. **Accessible self-service** for many small sellers: useful catalog core, easy setup, stable link, clear limits, and sustainable shared infrastructure.
-2. **Higher-touch business and enterprise work** for sellers who want help with setup, brand adaptation, content migration, or a more tailored experience, at a scope and price agreed in writing.
+1. **Commercial portfolio:** show real, polished commerce work that can help win scoped custom projects, including international projects.
+2. **Reusable commerce engine:** reuse product, variant, configuration, price, inquiry, media, theme and data-provider capabilities to reduce delivery time. A custom client does not have to migrate to Catalove SaaS.
+3. **Accessible self-service:** let many small sellers make, manage and publish a catalog without technical help once hosted infrastructure is ready.
 
-Do not force a false choice between broad usefulness and higher-margin professional work. Start with the reliable core. Measure actual hosting and media cost before setting any recurring fee. Do not depend on ads to fund a free plan until costs, ad suitability, privacy, and seller acceptance are understood; ads are not part of the initial MVP.
+Keep custom delivery and self-service compatible without forcing the same storefront design or data provider on every client. The near-term commercial objective is a convincing, interactive portfolio and an honest custom-development offer; the long-term objective is recurring SaaS revenue. The international custom-project price points in the PRD are hypotheses, not public commitments. Measure actual hosting and media cost before setting recurring SaaS fees. Do not depend on ads to fund a free plan until costs, ad suitability, privacy and seller acceptance are understood; ads are not part of the initial MVP.
+
+## Commercial demonstration direction
+
+The first flagship commercial demonstration is custom apparel and merchandise. It should show product discovery, a guided recommendation, configurable garment/artwork choices and a transparent, deterministic estimate that is visibly illustrative. The sample brand and prices must be original and clearly identified as a concept; they are not a real client, supplier quote or proof of sales results.
+
+Build this demonstration with the existing Catalove product and storefront foundations where practical. Keep its industry configuration and presentation independent, so it can serve as a portfolio sample without turning every seller catalog into a print shop or requiring a SaaS migration. Supabase activation is a separate hosted-service gate and does not block local feature or portfolio work.
 
 ## What success means
 

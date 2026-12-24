@@ -62,12 +62,12 @@
       "area": "seller_setup",
       "requirement": "A seller can add a useful first product from a phone without navigating optional catalog fields first.",
       "acceptance": [
-        "The initial product form foregrounds photo, product name, price, availability and one primary buyer path.",
-        "Photo selection uses an obvious touch target and supports the device gallery/camera picker.",
+        "The initial product form foregrounds product name, price, availability and one primary buyer path; a photo may be added now or later.",
+        "Photo selection uses an obvious touch target and supports the device gallery/camera picker without blocking product save when no photo is ready.",
         "Variants, category, custom questions, tags and extended specifications remain available under a clearly labeled optional-details area.",
         "The form keeps entered values visible when validation or upload fails and exposes a retry path.",
         "Blank descriptions and labels stay blank; Catalove does not invent promotional or quality claims for a seller.",
-        "Required photo and product name errors are shown beside the relevant controls; numeric price is required only for fixed or starting-at modes. Errors are announced to assistive technology.",
+        "Product name errors are shown beside the relevant control; numeric price is required only for fixed or starting-at modes. Image count/type errors remain visible when applicable. Errors are announced to assistive technology.",
         "Core actions have large touch targets, concise labels and accessible names; icon-only controls are labeled."
       ]
     },

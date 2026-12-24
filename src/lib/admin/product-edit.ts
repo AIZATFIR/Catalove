@@ -78,9 +78,7 @@ export function getProductFormFieldErrors(input: {
   if ((input.priceMode || "fixed") !== "quote" && (!Number.isFinite(input.basePrice) || input.basePrice < 1000)) {
     errors.price = "Harga minimal Rp1.000.";
   }
-  if (input.imageCount < 1) {
-    errors.images = "Pilih minimal satu foto produk.";
-  } else if (input.imageCount > MAX_PRODUCT_IMAGES) {
+  if (input.imageCount > MAX_PRODUCT_IMAGES) {
     errors.images = `Maksimal ${MAX_PRODUCT_IMAGES} foto per produk.`;
   }
   return errors;

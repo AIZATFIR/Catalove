@@ -7,6 +7,7 @@ Product goal and owner intent: [Product Vision](PRODUCT_VISION.md).
 **Requirement IDs:** [Structured requirements](catalog-creator-requirements.json)
 **Project guide:** [Catalove Project Guide](../../PROJECT_GUIDE.md)
 **Supabase activation:** [Resume, migrate, configure, and verify](SUPABASE_ACTIVATION_RUNBOOK.md)
+**Commercial and apparel research:** [Evidence and product implications](COMMERCIAL-RESEARCH.md)
 
 This roadmap orders work so the editor becomes dependable before it gains more controls. The owner asked to continue beyond the initial preview slice and finish the remaining features, then push the branch and verify Vercel. Do not treat the previous build/deploy as completion. Use the current PRD's releases A through D as the product scope; use this document for implementation evidence and exact exit checks.
 
@@ -260,6 +261,8 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 
 **Two-step product entry (2026-12-24):** `/admin/products/new` now starts at photo selection, validates that at least one image was chosen, then moves to name, price, availability and buyer path. Editing starts at product info and can return to photos. Optional product details remain collapsed in the info step. A temporary local-only browser harness at 390px confirmed missing-photo feedback, image selection, step transition, product save and return to Canvas with the saved product; it also reported no JavaScript errors. The harness route was removed before the production build. This does not verify authenticated Pro upload, mobile camera behavior or live publish.
 
+**Photo-entry friction correction:** product photos are optional during create/edit save. The underlying product schema and spreadsheet-import path already permit products without images; the previous UI alone blocked continuing and saving. The new-product photo step now states that a photo can be added later. A 390px Chromium run saved a product without an image, returned it in the local Canvas, showed the neutral “Foto belum tersedia” fallback and reported no horizontal overflow or JavaScript errors. The previous bakery illustration fallback was removed because it misrepresented apparel and other products. This does not relax publish-time content review or verify a live Pro upload.
+
 ## Milestone 4 — Responsive structured editor surface
 
 **Goal:** create the comfortable creator flow without reverting to a fragile free-position canvas.
@@ -379,3 +382,11 @@ The owner has confirmed the following direction in this conversation:
 5. Do not accept real production orders until live infrastructure gates are verified.
 
 **Editable order-flow suggestions (2026-12-29):** business presets now include more than one suggested buyer path per industry and always retain WhatsApp as an option. Applying a preset clearly warns that it changes the suggested paths; sellers can change them later from Settings. Order-path tests verify each preset includes its default and has no duplicate choices. These are editable setup defaults, not claims about what every business should use.
+
+## Commercial portfolio slice — THREADSET apparel concept
+
+**Implemented locally:** `/demo/apparel` is an original fictional apparel order-studio concept. It supports three demo products, colors, per-size quantity distribution, decoration method and minimums, artwork placement, optional local image preview (PNG/JPG/WebP up to 5 MB), due date, rush illustration, deterministic AUD estimate, device-local save/restore, and a visible inquiry summary that can be copied. UI copy identifies the brand/pricing as illustrative and says no artwork is uploaded and no production order is placed. The estimate excludes taxes, freight, supplier stock, proofing and real production capacity.
+
+**Verified:** `npm run test:apparel-quote` covers method minimum, whole-number quantity validation, setup, volume reduction, rush math and currency format. `npm test`, targeted ESLint, and TypeScript passed after the local feature changes. Chromium browser checks at 320, 375, 390, 430, 768, 1024 and 1440px found no horizontal overflow; at 390px, method minimum feedback, save/restore, inquiry summary and zero page exceptions were observed. A screenshot was reviewed at `/tmp/catalove-apparel-mobile.png`. This is local browser evidence, not public deployment, supplier pricing validation or customer research.
+
+**Next:** finish the existing P0 seller/editor/buyer workflow audit separately. The demo provides three simple, editable use-case starters; it does not yet ask budget or delivery-date questions, explain method recommendations beyond the selected use-case copy, export PDF/email, check supplier stock, confirm quotes, calculate tax/freight, or persist on a server. Add the next fields only after a concrete client case justifies the scope.

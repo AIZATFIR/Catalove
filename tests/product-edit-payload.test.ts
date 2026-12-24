@@ -89,7 +89,8 @@ assert.deepEqual(
 );
 assert.deepEqual(
   validateProductFormInput({ name: "Paket Hampers", basePrice: 50000, imageCount: 0 }),
-  { valid: false, error: "Pilih minimal satu foto produk." }
+  { valid: true },
+  "a seller can save product details before the product photo is ready"
 );
 assert.deepEqual(getProductImageCapacity(8, 4), { accepted: 2, rejected: 2, remaining: 2 });
 assert.deepEqual(getProductImageCapacity(10, 1), { accepted: 0, rejected: 1, remaining: 0 });
@@ -109,7 +110,6 @@ assert.deepEqual(
   {
     name: "Nama produk wajib diisi.",
     price: "Harga minimal Rp1.000.",
-    images: "Pilih minimal satu foto produk.",
   },
   "create and edit forms can associate common validation failures with their fields"
 );
