@@ -134,8 +134,8 @@ export default function AdminSettingsPage() {
     const preset = INDUSTRY_PRESETS[presetKey];
     if (!preset) return;
     const promptMsg = withSampleCatalog
-      ? `Terapkan preset "${preset.label}" BESERTA ${preset.products.length} contoh produknya ke etalase web?`
-      : `Terapkan hanya tema, font, dan teks preset "${preset.label}" tanpa mengubah produk katalog Anda?`;
+      ? `Terapkan preset "${preset.label}", ${preset.products.length} contoh produk, dan saran alur beli ke katalog? Alur beli bisa diubah lagi di Pengaturan.`
+      : `Terapkan tema, font, teks, dan saran alur beli preset "${preset.label}"? Produk katalog tidak berubah. Alur beli bisa diubah lagi di Pengaturan.`;
 
     if (!confirm(promptMsg)) return;
 
@@ -161,8 +161,8 @@ export default function AdminSettingsPage() {
       setSaved(true);
       setStatusMessage(
         withSampleCatalog
-          ? `Preset "${preset.label}" + ${preset.products.length} contoh produk berhasil diterapkan langsung ke toko!`
-          : `Tema & teks preset "${preset.label}" berhasil diterapkan tanpa mengubah produk.`
+          ? `Preset "${preset.label}" dan ${preset.products.length} contoh produk diterapkan. Saran alur beli bisa kamu ubah di Pengaturan.`
+          : `Tema, teks, dan saran alur beli preset "${preset.label}" diterapkan. Produk tetap sama.`
       );
     } finally {
       setApplyingPresetKey(null);

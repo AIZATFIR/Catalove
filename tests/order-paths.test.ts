@@ -6,7 +6,7 @@ import {
   toggleEnabledOrderPath,
 } from "../src/lib/order-paths";
 import type { BusinessSettings } from "../src/types/catalove";
-import { INITIAL_SETTINGS } from "../src/lib/data/universal-presets";
+import { INDUSTRY_PRESETS, INITIAL_SETTINGS } from "../src/lib/data/universal-presets";
 
 const legacy = { ...INITIAL_SETTINGS, workflow_mode: "preorder_calendar" as const };
 assert.deepEqual(getEnabledOrderPaths(legacy), ["preorder_calendar"]);
@@ -33,5 +33,13 @@ const assigned = assignProductOrderPath(legacy, "made-to-order", "inquiry_only")
 assert.equal(getProductOrderPath(assigned, "made-to-order"), "inquiry_only");
 assert.deepEqual(getEnabledOrderPaths(assigned), ["preorder_calendar", "inquiry_only"]);
 assert.equal(assigned.workflow_mode, "preorder_calendar");
+
+for (const preset of Object.values(INDUSTRY_PRESETS)) {
+  const suggestedPaths = preset.settings.enabled_order_paths ?? [];
+  assert.ok(suggestedPaths?.includes("whatsapp_direct"), `${preset.preset} keeps WhatsApp as a supported buyer route`);
+  assert.ok(suggestedPaths?.includes(preset.settings.workflow_mode!), `${preset.preset} includes its default path in suggested choices`);
+  assert.equal(new Set(suggestedPaths).size, suggestedPaths.length, `${preset.preset} has no duplicate path choices`);
+  assert.ok(suggestedPaths.length > 1, `${preset.preset} suggests multiple ways to continue an order`);
+}
 
 console.log("✅ Order path legacy, multi-select, and product assignment tests passed");

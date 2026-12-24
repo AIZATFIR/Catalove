@@ -347,9 +347,9 @@ Never substitute a passing local build for one of these live-state checks.
 | Free preview database pauses or lacks recovery | Use sample data; keep production order intake gated until plan, backup and recovery are verified. |
 | User mistakes Catalove for a traffic source | Explain that social channels bring visitors; Catalove provides the current catalog and cleaner handoff. |
 
-## Decisions required before implementation
+## Accepted product decisions for implementation
 
-This draft assumes the following product decisions based on the conversation:
+The owner has confirmed the following direction in this conversation:
 
 1. WhatsApp is the default buyer handoff; multiple paths can be enabled and assigned per product.
 2. Editor is structured and responsive, with drag-and-drop plus non-drag alternatives; it is not a freeform pixel canvas.
@@ -357,4 +357,4 @@ This draft assumes the following product decisions based on the conversation:
 4. Music files are never uploaded to Catalove; optional direct external audio URL has no autoplay.
 5. Do not accept real production orders until live infrastructure gates are verified.
 
-Please review the linked PRD and requirements before these assumptions are treated as final.
+**Editable order-flow suggestions (2026-12-29):** business presets now include more than one suggested buyer path per industry and always retain WhatsApp as an option. Applying a preset clearly warns that it changes the suggested paths; sellers can change them later from Settings. Order-path tests verify each preset includes its default and has no duplicate choices. These are editable setup defaults, not claims about what every business should use.

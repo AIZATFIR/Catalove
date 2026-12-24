@@ -131,6 +131,7 @@ export const INDUSTRY_PRESETS: Record<IndustryPreset, PresetBundle> = {
     settings: {
       industry_preset: "general",
       workflow_mode: "whatsapp_direct",
+      enabled_order_paths: ["whatsapp_direct", "inquiry_only"],
       catalog_layout: "pinterest_masonry",
       story_image_url: "/demo-assets/studio-preview.svg",
       theme_config: {
@@ -390,6 +391,7 @@ export const INDUSTRY_PRESETS: Record<IndustryPreset, PresetBundle> = {
     settings: {
       industry_preset: "fashion",
       workflow_mode: "cart_checkout",
+      enabled_order_paths: ["whatsapp_direct", "cart_checkout"],
       catalog_layout: "pinterest_masonry",
       story_image_url:
         "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80",
@@ -573,6 +575,7 @@ export const INDUSTRY_PRESETS: Record<IndustryPreset, PresetBundle> = {
     settings: {
       industry_preset: "bakery",
       workflow_mode: "preorder_calendar",
+      enabled_order_paths: ["whatsapp_direct", "preorder_calendar", "inquiry_only"],
       catalog_layout: "pinterest_masonry",
       story_image_url:
         "https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=1200&q=80",
@@ -754,6 +757,7 @@ export const INDUSTRY_PRESETS: Record<IndustryPreset, PresetBundle> = {
     settings: {
       industry_preset: "florist",
       workflow_mode: "preorder_calendar",
+      enabled_order_paths: ["whatsapp_direct", "preorder_calendar", "inquiry_only"],
       catalog_layout: "pinterest_masonry",
       story_image_url:
         "https://images.unsplash.com/photo-1487530811176-3780de880c2d?auto=format&fit=crop&w=1200&q=80",
@@ -933,6 +937,7 @@ export const INDUSTRY_PRESETS: Record<IndustryPreset, PresetBundle> = {
     settings: {
       industry_preset: "crafts",
       workflow_mode: "whatsapp_direct",
+      enabled_order_paths: ["whatsapp_direct", "inquiry_only", "preorder_calendar"],
       catalog_layout: "pinterest_masonry",
       story_image_url:
         "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=1200&q=80",
@@ -1103,6 +1108,7 @@ export const INDUSTRY_PRESETS: Record<IndustryPreset, PresetBundle> = {
     settings: {
       industry_preset: "gadgets",
       workflow_mode: "cart_checkout",
+      enabled_order_paths: ["whatsapp_direct", "cart_checkout"],
       catalog_layout: "pinterest_masonry",
       story_image_url:
         "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80",
@@ -1285,6 +1291,7 @@ export const INDUSTRY_PRESETS: Record<IndustryPreset, PresetBundle> = {
     settings: {
       industry_preset: "services",
       workflow_mode: "inquiry_only",
+      enabled_order_paths: ["whatsapp_direct", "inquiry_only", "preorder_calendar"],
       catalog_layout: "pinterest_masonry",
       story_image_url:
         "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80",
