@@ -220,6 +220,8 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 
 **Hero copy on mobile (2026-12-29):** a 360px Canvas browser pass found the inline Hero subtitle editor was a single-line input, clipping most of the copy while editing. All Hero layouts and the Gaya inspector now use multiline text areas. Recheck at 360px measured no document overflow (`scrollWidth 345px`, viewport `360px`) and the sample subtitle fit inside its three visible rows (`scrollHeight 110px`, `clientHeight 110px`). This closes the inline Hero-copy visibility issue only; the full Pro form, file picker, and publish path still need authenticated device testing.
 
+**Canvas section controls on mobile (2026-12-29):** in a clean local browser profile at 360px, opened the add-section menu, added FAQ (3 → 4 sections), removed FAQ (4 → 3), then moved Hero below Katalog using its visible move control. Reload preserved the Katalog/Hero/Alur order. Each state kept `documentElement.scrollWidth <= innerWidth`. This verifies add/remove/reorder through touch-sized controls and reload for the sample local draft; Pro multi-device persistence and physical touch sensors remain unverified.
+
 ## Milestone 3B — Configurable custom quote
 
 **Goal:** handle custom products where the buyer needs to describe a job before the seller can confirm the price.
