@@ -1,4 +1,4 @@
-import { parseCatalogCsv, type CatalogCsvImportResult } from "@/lib/admin/catalog-csv-import";
+import { parseCatalogCsv, type CatalogCsvImportResult, type CatalogImportMapping } from "@/lib/admin/catalog-csv-import";
 
 const MAX_XLSX_BYTES = 200_000;
 const MAX_XLSX_COLUMNS = 50;
@@ -15,9 +15,9 @@ function quoteCsvCell(value: string): string {
 }
 
 /** Parse a small seller workbook locally in the browser; nothing is uploaded here. */
-export async function parseCatalogXlsx(data: ArrayBuffer): Promise<CatalogCsvImportResult> {
+export async function parseCatalogXlsx(data: ArrayBuffer, mapping: CatalogImportMapping = {}): Promise<CatalogCsvImportResult> {
   if (data.byteLength > MAX_XLSX_BYTES) {
-    return { rows: [], errors: ["File XLSX terlalu besar. Maksimal 200 KB."] };
+    return { rows: [], errors: ["File XLSX terlalu besar. Maksimal 200 KB."], headers: [] };
   }
 
   try {
@@ -30,16 +30,16 @@ export async function parseCatalogXlsx(data: ArrayBuffer): Promise<CatalogCsvImp
       bookVBA: false,
     });
     const visibleIndex = workbook.Workbook?.Sheets?.findIndex((sheet) => !sheet.Hidden);
-    if (visibleIndex === -1) return { rows: [], errors: ["Workbook tidak memiliki sheet produk yang terlihat."] };
+    if (visibleIndex === -1) return { rows: [], errors: ["Workbook tidak memiliki sheet produk yang terlihat."], headers: [] };
     const sheetName = workbook.SheetNames[visibleIndex ?? 0];
-    if (!sheetName) return { rows: [], errors: ["Workbook tidak memiliki sheet produk yang bisa dibaca."] };
+    if (!sheetName) return { rows: [], errors: ["Workbook tidak memiliki sheet produk yang bisa dibaca."], headers: [] };
 
     const sheet = workbook.Sheets[sheetName];
     const reference = sheet["!ref"];
-    if (!reference) return { rows: [], errors: ["Sheet produk masih kosong."] };
+    if (!reference) return { rows: [], errors: ["Sheet produk masih kosong."], headers: [] };
     const range = XLSX.utils.decode_range(reference);
     if (range.e.c + 1 > MAX_XLSX_COLUMNS) {
-      return { rows: [], errors: ["Sheet terlalu lebar. Maksimal 50 kolom."] };
+      return { rows: [], errors: ["Sheet terlalu lebar. Maksimal 50 kolom."], headers: [] };
     }
 
     const records = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
@@ -59,8 +59,8 @@ export async function parseCatalogXlsx(data: ArrayBuffer): Promise<CatalogCsvImp
       })
     );
     const csv = safeRecords.map((row) => row.map(quoteCsvCell).join(",")).join("\n");
-    return parseCatalogCsv(csv);
+    return parseCatalogCsv(csv, mapping);
   } catch {
-    return { rows: [], errors: ["File XLSX belum bisa dibaca. Coba simpan ulang sebagai .xlsx tanpa kata sandi."] };
+    return { rows: [], errors: ["File XLSX belum bisa dibaca. Coba simpan ulang sebagai .xlsx tanpa kata sandi."], headers: [] };
   }
 }

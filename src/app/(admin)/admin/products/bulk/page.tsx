@@ -11,7 +11,7 @@ import { MotionIcon } from "@/components/ui/MotionIcon";
 import { prepareCatalogImage } from "@/lib/prepare-catalog-image";
 import { withStoreSlug } from "@/lib/store-routing";
 import { discardUnattachedStoreImage } from "@/lib/services/store-media-client";
-import { CATALOG_CSV_TEMPLATE, parseCatalogCsv } from "@/lib/admin/catalog-csv-import";
+import { CATALOG_CSV_TEMPLATE, CATALOG_IMPORT_FIELDS, parseCatalogCsv, suggestCatalogImportMapping, type CatalogImportMapping } from "@/lib/admin/catalog-csv-import";
 import { parseCatalogXlsx } from "@/lib/admin/catalog-xlsx-import";
 
 type PhotoItem = {
@@ -60,6 +60,9 @@ export default function BulkProductsPage() {
   const [pendingImport, setPendingImport] = useState<BulkRow[] | null>(null);
   const [saving, setSaving] = useState(false);
   const [importingFile, setImportingFile] = useState(false);
+  const [pendingImportFile, setPendingImportFile] = useState<File | null>(null);
+  const [importHeaders, setImportHeaders] = useState<string[]>([]);
+  const [importMapping, setImportMapping] = useState<CatalogImportMapping>({});
   const [feedback, setFeedback] = useState("");
   const [aiLoadingKey, setAiLoadingKey] = useState<string | null>(null);
   const objectUrls = useRef(new Set<string>());
@@ -265,7 +268,11 @@ export default function BulkProductsPage() {
       return;
     }
     setImportingFile(false);
+    setPendingImportFile(file);
+    setImportHeaders(result.headers);
+    setImportMapping(suggestCatalogImportMapping(result.headers));
     if (result.rows.length === 0) {
+      setPendingImport([]);
       setFeedback(result.errors.join(" ") || "Tidak ada baris produk valid di file ini.");
       return;
     }
@@ -292,6 +299,29 @@ export default function BulkProductsPage() {
       result.errors.length ? `Baris dilewati: ${result.errors.join(" ")}` : "",
       unknownCategory ? "Kategori yang belum ada dibiarkan kosong." : "",
     ].filter(Boolean).join(" "));
+  };
+
+  const applyImportMapping = async () => {
+    if (!pendingImportFile) return;
+    setImportingFile(true);
+    try {
+      const extension = pendingImportFile.name.toLowerCase().split(".").pop();
+      const result = extension === "xlsx"
+        ? await parseCatalogXlsx(await pendingImportFile.arrayBuffer(), importMapping)
+        : parseCatalogCsv(await pendingImportFile.text(), importMapping);
+      const mappedRows: BulkRow[] = result.rows.map((item) => {
+        const category = categories.find((candidate) => candidate.name.toLowerCase() === item.categoryName.toLowerCase());
+        return { ...makeRow(), name: item.name, price: String(item.price), categoryId: category?.id ?? "", description: item.description, leadTime: String(item.leadTimeDays), photoRequired: false };
+      });
+      setPendingImport(mappedRows);
+      setFeedback(mappedRows.length
+        ? `${mappedRows.length} produk cocok dengan pemetaan ini. Periksa ringkasan sebelum ditambahkan.`
+        : result.errors.join(" ") || "Tidak ada baris produk valid dengan pemetaan ini.");
+    } catch {
+      setFeedback("Pemetaan belum berhasil dibaca. Pilih ulang file CSV atau XLSX.");
+    } finally {
+      setImportingFile(false);
+    }
   };
 
   const requestAiSuggestions = async (rowKey: string) => {
@@ -475,6 +505,30 @@ export default function BulkProductsPage() {
               Batal
             </button>
           </div>
+          {importHeaders.length > 0 && (
+            <div className="mt-4 border-y border-caramel-100 py-4 dark:border-white/10">
+              <h3 className="text-sm font-semibold text-cocoa-900 dark:text-white">Cocokkan kolom file</h3>
+              <p className="mt-1 text-xs text-cocoa-600 dark:text-stone-400">Catalove menebak dari judul kolom. Ubah jika nama atau harga belum cocok.</p>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                {CATALOG_IMPORT_FIELDS.map(({ field, label, required }) => (
+                  <label key={field} className="block text-xs font-medium text-cocoa-700 dark:text-stone-200">
+                    {label}{required ? " *" : ""}
+                    <select
+                      value={importMapping[field] ?? ""}
+                      onChange={(event) => setImportMapping((current) => ({ ...current, [field]: event.target.value }))}
+                      className="mt-1 min-h-11 w-full border border-caramel-300 bg-white px-3 text-sm dark:border-white/15 dark:bg-stone-900"
+                    >
+                      <option value="">Tidak diimpor</option>
+                      {importHeaders.map((header, index) => <option key={`${header}-${index}`} value={header}>{header || `Kolom ${index + 1}`}</option>)}
+                    </select>
+                  </label>
+                ))}
+              </div>
+              <button type="button" disabled={importingFile} onClick={() => void applyImportMapping()} className="mt-3 min-h-11 border border-caramel-400 px-4 text-sm font-semibold text-cocoa-900 disabled:opacity-60 dark:border-white/20 dark:text-white">
+                {importingFile ? "Membaca file…" : "Terapkan pemetaan"}
+              </button>
+            </div>
+          )}
           <ul className="mt-4 divide-y divide-caramel-100 border-y border-caramel-100 dark:divide-white/10 dark:border-white/10">
             {pendingImport.slice(0, 6).map((row, index) => (
               <li key={row.key} className="flex items-start justify-between gap-4 py-3 text-sm">

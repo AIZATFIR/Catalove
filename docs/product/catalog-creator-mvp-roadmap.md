@@ -210,6 +210,8 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 
 **Product order-path alignment:** create/edit now show only the store-enabled order paths, while quote-priced products also expose the inquiry path they require and explain that it will be enabled for the store. Coverage checks both filtering and quote behavior. Full test suite, TypeScript, and production build pass; authenticated seller UI remains unverified until Pro access and Supabase are available.
 
+**Spreadsheet import review:** CSV/XLSX imports now stop at an explicit review step before rows enter the editable product list. Sellers can preview imported names/prices and cancel. Column mapping is prefilled from known aliases and can be changed for each supported field, including files with custom headers; formula cells remain rejected. Local CSV/XLSX parser tests cover custom mapping. Live authenticated UI and publication remain unverified.
+
 **Environment check (2026-12-29):** Vercel Preview variables exist and the configured Supabase hostname matches `vrugrxcajlkhsvmnayfc.supabase.co`; no values were printed. Supabase CLI confirms the Catalove project is `INACTIVE`, so live migration status and rate limiting cannot be verified or changed yet. The isolated PostgreSQL migration suite now includes the rate-limit migration and its RLS, function privilege, input validation, and cap assertions; local execution passed.
 
 ## Milestone 3B — Configurable custom quote

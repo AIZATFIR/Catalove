@@ -7,9 +7,20 @@ export interface ImportedCatalogRow {
   sourceRow: number;
 }
 
+export type CatalogImportField = "name" | "price" | "categoryName" | "description" | "leadTimeDays";
+export type CatalogImportMapping = Partial<Record<CatalogImportField, string>>;
+export const CATALOG_IMPORT_FIELDS: ReadonlyArray<{ field: CatalogImportField; label: string; required?: boolean }> = [
+  { field: "name", label: "Nama produk", required: true },
+  { field: "price", label: "Harga", required: true },
+  { field: "categoryName", label: "Kategori" },
+  { field: "description", label: "Deskripsi" },
+  { field: "leadTimeDays", label: "Waktu persiapan" },
+];
+
 export interface CatalogCsvImportResult {
   rows: ImportedCatalogRow[];
   errors: string[];
+  headers: string[];
 }
 
 const MAX_CSV_BYTES = 200_000;
@@ -72,6 +83,15 @@ function normalizeHeader(value: string): string {
   return value.replace(/^\uFEFF/, "").trim().toLowerCase().replace(/[\s-]+/g, "_");
 }
 
+export function suggestCatalogImportMapping(headers: readonly string[]): CatalogImportMapping {
+  const mapping: CatalogImportMapping = {};
+  for (const header of headers) {
+    const field = HEADER_ALIASES[normalizeHeader(header)];
+    if (field && !mapping[field]) mapping[field] = header;
+  }
+  return mapping;
+}
+
 function parseRupiah(value: string): number | null {
   if (/[\-−]/.test(value)) return null;
   const digits = value.replace(/[^\d]/g, "");
@@ -80,9 +100,9 @@ function parseRupiah(value: string): number | null {
   return Number.isSafeInteger(amount) && amount >= 1_000 && amount <= 999_999_999_999 ? amount : null;
 }
 
-export function parseCatalogCsv(source: string): CatalogCsvImportResult {
+export function parseCatalogCsv(source: string, mapping: CatalogImportMapping = {}): CatalogCsvImportResult {
   if (new TextEncoder().encode(source).byteLength > MAX_CSV_BYTES) {
-    return { rows: [], errors: ["File CSV terlalu besar. Maksimal 200 KB."] };
+    return { rows: [], errors: ["File CSV terlalu besar. Maksimal 200 KB."], headers: [] };
   }
 
   const firstLine = source.replace(/^\uFEFF/, "").split(/\r?\n/, 1)[0] ?? "";
@@ -96,17 +116,29 @@ export function parseCatalogCsv(source: string): CatalogCsvImportResult {
   try {
     records = parseRecords(source, delimiter);
   } catch (error) {
-    return { rows: [], errors: [error instanceof Error ? error.message : "File CSV tidak terbaca."] };
+    return { rows: [], errors: [error instanceof Error ? error.message : "File CSV tidak terbaca."], headers: [] };
   }
-  if (records.length < 2) return { rows: [], errors: ["CSV perlu baris judul kolom dan minimal satu produk."] };
+  if (records.length < 2) return { rows: [], errors: ["CSV perlu baris judul kolom dan minimal satu produk."], headers: records[0] ?? [] };
 
+  const headers = records[0].map((header) => header.replace(/^\uFEFF/, "").trim());
   const columns = new Map<string, number>();
-  records[0].forEach((header, index) => {
+  headers.forEach((header, index) => {
     const field = HEADER_ALIASES[normalizeHeader(header)];
     if (field && !columns.has(field)) columns.set(field, index);
   });
+  for (const { field } of CATALOG_IMPORT_FIELDS) {
+    if (Object.hasOwn(mapping, field)) {
+      const selectedHeader = mapping[field];
+      if (!selectedHeader) {
+        columns.delete(field);
+        continue;
+      }
+      const index = headers.indexOf(selectedHeader);
+      if (index >= 0) columns.set(field, index);
+    }
+  }
   if (!columns.has("name") || !columns.has("price")) {
-    return { rows: [], errors: ["Kolom wajib belum ada. Gunakan judul Nama dan Harga."] };
+    return { rows: [], errors: ["Pilih kolom untuk nama produk dan harga sebelum melanjutkan."], headers };
   }
 
   const errors: string[] = [];
@@ -147,7 +179,7 @@ export function parseCatalogCsv(source: string): CatalogCsvImportResult {
     });
   }
 
-  return { rows, errors };
+  return { rows, errors, headers };
 }
 
 export const CATALOG_CSV_TEMPLATE = [

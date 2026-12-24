@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import * as XLSX from "xlsx";
-import { CATALOG_CSV_TEMPLATE, parseCatalogCsv } from "../src/lib/admin/catalog-csv-import";
+import { CATALOG_CSV_TEMPLATE, parseCatalogCsv, suggestCatalogImportMapping } from "../src/lib/admin/catalog-csv-import";
 import { parseCatalogXlsx } from "../src/lib/admin/catalog-xlsx-import";
 
 const template = parseCatalogCsv(CATALOG_CSV_TEMPLATE);
@@ -9,6 +9,15 @@ assert.equal(template.rows.length, 2);
 assert.equal(template.rows[0].name, "Buket Mawar");
 assert.equal(template.rows[0].price, 250_000);
 assert.equal(template.rows[0].leadTimeDays, 2);
+assert.deepEqual(suggestCatalogImportMapping(["Nama Barang", "Nominal Jual", "Kelompok"]), {});
+const manuallyMapped = parseCatalogCsv(
+  "Nama Barang,Nominal Jual,Kelompok\nBuket Pagi,125000,Hampers",
+  { name: "Nama Barang", price: "Nominal Jual", categoryName: "Kelompok" }
+);
+assert.equal(manuallyMapped.rows[0].name, "Buket Pagi");
+assert.equal(manuallyMapped.rows[0].price, 125000);
+assert.equal(manuallyMapped.rows[0].categoryName, "Hampers");
+assert.deepEqual(manuallyMapped.headers, ["Nama Barang", "Nominal Jual", "Kelompok"]);
 
 const semicolon = parseCatalogCsv("Nama;Harga;Kategori;Deskripsi;Waktu Persiapan\n\"Paket, spesial\";Rp 1.250.000;Gift;Isi custom;4");
 assert.equal(semicolon.errors.length, 0);
@@ -24,7 +33,7 @@ assert.deepEqual(partial.errors, [
   "Baris 3: waktu persiapan harus 0–30 hari.",
 ]);
 
-assert.match(parseCatalogCsv("nama,detail\nProduk,abc").errors[0], /Kolom wajib.*Nama dan Harga/);
+assert.match(parseCatalogCsv("nama,detail\nProduk,abc").errors[0], /Pilih kolom.*nama produk dan harga/);
 assert.match(parseCatalogCsv('nama,harga\n"Buket,250000').errors[0], /tanda kutip/);
 assert.match(parseCatalogCsv(`nama,harga\n${"A".repeat(200_001)},25000`).errors[0], /200 KB/);
 assert.equal(parseCatalogCsv("nama,harga\nProduk,-25000").rows.length, 0, "negative prices must not become positive after stripping punctuation");
@@ -51,6 +60,12 @@ async function testXlsxImport() {
     { name: "Buket Mawar", price: 250000 },
     { name: "Paket Spesial", price: 175000 },
   ]);
+  const mappedWorkbook = await parseCatalogXlsx(makeXlsx([
+    ["Item", "Nominal Jual"],
+    ["Buket Pagi", 125000],
+  ]), { name: "Item", price: "Nominal Jual" });
+  assert.equal(mappedWorkbook.rows[0].name, "Buket Pagi");
+  assert.equal(mappedWorkbook.rows[0].price, 125000);
 
   const formulaSheet = XLSX.utils.aoa_to_sheet([["Nama", "Harga"], ["Buket", 25000]]);
   formulaSheet.B2 = { t: "n", f: "10000+15000", v: 25000 };
