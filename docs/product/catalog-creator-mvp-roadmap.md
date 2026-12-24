@@ -247,6 +247,8 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 
 **Status:** the product form now has explicit fixed, starting-at, and ask-for-a-quote price modes. Quote products suppress numeric comparison and external-checkout prices, are forced to the inquiry WhatsApp path, and are blocked from cart totals. Their label is shared across catalog cards, product details, discovery, canvas sections, bio page and carousel. The additive `202612230001_product_price_modes.sql` migration extends the atomic publish RPC; it must be applied before Pro products can persist the mode on the live database. Local unit and schema checks cover wording, input validation and RPC wiring, but a live migration and mobile seller/buyer browser pass remain unverified. Bounded quote estimates continue to work only when the seller chooses a numeric starting price and explicitly configures estimation rules. Arbitrary fixed-fee/formula rules remain intentionally unsupported until a seller workflow proves they are needed.
 
+**Quote handoff breakdown (2026-12-24):** the inquiry WhatsApp draft now includes the same quantity × estimated unit price = total calculation shown on the product page, plus selected option surcharges and the applicable quantity tier. Incomplete required answers produce no estimate breakdown. Deterministic tests cover the 150-piece example, tier/add-on details, and the incomplete-input case. Live seller WhatsApp remains gated by the inactive Supabase project.
+
 ## Milestone 4 — Responsive structured editor surface
 
 **Goal:** create the comfortable creator flow without reverting to a fragile free-position canvas.

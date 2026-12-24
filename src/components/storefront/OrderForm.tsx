@@ -20,7 +20,7 @@ import {
 import { PUBLIC_SIGNUP_ENABLED } from "@/lib/auth/signup-policy";
 import { getProductOrderPath } from "@/lib/order-paths";
 import { getProductQuoteVersion, getProductRequestFields, hasRequiredProductAnswers } from "@/lib/product-request-fields";
-import { estimateConfiguredQuote } from "@/lib/quote-estimator";
+import { buildQuoteEstimateHandoffAnswers, estimateConfiguredQuote } from "@/lib/quote-estimator";
 import { formatProductVariantPrice } from "@/lib/utils/product-price";
 
 interface OrderFormProps {
@@ -135,6 +135,9 @@ export const OrderForm: React.FC<OrderFormProps> = ({ product }) => {
           label: field.type === "quantity" ? `${field.label} (${field.quantity_unit || "pcs"})` : field.label,
           value: requestAnswers[field.id] || "",
         })),
+        ...(isInquiryMode && product.price_mode !== "quote"
+          ? buildQuoteEstimateHandoffAnswers(quoteEstimate, currency)
+          : []),
         ...(isInquiryMode && product.price_mode !== "quote" && quoteEstimate.configured && quoteVersion
           ? [{ label: "Versi aturan estimasi", value: `v${quoteVersion}` }]
           : []),

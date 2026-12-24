@@ -1,5 +1,6 @@
 import type { ProductRequestField } from "@/types/catalove";
 import { hasRequiredProductAnswers } from "@/lib/product-request-fields";
+import { formatPrice } from "@/lib/utils/formatters";
 
 export interface QuoteEstimate {
   configured: boolean;
@@ -69,4 +70,28 @@ export function estimateConfiguredQuote(
     selectedTierMinimum: selectedTier?.minimum_quantity ?? null,
     optionAddOns,
   };
+}
+
+export function buildQuoteEstimateHandoffAnswers(
+  estimate: QuoteEstimate,
+  currencySymbol: string = "Rp",
+): Array<{ label: string; value: string }> {
+  if (!estimate.configured || !estimate.complete || estimate.totalEstimate === null) return [];
+
+  return [
+    {
+      label: "Rincian estimasi",
+      value: `${estimate.quantity} × ${formatPrice(estimate.unitEstimate, currencySymbol)} = ${formatPrice(estimate.totalEstimate, currencySymbol)}`,
+    },
+    ...estimate.optionAddOns.map((addOn) => ({
+      label: "Tambahan per item",
+      value: `${addOn.label} (+${formatPrice(addOn.amountPerUnit, currencySymbol)}/item)`,
+    })),
+    ...(estimate.selectedTierMinimum === null
+      ? []
+      : [{
+          label: "Tier harga",
+          value: `Harga jumlah besar mulai ${estimate.selectedTierMinimum} item`,
+        }]),
+  ];
 }

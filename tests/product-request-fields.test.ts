@@ -6,7 +6,7 @@ import {
   sanitizeProductRequestFieldsByProduct,
 } from "../src/lib/product-request-fields";
 import type { BusinessSettings, ProductRequestField } from "../src/types/catalove";
-import { estimateConfiguredQuote } from "../src/lib/quote-estimator";
+import { buildQuoteEstimateHandoffAnswers, estimateConfiguredQuote } from "../src/lib/quote-estimator";
 
 const fields: ProductRequestField[] = [
   { id: "size", type: "choice", label: "Ukuran", required: true, options: ["S", "M"] },
@@ -95,10 +95,24 @@ assert.deepEqual(quote, {
   selectedTierMinimum: 100,
   optionAddOns: [{ label: "Bahan: Combed 24s", amountPerUnit: 5000 }],
 }, "seller rules calculate an explainable quantity x per-item estimate");
+assert.deepEqual(
+  buildQuoteEstimateHandoffAnswers(quote).map((answer) => ({ ...answer, value: answer.value.replace(/\s+/g, " ") })),
+  [
+    { label: "Rincian estimasi", value: "150 × Rp 70.000 = Rp 10.500.000" },
+    { label: "Tambahan per item", value: "Bahan: Combed 24s (+Rp 5.000/item)" },
+    { label: "Tier harga", value: "Harga jumlah besar mulai 100 item" },
+  ],
+  "WhatsApp handoff includes the same unit calculation, seller option add-on and selected tier shown to the buyer"
+);
 assert.equal(
   estimateConfiguredQuote(quoteFields, { material: "Combed 24s", qty: "" }, 65000).totalEstimate,
   null,
   "incomplete quote inputs do not show a made-up total"
+);
+assert.deepEqual(
+  buildQuoteEstimateHandoffAnswers(estimateConfiguredQuote(quoteFields, { material: "Combed 24s", qty: "" }, 65000)),
+  [],
+  "incomplete quote inputs do not create a WhatsApp estimate breakdown"
 );
 assert.equal(
   estimateConfiguredQuote(quoteFields, { material: "Combed 30s", qty: "24" }, 65000).totalEstimate,
