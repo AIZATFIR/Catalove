@@ -226,6 +226,8 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 
 **Supabase and Vercel release gate recheck (2026-12-24):** the latest branch code (`dbba6ae`) is deployed to Vercel Production and is the current deployment. Public requests to `https://catalove.vercel.app/` and `/catalog` return HTTP 200. Production has no environment variables configured, and Supabase project `vrugrxcajlkhsvmnayfc` is still `INACTIVE`; `/api/health` returns 503. This deployment serves the preview/sample experience only and does not provide live Pro publishing or paid onboarding. Resume the project in Supabase Dashboard, inspect and apply migrations to that exact project, configure and verify Production environment values, then exercise an authenticated seller-to-buyer journey before enabling those features.
 
+**Latest code deploy state (2026-12-24):** commit `0648449` is pushed to `origin/catalove/hybrid-preview`. The latest Ready Preview is still manual deployment `dpl_AfHatwN6k7U9HTDeH1MmKNkgcuvr` from before this commit, and Production still serves `dbba6ae`. Vercel rejected a new deployment with `api-deployments-free-per-day` (more than 100 deployments); do not report `0648449` as live until a new Ready deployment identifies the commit or its output is verified.
+
 ## Milestone 3B — Configurable custom quote
 
 **Goal:** handle custom products where the buyer needs to describe a job before the seller can confirm the price.
