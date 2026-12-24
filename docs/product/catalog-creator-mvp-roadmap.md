@@ -222,6 +222,8 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 
 **Canvas section controls on mobile (2026-12-29):** in a clean local browser profile at 360px, opened the add-section menu, added FAQ (3 → 4 sections), removed FAQ (4 → 3), then moved Hero below Katalog using its visible move control. Reload preserved the Katalog/Hero/Alur order. Each state kept `documentElement.scrollWidth <= innerWidth`. This verifies add/remove/reorder through touch-sized controls and reload for the sample local draft; Pro multi-device persistence and physical touch sensors remain unverified.
 
+**Local product draft form flow (2026-12-29):** the form was exercised at 360px with a local-only harness: selecting a photo, entering a name and price, saving, returning to Canvas, and reloading retained the local product and photo without horizontal overflow. The harness route was removed and the public no-account product route remains Pro-gated. The test exposed that local draft save still waited for a server settings sync; local-preview mode now keeps settings local and proceeds without that network step. Actual device gallery/camera picker behavior and authenticated Pro publishing remain unverified.
+
 ## Milestone 3B — Configurable custom quote
 
 **Goal:** handle custom products where the buyer needs to describe a job before the seller can confirm the price.

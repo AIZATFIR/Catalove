@@ -509,7 +509,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
           created.id,
           requestFields
         ));
-        const synced = await flushBusinessSettings();
+        const synced = isLocalPreview ? true : await flushBusinessSettings();
         if (!synced) {
           if (!productId) await removeProductDraft(productDraftKey()).catch(() => undefined);
           router.replace(`/admin/products/${createdId}?orderPathSync=retry`);
