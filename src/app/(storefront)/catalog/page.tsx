@@ -139,8 +139,8 @@ export default function CatalogPage() {
           </h1>
           <p className="mt-3 max-w-3xl text-sm leading-6 text-[#67575B] dark:text-[#D8CBC0]">
             {isTenantStorefront
-              ? "Cari produk berdasarkan nama atau kategori, saring menurut ketersediaan, lalu buka kartu untuk melihat detail dan memilih varian. Kamu bisa memasukkan beberapa pilihan ke Tas sebelum meneruskan ringkasan ke WhatsApp toko."
-              : "Demo katalog Catalove. Cari produk berdasarkan nama atau kategori, gunakan filter ketersediaan, dan buka kartu untuk melihat varian. Pesanan pelanggan sungguhan belum diterima."}
+              ? "Pilih produk dan variannya, lalu kirim ringkasan pilihan ke WhatsApp toko."
+              : "Contoh katalog Catalove. Produk hanya demo; pesanan sungguhan belum diterima."}
           </p>
         </div>
 

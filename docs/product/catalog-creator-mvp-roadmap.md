@@ -255,6 +255,8 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 
 **Mobile cart action (2026-12-24):** the product-card quick action used the English label “+ Bag” and wrapped on narrow cards. It now says “Tambah”, stays on one line, and exposes a product-specific accessible name. Related add-to-cart actions in discovery, favorites, bio and custom sections use the same Indonesian label. At 360px and 390px, all six sample product buttons measured 84×42px, the document had no horizontal overflow, add-to-cart responded, and the product detail link opened the correct `/canvas/product/` route.
 
+**Catalog guidance copy (2026-12-24):** shortened the long catalog intro to the buyer's next action. Tenant catalogs now tell buyers to choose a product and variant, then send the summary to WhatsApp; the sample catalog keeps the clear demo/no-real-orders boundary in one short sentence.
+
 ## Milestone 4 — Responsive structured editor surface
 
 **Goal:** create the comfortable creator flow without reverting to a fragile free-position canvas.
