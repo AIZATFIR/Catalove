@@ -6,6 +6,7 @@ Product goal and owner intent: [Product Vision](PRODUCT_VISION.md).
 **Companion PRD:** [Catalog Creator PRD](../superpowers/specs/2026-12-08-catalove-catalog-creator-prd.md)  
 **Requirement IDs:** [Structured requirements](catalog-creator-requirements.json)
 **Project guide:** [Catalove Project Guide](../../PROJECT_GUIDE.md)
+**Supabase activation:** [Resume, migrate, configure, and verify](SUPABASE_ACTIVATION_RUNBOOK.md)
 
 This roadmap orders work so the editor becomes dependable before it gains more controls. The owner asked to continue beyond the initial preview slice and finish the remaining features, then push the branch and verify Vercel. Do not treat the previous build/deploy as completion. Use the current PRD's releases A through D as the product scope; use this document for implementation evidence and exact exit checks.
 
@@ -22,7 +23,7 @@ The owner's opportunity note is recorded in the PRD appendix. Interactive quotat
 
 The core audience is social and local sellers who want a proper catalog link, can arrange pickup, delivery, custom work or courier directly with buyers, and do not need marketplace onboarding or commission. Catalove does not dispatch couriers, take a cut from seller transactions, or guarantee incoming traffic. Area-based marketplace discovery is a later opt-in hypothesis.
 
-For an active Pro seller, the first product task should foreground **photo → product name → price → how the buyer continues**. The no-account preview uses sample products only. Keep categories, variants, preparation time, custom prompts, tags and technical/design options available but collapsed until needed. Prefer large, labeled mobile controls and a one-task-at-a-time path. This is the immediate UX gap and has P0 priority.
+For an active Pro seller, the first product task foregrounds **photo → product name → price → how the buyer continues**. The no-account preview uses sample products only. Categories, variants, preparation time, custom prompts, tags and technical/design options remain optional. P0 implementation now uses a photo step followed by core product info; its local browser journey is verified, while authenticated Pro runtime and deployment remain blocked by the inactive Supabase project and Vercel deployment quota.
 
 ## Release model
 
@@ -256,6 +257,8 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 **Mobile cart action (2026-12-24):** the product-card quick action used the English label “+ Bag” and wrapped on narrow cards. It now says “Tambah”, stays on one line, and exposes a product-specific accessible name. Related add-to-cart actions in discovery, favorites, bio and custom sections use the same Indonesian label. At 360px and 390px, all six sample product buttons measured 84×42px, the document had no horizontal overflow, add-to-cart responded, and the product detail link opened the correct `/canvas/product/` route.
 
 **Catalog guidance copy (2026-12-24):** shortened the long catalog intro to the buyer's next action. Tenant catalogs now tell buyers to choose a product and variant, then send the summary to WhatsApp; the sample catalog keeps the clear demo/no-real-orders boundary in one short sentence.
+
+**Two-step product entry (2026-12-24):** `/admin/products/new` now starts at photo selection, validates that at least one image was chosen, then moves to name, price, availability and buyer path. Editing starts at product info and can return to photos. Optional product details remain collapsed in the info step. A temporary local-only browser harness at 390px confirmed missing-photo feedback, image selection, step transition, product save and return to Canvas with the saved product; it also reported no JavaScript errors. The harness route was removed before the production build. This does not verify authenticated Pro upload, mobile camera behavior or live publish.
 
 ## Milestone 4 — Responsive structured editor surface
 

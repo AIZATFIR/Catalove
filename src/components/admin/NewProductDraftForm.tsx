@@ -78,6 +78,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
 
   const [images, setImages] = useState<UploadedImageItem[]>([]);
   const [imageUrlInput, setImageUrlInput] = useState("");
+  const [activeStep, setActiveStep] = useState<"photo" | "product">(() => productId ? "product" : "photo");
 
   // Form Fields
   const [name, setName] = useState("");
@@ -385,6 +386,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
         previews.push(previewUrl);
         return { ...image, previewUrl, status: "pending" };
       }));
+      if (draft.images.length > 0) setActiveStep("product");
       showFeedback("Draft dari browser ini dipulihkan.", "success");
     }).catch(() => {
       if (active) showFeedback("Penyimpanan draft di browser belum tersedia.");
@@ -414,6 +416,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
     });
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
+      if (errors.images) setActiveStep("photo");
       showFeedback("Periksa kolom yang ditandai sebelum menyimpan.");
       return;
     }
@@ -529,6 +532,17 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
     }
   };
 
+  const continueToProduct = () => {
+    if (images.length === 0) {
+      setFieldErrors((previous) => ({ ...previous, images: "Pilih setidaknya satu foto produk." }));
+      showFeedback("Tambahkan foto produk untuk lanjut.");
+      return;
+    }
+    setFieldErrors((previous) => ({ ...previous, images: undefined }));
+    showFeedback("", "info");
+    setActiveStep("product");
+  };
+
   return (
     <div className="max-w-2xl mx-auto space-y-6 animate-fade-in pb-12">
       {/* Header */}
@@ -569,14 +583,36 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
         </div>
       )}
 
+      <div aria-label="Langkah tambah produk" className="space-y-2">
+        <div className="flex items-center justify-between text-sm">
+          <span className={activeStep === "photo" ? "font-semibold text-cocoa-950 dark:text-white" : "text-cocoa-500 dark:text-stone-400"} aria-current={activeStep === "photo" ? "step" : undefined}>
+            1. Foto
+          </span>
+          <span className={activeStep === "product" ? "font-semibold text-cocoa-950 dark:text-white" : "text-cocoa-500 dark:text-stone-400"} aria-current={activeStep === "product" ? "step" : undefined}>
+            2. Info produk
+          </span>
+        </div>
+        <div
+          role="progressbar"
+          aria-label="Kemajuan tambah produk"
+          aria-valuemin={1}
+          aria-valuemax={2}
+          aria-valuenow={activeStep === "photo" ? 1 : 2}
+          className="h-1.5 overflow-hidden rounded-full bg-caramel-100 dark:bg-white/10"
+        >
+          <div className={`h-full rounded-full bg-caramel-700 transition-[width] dark:bg-[#D1A686] ${activeStep === "photo" ? "w-1/2" : "w-full"}`} />
+        </div>
+      </div>
+
       {/* SECTION 1: BULK IMAGE UPLOADER (HIGH PRIORITY) */}
-      <div className="rounded-3xl bg-white dark:bg-[#211B19] border border-caramel-200/80 dark:border-white/10 shadow-soft p-5 sm:p-6 space-y-4">
+      {activeStep === "photo" && (
+      <div className="rounded-3xl bg-white dark:bg-[#211B19] border border-caramel-200/80 dark:border-white/10 p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <label className="text-xs font-bold uppercase tracking-wider text-cocoa-900 dark:text-[#FAF4EE] block">
-            Foto produk *{images.length ? ` · ${images.length}` : ""}
-          </label>
-          <span className="text-[11px] text-cocoa-500 dark:text-[#C5B5A8]">
-            {images.length ? "Pilih foto utama" : "Wajib · pilih satu foto utama"}
+          <h2 className="text-base font-semibold text-cocoa-900 dark:text-[#FAF4EE]">
+            Foto produk <span className="text-rose-600">*</span>{images.length ? ` · ${images.length}` : ""}
+          </h2>
+          <span className="text-xs text-cocoa-500 dark:text-[#C5B5A8]">
+            {images.length ? "Pilih utama" : "Wajib"}
           </span>
         </div>
 
@@ -586,8 +622,8 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
           <span className="font-semibold text-base text-cocoa-900 dark:text-[#FAF4EE]">
             Tambah foto
           </span>
-          <span className="text-[11px] text-cocoa-500 dark:text-[#C5B5A8] mt-1">
-            Pilih dari galeri atau kamera · maksimal {MAX_PRODUCT_IMAGES} foto
+          <span className="text-xs text-cocoa-500 dark:text-[#C5B5A8] mt-1">
+            Galeri atau kamera · maks. {MAX_PRODUCT_IMAGES} foto
           </span>
           <input
             type="file"
@@ -708,12 +744,22 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
           </div>
         )}
       </div>
+      )}
 
       {/* SECTION 2: PRODUCT DATA FORM */}
-      <div className="rounded-3xl bg-white dark:bg-[#211B19] border border-caramel-200/80 dark:border-white/10 shadow-soft p-5 sm:p-6 space-y-4">
-        <label className="text-xs font-bold uppercase tracking-wider text-cocoa-900 dark:text-[#FAF4EE] block border-b border-caramel-100 dark:border-white/10 pb-2">
-          Produk
-        </label>
+      {activeStep === "product" && (
+      <div className="rounded-3xl bg-white dark:bg-[#211B19] border border-caramel-200/80 dark:border-white/10 p-5 sm:p-6 space-y-4">
+        <button
+          type="button"
+          onClick={() => setActiveStep("photo")}
+          className="touch-target -ml-2 inline-flex min-h-10 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-cocoa-700 hover:bg-vanilla-100 dark:text-stone-200 dark:hover:bg-white/5"
+        >
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+          Ubah foto
+        </button>
+        <h2 className="border-b border-caramel-100 pb-2 text-base font-semibold text-cocoa-900 dark:border-white/10 dark:text-[#FAF4EE]">
+          Info produk
+        </h2>
 
         {/* Name */}
         <div className="space-y-1">
@@ -1122,8 +1168,19 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
           </div>
         </details>
       </div>
+      )}
 
       {/* Action Buttons */}
+      {activeStep === "photo" ? (
+      <Button
+        type="button"
+        onClick={continueToProduct}
+        className="min-h-14 w-full py-4 text-base"
+      >
+        <span>Lanjut ke info produk</span>
+        <ChevronRight className="ml-1.5 h-5 w-5" aria-hidden="true" />
+      </Button>
+      ) : (
       <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
         <Button
           type="button"
@@ -1145,6 +1202,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
           <span>{productId ? "Simpan draft" : "Simpan Sebagai Draf"}</span>
         </Button>}
       </div>
+      )}
     </div>
   );
 }

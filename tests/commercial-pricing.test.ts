@@ -35,7 +35,7 @@ assert.match(newProduct, /Nama produk[\s\S]*ProductPriceModeSelector[\s\S]*price
 assert.match(newProduct, /aria-pressed=\{isSelected\}/, "order path choices must expose their selected state to assistive technology");
 assert.match(newProduct, /availableOrderPaths\.map/, "product form must only render store-enabled order paths");
 assert.match(newProduct, /getProductOrderPathOptions\(getEnabledOrderPaths\(settings\), priceMode\)/);
-assert.match(newProduct, /Foto produk \*[\s\S]*Wajib · pilih satu foto utama/);
+assert.match(newProduct, /Foto produk[\s\S]*Wajib[\s\S]*Galeri atau kamera · maks\./);
 assert.match(adminDashboard, /Kelola toko[\s\S]*href="\/admin\/products\/new"[\s\S]*Tambah produk/);
 assert.match(source, /Business/);
 assert.match(source, /Enterprise/);
