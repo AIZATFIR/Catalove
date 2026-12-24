@@ -33,7 +33,7 @@ Local and custom businesses can arrange pickup, delivery, courier, quantity, tim
 
 ### Revised commercial strategy — 2026-12-24
 
-The owner added an agency-funded SaaS direction. Maintain all three tracks together: (1) portfolio work that can win custom projects, (2) reusable commerce modules, and (3) self-service catalog SaaS. Custom clients are not forced to migrate to Catalove. The near-term commercial demonstration is an original fictional custom-apparel/merchandise storefront with guided shopping, a 2D configurator, transparent deterministic estimate and reviewed inquiry summary. Never present demo pricing as a supplier quote or demo data as client results. International project price points remain internal hypotheses; do not update public pricing or collect payment from them.
+The owner added an agency-funded SaaS direction. Maintain all three tracks together: (1) portfolio work that can win custom projects, (2) reusable commerce modules, and (3) self-service catalog SaaS. Custom clients are not forced to migrate to Catalove. The original fictional THREADSET apparel/merchandise concept is implemented and pushed to a protected Preview. It has use-case starters, a 2D configurator, transparent deterministic estimate and reviewed inquiry summary. Never present demo pricing as a supplier quote or demo data as client results. International project price points remain internal hypotheses; do not update public pricing or collect payment from them.
 
 Supabase remains the planned hosted SaaS provider and is intentionally deferred. Keep its integration, migrations, policies and activation runbook. Continue local product/editor/buyer work, commerce-engine seams and portfolio demo independently. Separate Local Product, Portfolio, Sales Demo, Custom Delivery, Hosted SaaS and Commercial Release readiness; never infer one from another.
 
@@ -104,12 +104,13 @@ The plan is a live checklist. Update it and the roadmap only when a work item is
 ## 5. Current repository facts at handoff
 
 - Current branch: `catalove/hybrid-preview`. Verify branch, remote, commits and worktree status before each handoff.
-- Revised commercial strategy: build the portfolio, reusable commerce engine and self-service SaaS together. The next commercial asset is an original apparel/merchandise demo. Custom clients are not required to migrate into Catalove SaaS; proposed international prices are internal hypotheses only. See [`COMMERCIAL-RESEARCH.md`](product/COMMERCIAL-RESEARCH.md).
+- Revised commercial strategy: build the portfolio, reusable commerce engine and self-service SaaS together. The original apparel concept is deployed to protected Preview. Custom clients are not required to migrate into Catalove SaaS; proposed international prices are internal hypotheses only. See [`COMMERCIAL-RESEARCH.md`](product/COMMERCIAL-RESEARCH.md).
 - Supabase activation is deferred by the owner. Preserve its integration, migrations, RLS and runbook; continue local work without claiming server-backed auth, publish, storage, payment or production readiness.
 - Product entry now accepts a product without a photo and uses a neutral `Foto belum tersedia` storefront fallback. A 390px Chromium run saved the local product and confirmed the fallback, no horizontal overflow and no JavaScript errors. Authenticated Pro upload and publish remain unverified.
 - Full `npm test`, TypeScript, lint (0 errors, 72 existing warnings) and production build passed after this change. The temporary browser harness was removed.
-- Production still does not have the latest branch changes. Preview access is protected by Vercel SSO; production health returned 503 because live Supabase is inactive/unconfigured. Do not claim a public sales demo or hosted SaaS gate until independently verified.
-- Immediate next work: continue the P0 editor/product/buyer audit from the roadmap, fix gaps with regression coverage, then do a separate seller-to-buyer end-to-end pass. Apparel demo is an implemented local concept, not a supplier quote or deployed public sales demo.
+- Commit `5fd4c02` is pushed to `catalove/hybrid-preview`; Vercel Preview reports Ready at `https://catalove-4p9pyrnnl-zafirs-projects-5b3c6ef2.vercel.app`. Authenticated CLI fetch confirms `/demo/apparel` renders. Anonymous access redirects to Vercel SSO; this is not a public demo. Production was not changed.
+- Production health remains 503 because live Supabase is inactive/unconfigured. Do not claim public sales-demo access or hosted SaaS readiness until independently verified.
+- Immediate next work: continue the P0 editor/product/buyer audit from the roadmap, fix gaps with regression coverage, then do a separate seller-to-buyer end-to-end pass. The apparel demo is a concept, not a supplier quote or client result.
 
 Historical facts below may be stale. Re-run branch, remote, status and deployment checks before acting.
 - Current `git status --short` before handoff:
