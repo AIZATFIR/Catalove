@@ -744,6 +744,7 @@ function TikTokVerticalFeed({
                   {/* Add to Cart */}
                   {product.price_mode !== "quote" && <button
                     type="button"
+                    aria-label={`Tambah ${product.name} ke keranjang`}
                     onClick={(e) => {
                       e.stopPropagation();
                       addItem(product, chosenVar, 1);
@@ -754,7 +755,7 @@ function TikTokVerticalFeed({
                       <ShoppingBag className="w-5 h-5" />
                     </div>
                     <span className="text-xs font-semibold text-white drop-shadow">
-                      + Bag
+                      Tambah
                     </span>
                   </button>}
 
@@ -918,11 +919,12 @@ function TikTokVerticalFeed({
             <div className="flex items-center gap-2 pt-1">
               {activeProduct.price_mode !== "quote" && <button
                 type="button"
+                aria-label={`Tambah ${activeProduct.name} ke keranjang`}
                 onClick={() => addItem(activeProduct, activeVariant, 1)}
                 className="flex-1 py-3 px-4 rounded-full bg-[var(--storefront-accent)] text-white text-xs font-bold flex items-center justify-center gap-2 hover:opacity-90"
               >
                 <ShoppingBag className="w-4 h-4" />
-                <span>+ Bag</span>
+                <span>Tambah</span>
               </button>}
               <Link
                 href={getProductDetailPath(pathname, activeProduct.slug)}

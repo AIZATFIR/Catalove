@@ -550,10 +550,11 @@ export function CartDrawer() {
                       <div className="flex items-center gap-2 mt-2">
                         {product.price_mode !== "quote" && <button
                           type="button"
+                          aria-label={`Tambah ${product.name} ke keranjang`}
                           onClick={() => addItem(product, undefined, 1)}
                           className="flex-1 py-1.5 px-3 rounded-full bg-[var(--storefront-accent)] text-white text-[11px] font-bold hover:opacity-90"
                         >
-                          + Bag
+                          Tambah
                         </button>}
                         <Link
                           href={getProductDetailPath(pathname, product.slug)}

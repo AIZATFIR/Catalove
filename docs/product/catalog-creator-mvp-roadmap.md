@@ -251,6 +251,8 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 
 **Mobile catalog and custom-block check (2026-12-24):** a real Chromium run of `/canvas` showed product names squeezed beside long price labels in two-column cards. Cards now stack name and price below `sm`, while desktop retains the side-by-side row. At 390px the six demo product names and prices are fully legible; 360px custom-block editing stays within viewport width. Added a Kustom section, added and edited a text block, and confirmed it survived reload with no browser errors. Product-card checks at 390px and 1440px both reported `scrollWidth === innerWidth`. This verifies the local Canvas UI only; authenticated seller publish and physical phones remain unverified.
 
+**Mobile cart action (2026-12-24):** the product-card quick action used the English label “+ Bag” and wrapped on narrow cards. It now says “Tambah”, stays on one line, and exposes a product-specific accessible name. Related add-to-cart actions in discovery, favorites, bio and custom sections use the same Indonesian label. At 360px and 390px, all six sample product buttons measured 84×42px, the document had no horizontal overflow, add-to-cart responded, and the product detail link opened the correct `/canvas/product/` route.
+
 ## Milestone 4 — Responsive structured editor surface
 
 **Goal:** create the comfortable creator flow without reverting to a fragile free-position canvas.

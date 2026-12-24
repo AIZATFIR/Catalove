@@ -401,6 +401,7 @@ export function CollectionIndexSection({
                 </span>
                 {product.price_mode !== "quote" && <button
                   type="button"
+                  aria-label={`Tambah ${product.name} ke keranjang`}
                   onClick={() => {
                     const v =
                       product.variants?.find((x) => x.is_default) ||
@@ -410,7 +411,7 @@ export function CollectionIndexSection({
                   }}
                   className="text-xs font-bold text-[var(--storefront-accent)] hover:underline"
                 >
-                  + Bag
+                  Tambah
                 </button>}
               </dd>
             </div>

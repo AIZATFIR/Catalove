@@ -374,6 +374,7 @@ export default function BioLinkPage() {
 
                       <button
                         type="button"
+                        aria-label={`Tambah ${product.name} ke keranjang`}
                         onClick={() => {
                           const defaultVariant =
                             product.variants?.find((v) => v.is_default) ||
@@ -384,7 +385,7 @@ export default function BioLinkPage() {
                         className="inline-flex w-full items-center justify-center gap-1 rounded-full bg-stone-900 dark:bg-[var(--storefront-accent)] py-2 text-[11px] font-bold text-white hover:opacity-95 transition-opacity"
                       >
                         <ShoppingBag className="h-3.5 w-3.5" />
-                        <span>+ Bag</span>
+                        <span>Tambah</span>
                       </button>
                     </div>
                   </div>

@@ -473,15 +473,16 @@ export function ProductCard({
             ) : product.price_mode !== "quote" && (
               <button
                 type="button"
+                aria-label={`Tambah ${product.name} ke keranjang`}
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
                   addItem(product, undefined, 1);
                 }}
-                className="ml-auto flex items-center gap-1.5 rounded-full bg-[var(--storefront-accent)] px-3.5 py-1.5 text-xs font-semibold text-white hover:opacity-95 active:scale-95 transition-all"
+                className="ml-auto flex min-h-9 shrink-0 items-center gap-1 rounded-full bg-[var(--storefront-accent)] px-2.5 py-1.5 text-[11px] font-semibold text-white whitespace-nowrap hover:opacity-95 active:scale-95 transition-all"
               >
                 <ShoppingBag className="w-3 h-3" />
-                <span>+ Bag</span>
+                <span>Tambah</span>
               </button>
             )}
           </div>
