@@ -105,8 +105,12 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<ProductFormFieldErrors>({});
-  const [feedbackMessage, setFeedbackMessage] = useState("");
+  const [feedback, setFeedback] = useState<{ message: string; tone: "error" | "success" | "info" }>({ message: "", tone: "info" });
   const [aiLoading, setAiLoading] = useState(false);
+
+  const showFeedback = (message: string, tone: "error" | "success" | "info" = "error") => {
+    setFeedback({ message, tone });
+  };
 
   const changePriceMode = (mode: ProductPriceMode) => {
     setPriceMode(mode);
@@ -144,7 +148,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
           const product = await cakeService.getProductById(productId);
           if (!active) return;
           if (!product) {
-            setFeedbackMessage("Produk ini tidak ditemukan di draft browser ini.");
+            showFeedback("Produk ini tidak ditemukan di draft browser ini.");
             return;
           }
           setName(product.name);
@@ -176,7 +180,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
           setHasChosenOrderPath(true);
         }
       } catch (error) {
-        if (active) setFeedbackMessage(error instanceof Error ? error.message : "Katalog lokal belum siap.");
+        if (active) showFeedback(error instanceof Error ? error.message : "Katalog lokal belum siap.");
       }
     })();
     return () => { active = false; };
@@ -199,7 +203,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
       setNewCategoryName("");
       setIsAddingNewCategory(false);
     } catch (err: unknown) {
-      setFeedbackMessage(
+      showFeedback(
         err instanceof Error ? err.message : "Gagal membuat kategori baru"
       );
     } finally {
@@ -211,12 +215,12 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
     const trimmed = imageUrlInput.trim();
     if (!trimmed) return;
     if (images.length >= MAX_PRODUCT_IMAGES) {
-      setFeedbackMessage(`Maksimal ${MAX_PRODUCT_IMAGES} foto per produk.`);
+      showFeedback(`Maksimal ${MAX_PRODUCT_IMAGES} foto per produk.`);
       return;
     }
     const safeUrl = safeProductImageUrl(trimmed);
     if (!safeUrl) {
-      setFeedbackMessage("Gunakan URL foto HTTPS yang valid.");
+      showFeedback("Gunakan URL foto HTTPS yang valid.");
       return;
     }
 
@@ -231,7 +235,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
     setImages((prev) => [...prev, newItem]);
     setFieldErrors((previous) => ({ ...previous, images: undefined }));
     setImageUrlInput("");
-    setFeedbackMessage("");
+    showFeedback("", "info");
   };
 
   // Handle Multi-file Selection from Mobile Gallery / File picker
@@ -240,7 +244,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
     const files = Array.from(e.target.files);
     const capacity = getProductImageCapacity(images.length, files.length);
     if (capacity.accepted === 0) {
-      setFeedbackMessage(`Maksimal ${MAX_PRODUCT_IMAGES} foto per produk.`);
+      showFeedback(`Maksimal ${MAX_PRODUCT_IMAGES} foto per produk.`);
       e.currentTarget.value = "";
       return;
     }
@@ -255,7 +259,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
 
     setImages((prev) => [...prev, ...newItems]);
     setFieldErrors((previous) => ({ ...previous, images: undefined }));
-    setFeedbackMessage(capacity.rejected ? `Ditambahkan ${capacity.accepted} foto. Maksimal ${MAX_PRODUCT_IMAGES} foto per produk.` : "");
+    showFeedback(capacity.rejected ? `Ditambahkan ${capacity.accepted} foto. Maksimal ${MAX_PRODUCT_IMAGES} foto per produk.` : "", capacity.rejected ? "info" : "success");
     e.currentTarget.value = "";
 
   };
@@ -263,12 +267,12 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
   const requestAiAssistant = async () => {
     const uploaded = images.find((img) => img.status === "success" && img.storagePath?.startsWith("stores/"));
     if (!uploaded?.storagePath) {
-      setFeedbackMessage("Tunggu minimal 1 foto selesai diunggah sebelum meminta saran AI.");
+      showFeedback("Tunggu minimal 1 foto selesai diunggah sebelum meminta saran AI.");
       return;
     }
 
     setAiLoading(true);
-    setFeedbackMessage("");
+    showFeedback("", "info");
 
     try {
       const res = await fetch(withStoreSlug("/api/ai/organize"), {
@@ -279,7 +283,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
 
       const data = await res.json();
       if (!data.available) {
-        setFeedbackMessage(data.message || "Saran AI belum tersedia.");
+        showFeedback(data.message || "Saran AI belum tersedia.", "info");
         return;
       }
 
@@ -293,10 +297,10 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
         if (data.suggestions.suggested_category) {
           setCategoryId(data.suggestions.suggested_category);
         }
-        setFeedbackMessage("Saran AI untuk deskripsi dan tag berhasil diterapkan. Anda bebas mengubahnya.");
+        showFeedback("Saran AI diterapkan. Periksa dan ubah sebelum menyimpan.", "success");
       }
     } catch {
-      setFeedbackMessage("Layanan saran AI sedang tidak dapat dijangkau.");
+      showFeedback("Layanan saran AI sedang tidak dapat dijangkau.");
     } finally {
       setAiLoading(false);
     }
@@ -315,7 +319,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
     const removed = images.find((image) => image.id === id);
     if (removed?.uploadedUrl) {
       void discardUnattachedStoreImage(removed.uploadedUrl).catch((error: unknown) => {
-        setFeedbackMessage(error instanceof Error ? error.message : "Foto belum berhasil dihapus dari penyimpanan.");
+        showFeedback(error instanceof Error ? error.message : "Foto belum berhasil dihapus dari penyimpanan.");
       });
     }
     setImages((prev) => {
@@ -380,9 +384,9 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
         previews.push(previewUrl);
         return { ...image, previewUrl, status: "pending" };
       }));
-      setFeedbackMessage("Draft dari browser ini dipulihkan.");
+      showFeedback("Draft dari browser ini dipulihkan.", "success");
     }).catch(() => {
-      if (active) setFeedbackMessage("Penyimpanan draft di browser belum tersedia.");
+      if (active) showFeedback("Penyimpanan draft di browser belum tersedia.");
     });
     return () => {
       active = false;
@@ -393,9 +397,9 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
   const handleSaveDraft = async () => {
     try {
       await saveProductDraft(productDraftKey(productId), getDraftSnapshot());
-      setFeedbackMessage("Draft tersimpan di browser ini.");
+      showFeedback("Draft tersimpan di browser ini.", "success");
     } catch {
-      setFeedbackMessage("Draft belum tersimpan. Periksa ruang penyimpanan browser.");
+      showFeedback("Draft belum tersimpan. Periksa ruang penyimpanan browser.");
     }
   };
 
@@ -409,13 +413,13 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
     });
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
-      setFeedbackMessage("Periksa kolom yang ditandai sebelum menyimpan.");
+      showFeedback("Periksa kolom yang ditandai sebelum menyimpan.");
       return;
     }
     setFieldErrors({});
 
     setIsSubmitting(true);
-    setFeedbackMessage("");
+    showFeedback("", "info");
 
     const uploaded: string[] = [];
     const localMediaRefs: string[] = [];
@@ -520,7 +524,7 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
       if (!createdId) await Promise.allSettled(uploaded.map(discardUnattachedStoreImage));
       if (!createdId) await Promise.allSettled(localMediaRefs.map(deleteLocalCatalogMedia));
       const msg = err instanceof Error ? err.message : "Gagal menyimpan produk.";
-      setFeedbackMessage(msg);
+      showFeedback(msg);
     }
   };
 
@@ -547,10 +551,20 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
         </div>
       </div>
 
-      {feedbackMessage && (
-        <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-          <span>{feedbackMessage}</span>
+      {feedback.message && (
+        <div
+          role={feedback.tone === "error" ? "alert" : "status"}
+          aria-live={feedback.tone === "error" ? "assertive" : "polite"}
+          className={`flex items-center gap-2 border px-3.5 py-3 text-sm ${
+            feedback.tone === "error"
+              ? "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-200"
+              : feedback.tone === "success"
+                ? "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-200"
+                : "border-caramel-200 bg-vanilla-50 text-cocoa-800 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-200"
+          }`}
+        >
+          {feedback.tone === "error" ? <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" /> : null}
+          <span>{feedback.message}</span>
         </div>
       )}
 
@@ -587,23 +601,31 @@ export function NewProductDraftForm({ localPreview = false, productId }: { local
         </label>
         {fieldErrors.images && <p id="product-images-error" className="text-sm text-rose-700 dark:text-rose-300" role="alert">{fieldErrors.images}</p>}
 
-        {/* Optional Quick URL Image Adder */}
-        <div className="flex gap-2">
-          <input
-            type="url"
-            value={imageUrlInput}
-            onChange={(e) => setImageUrlInput(e.target.value)}
-            placeholder="Tempel URL foto HTTPS (opsional)"
-            className="flex-1 px-3.5 py-2 rounded-xl bg-vanilla-50 dark:bg-[#2C2421] border border-caramel-300 dark:border-white/15 text-xs text-cocoa-900 dark:text-stone-100 focus:outline-none focus:border-caramel-600"
-          />
-          <button
-            type="button"
-            onClick={handleAddImageUrl}
-            className="px-3.5 py-2 rounded-xl bg-caramel-600 text-white text-xs font-bold hover:bg-caramel-700 shrink-0"
-          >
-            + Pakai URL
-          </button>
-        </div>
+        {/* URL is a secondary path; keep the gallery action as the clear first choice. */}
+        <details className="group border-t border-caramel-100 pt-3 dark:border-white/10">
+          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-cocoa-700 underline decoration-caramel-300 underline-offset-4 dark:text-stone-200">
+            Pakai URL foto
+          </summary>
+          <div className="flex flex-col gap-2 pt-2 sm:flex-row">
+            <label className="sr-only" htmlFor="product-image-url">URL foto HTTPS</label>
+            <input
+              id="product-image-url"
+              type="url"
+              value={imageUrlInput}
+              onChange={(e) => setImageUrlInput(e.target.value)}
+              placeholder="Tempel tautan foto HTTPS"
+              className="min-h-12 min-w-0 flex-1 border border-caramel-300 bg-vanilla-50 px-3.5 py-2 text-sm text-cocoa-900 focus:outline-none focus:border-caramel-600 dark:border-white/15 dark:bg-[#2C2421] dark:text-stone-100"
+            />
+            <button
+              type="button"
+              onClick={handleAddImageUrl}
+              disabled={!imageUrlInput.trim()}
+              className="min-h-12 border border-caramel-300 px-4 text-sm font-semibold text-cocoa-800 hover:bg-vanilla-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/15 dark:text-stone-100 dark:hover:bg-white/10"
+            >
+              Tambah URL
+            </button>
+          </div>
+        </details>
 
         {/* Thumbnail Previews Grid with Reorder & Primary Controls */}
         {images.length > 0 && (
