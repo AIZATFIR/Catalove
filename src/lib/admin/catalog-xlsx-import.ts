@@ -17,7 +17,7 @@ function quoteCsvCell(value: string): string {
 /** Parse a small seller workbook locally in the browser; nothing is uploaded here. */
 export async function parseCatalogXlsx(data: ArrayBuffer, mapping: CatalogImportMapping = {}): Promise<CatalogCsvImportResult> {
   if (data.byteLength > MAX_XLSX_BYTES) {
-    return { rows: [], errors: ["File XLSX terlalu besar. Maksimal 200 KB."], headers: [] };
+    return { rows: [], invalidRows: [], errors: ["File XLSX terlalu besar. Maksimal 200 KB."], headers: [] };
   }
 
   try {
@@ -30,16 +30,16 @@ export async function parseCatalogXlsx(data: ArrayBuffer, mapping: CatalogImport
       bookVBA: false,
     });
     const visibleIndex = workbook.Workbook?.Sheets?.findIndex((sheet) => !sheet.Hidden);
-    if (visibleIndex === -1) return { rows: [], errors: ["Workbook tidak memiliki sheet produk yang terlihat."], headers: [] };
+    if (visibleIndex === -1) return { rows: [], invalidRows: [], errors: ["Workbook tidak memiliki sheet produk yang terlihat."], headers: [] };
     const sheetName = workbook.SheetNames[visibleIndex ?? 0];
-    if (!sheetName) return { rows: [], errors: ["Workbook tidak memiliki sheet produk yang bisa dibaca."], headers: [] };
+    if (!sheetName) return { rows: [], invalidRows: [], errors: ["Workbook tidak memiliki sheet produk yang bisa dibaca."], headers: [] };
 
     const sheet = workbook.Sheets[sheetName];
     const reference = sheet["!ref"];
-    if (!reference) return { rows: [], errors: ["Sheet produk masih kosong."], headers: [] };
+    if (!reference) return { rows: [], invalidRows: [], errors: ["Sheet produk masih kosong."], headers: [] };
     const range = XLSX.utils.decode_range(reference);
     if (range.e.c + 1 > MAX_XLSX_COLUMNS) {
-      return { rows: [], errors: ["Sheet terlalu lebar. Maksimal 50 kolom."], headers: [] };
+      return { rows: [], invalidRows: [], errors: ["Sheet terlalu lebar. Maksimal 50 kolom."], headers: [] };
     }
 
     const records = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
@@ -61,6 +61,6 @@ export async function parseCatalogXlsx(data: ArrayBuffer, mapping: CatalogImport
     const csv = safeRecords.map((row) => row.map(quoteCsvCell).join(",")).join("\n");
     return parseCatalogCsv(csv, mapping);
   } catch {
-    return { rows: [], errors: ["File XLSX belum bisa dibaca. Coba simpan ulang sebagai .xlsx tanpa kata sandi."], headers: [] };
+    return { rows: [], invalidRows: [], errors: ["File XLSX belum bisa dibaca. Coba simpan ulang sebagai .xlsx tanpa kata sandi."], headers: [] };
   }
 }

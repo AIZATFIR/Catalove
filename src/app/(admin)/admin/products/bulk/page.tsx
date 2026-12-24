@@ -28,6 +28,7 @@ type BulkRow = {
   key: string;
   requestId: string;
   sourceRow?: number;
+  importIssues?: string[];
   name: string;
   price: string;
   categoryId: string;
@@ -104,6 +105,39 @@ export default function BulkProductsPage() {
 
   const updateRow = (key: string, changes: Partial<BulkRow>) => {
     setRows((current) => current.map((row) => row.key === key ? { ...row, ...changes } : row));
+  };
+
+  const toImportRows = (result: ReturnType<typeof parseCatalogCsv>) => {
+    const valid = result.rows.map((item) => ({ ...item, issueList: [] as string[], rawPrice: String(item.price), rawLeadTime: String(item.leadTimeDays) }));
+    const invalid = result.invalidRows.map((item) => ({ ...item, issueList: item.issues, rawPrice: item.price, rawLeadTime: item.leadTimeDays }));
+    return [...valid, ...invalid].map((item): BulkRow => {
+      const category = categories.find((candidate) => candidate.name.toLowerCase() === item.categoryName.toLowerCase());
+      return {
+        ...makeRow(),
+        sourceRow: item.sourceRow,
+        name: item.name,
+        price: item.rawPrice,
+        categoryId: category?.id ?? "",
+        description: item.description,
+        leadTime: item.rawLeadTime || "0",
+        photoRequired: false,
+        importIssues: item.issueList,
+      };
+    });
+  };
+
+  const pendingIssues = (row: BulkRow, allRows: BulkRow[]) => {
+    const issues: string[] = [];
+    if (row.name.trim().length < 3 || row.name.trim().length > 100) issues.push("Nama produk perlu 3–100 karakter.");
+    const price = Number(row.price.replace(/\D/g, ""));
+    if (!Number.isSafeInteger(price) || price < 1_000 || price > 999_999_999_999) issues.push("Harga perlu angka Rp1.000–Rp999.999.999.999.");
+    const leadTime = Number(row.leadTime);
+    if (!Number.isInteger(leadTime) || leadTime < 0 || leadTime > 30) issues.push("Waktu persiapan harus 0–30 hari.");
+    const slug = row.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    if (slug && allRows.some((candidate) => candidate.key !== row.key && candidate.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") === slug)) {
+      issues.push("Nama ini sama dengan produk lain setelah dijadikan slug. Ubah nama atau lewati salah satu.");
+    }
+    return issues;
   };
 
   const uploadSinglePhoto = async (rowKey: string, photoId: string, file: File): Promise<{ url: string; storagePath: string } | null> => {
@@ -272,34 +306,23 @@ export default function BulkProductsPage() {
     setPendingImportFile(file);
     setImportHeaders(result.headers);
     setImportMapping(suggestCatalogImportMapping(result.headers));
-    if (result.rows.length === 0) {
+    if (result.rows.length === 0 && result.invalidRows.length === 0) {
       setPendingImport([]);
       setFeedback(result.errors.join(" ") || "Tidak ada baris produk valid di file ini.");
       return;
     }
 
+    const importedCount = result.rows.length + result.invalidRows.length;
     const hasExistingRows = rows.some((row) => row.name.trim() || row.price.trim() || row.description.trim() || row.photos.length);
-    if (hasExistingRows && !window.confirm(`Tambahkan ${result.rows.length} produk dari ${extension.toUpperCase()} ke daftar ini? Baris yang sudah diisi tetap ada.`)) return;
+    if (hasExistingRows && !window.confirm(`Tinjau ${importedCount} baris dari ${extension.toUpperCase()}? Baris yang sudah diisi tetap ada.`)) return;
 
-    const mappedRows: BulkRow[] = result.rows.map((item) => {
-      const category = categories.find((candidate) => candidate.name.toLowerCase() === item.categoryName.toLowerCase());
-      return {
-        ...makeRow(),
-        sourceRow: item.sourceRow,
-        name: item.name,
-        price: String(item.price),
-        categoryId: category?.id ?? "",
-        description: item.description,
-        leadTime: String(item.leadTimeDays),
-        photoRequired: false,
-      };
-    });
+    const mappedRows = toImportRows(result);
     setPendingImport(mappedRows);
     const unknownCategory = result.rows.some((item) => item.categoryName && !categories.some((category) => category.name.toLowerCase() === item.categoryName.toLowerCase()));
     const hasPhotoColumn = result.headers.some((header) => /^(foto|photo|image|gambar)/i.test(header.trim()));
     setFeedback([
-      `${mappedRows.length} produk siap ditinjau. Tambah foto jika ada, lalu simpan.`,
-      result.errors.length ? `Catatan impor: ${result.errors.join(" ")}` : "",
+      `${result.rows.length} produk valid, ${result.invalidRows.length} perlu diperbaiki atau dilewati.`,
+      result.errors.filter((message) => !/^Baris \d+:/.test(message)).join(" "),
       unknownCategory ? "Kategori yang belum ada dibiarkan kosong." : "",
       hasPhotoColumn ? "Kolom foto dari file tidak diimpor. Tambahkan foto di daftar produk sebelum menyimpan." : "",
     ].filter(Boolean).join(" "));
@@ -313,14 +336,11 @@ export default function BulkProductsPage() {
       const result = extension === "xlsx"
         ? await parseCatalogXlsx(await pendingImportFile.arrayBuffer(), importMapping)
         : parseCatalogCsv(await pendingImportFile.text(), importMapping);
-      const mappedRows: BulkRow[] = result.rows.map((item) => {
-        const category = categories.find((candidate) => candidate.name.toLowerCase() === item.categoryName.toLowerCase());
-        return { ...makeRow(), sourceRow: item.sourceRow, name: item.name, price: String(item.price), categoryId: category?.id ?? "", description: item.description, leadTime: String(item.leadTimeDays), photoRequired: false };
-      });
+      const mappedRows = toImportRows(result);
       setPendingImport(mappedRows);
       const hasPhotoColumn = result.headers.some((header) => /^(foto|photo|image|gambar)/i.test(header.trim()));
       setFeedback(mappedRows.length
-        ? `${mappedRows.length} produk cocok dengan pemetaan ini. Periksa ringkasan sebelum ditambahkan.${hasPhotoColumn ? " Kolom foto tidak diimpor; tambahkan foto setelahnya." : ""}`
+        ? `${result.rows.length} produk valid, ${result.invalidRows.length} perlu diperbaiki atau dilewati.${hasPhotoColumn ? " Kolom foto tidak diimpor; tambahkan foto setelahnya." : ""}`
         : result.errors.join(" ") || "Tidak ada baris produk valid dengan pemetaan ini.");
     } catch {
       setFeedback("Pemetaan belum berhasil dibaca. Pilih ulang file CSV atau XLSX.");
@@ -534,23 +554,34 @@ export default function BulkProductsPage() {
               </button>
             </div>
           )}
-          <ul className="mt-4 divide-y divide-caramel-100 border-y border-caramel-100 dark:divide-white/10 dark:border-white/10">
-            {pendingImport.slice(0, 6).map((row, index) => (
-              <li key={row.key} className="flex items-start justify-between gap-4 py-3 text-sm">
-                <span className="min-w-0"><span className="mr-2 text-xs text-cocoa-500">{row.sourceRow ? `Baris ${row.sourceRow}` : `${index + 1}.`}</span>{row.name}</span>
-                <span className="shrink-0 tabular-nums font-medium">Rp{Number(row.price).toLocaleString("id-ID")}</span>
-              </li>
-            ))}
-          </ul>
-          {pendingImport.length > 6 && <p className="mt-2 text-xs text-cocoa-600 dark:text-stone-400">dan {pendingImport.length - 6} produk lainnya</p>}
+          <div className="mt-4 space-y-3">
+            {pendingImport.map((row, index) => {
+              const issues = pendingIssues(row, pendingImport);
+              return (
+                <div key={row.key} className={`border p-3 ${issues.length ? "border-rose-300 bg-rose-50/60 dark:border-rose-900 dark:bg-rose-950/20" : "border-caramel-100 dark:border-white/10"}`}>
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-xs font-semibold text-cocoa-600 dark:text-stone-400">{row.sourceRow ? `Baris file ${row.sourceRow}` : `Produk ${index + 1}`}</p>
+                    <button type="button" onClick={() => setPendingImport((current) => current?.filter((item) => item.key !== row.key) ?? null)} className="min-h-9 px-2 text-xs font-semibold text-cocoa-600 underline dark:text-stone-300">Lewati baris</button>
+                  </div>
+                  <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_10rem_9rem]">
+                    <label className="text-xs font-medium">Nama produk<input value={row.name} onChange={(event) => setPendingImport((current) => current?.map((item) => item.key === row.key ? { ...item, name: event.target.value } : item) ?? null)} className="mt-1 min-h-10 w-full border border-caramel-200 bg-white px-3 text-sm dark:border-white/15 dark:bg-stone-950" /></label>
+                    <label className="text-xs font-medium">Harga (Rp)<input inputMode="numeric" value={row.price} onChange={(event) => setPendingImport((current) => current?.map((item) => item.key === row.key ? { ...item, price: event.target.value.replace(/\D/g, "") } : item) ?? null)} className="mt-1 min-h-10 w-full border border-caramel-200 bg-white px-3 text-sm tabular-nums dark:border-white/15 dark:bg-stone-950" /></label>
+                    <label className="text-xs font-medium">Persiapan (hari)<input type="number" min={0} max={30} value={row.leadTime} onChange={(event) => setPendingImport((current) => current?.map((item) => item.key === row.key ? { ...item, leadTime: event.target.value } : item) ?? null)} className="mt-1 min-h-10 w-full border border-caramel-200 bg-white px-3 text-sm dark:border-white/15 dark:bg-stone-950" /></label>
+                  </div>
+                  {issues.length > 0 && <p className="mt-2 text-xs text-rose-800 dark:text-rose-300">{issues.join(" ")}</p>}
+                </div>
+              );
+            })}
+          </div>
           <button
             type="button"
+            disabled={pendingImport.length === 0 || pendingImport.some((row) => pendingIssues(row, pendingImport).length > 0)}
             onClick={() => {
               setRows((current) => [...current.filter((row) => row.name.trim() || row.price.trim() || row.description.trim() || row.photos.length), ...pendingImport]);
               setPendingImport(null);
               setFeedback(`${pendingImport.length} produk ditambahkan ke daftar. Tinjau detail dan tambahkan foto sebelum disimpan.`);
             }}
-            className="mt-4 min-h-12 w-full border border-cocoa-900 bg-cocoa-900 px-4 text-sm font-semibold text-white hover:bg-cocoa-800 sm:w-auto dark:border-stone-200 dark:bg-stone-100 dark:text-stone-950"
+            className="mt-4 min-h-12 w-full border border-cocoa-900 bg-cocoa-900 px-4 text-sm font-semibold text-white hover:bg-cocoa-800 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto dark:border-stone-200 dark:bg-stone-100 dark:text-stone-950"
           >
             Tambahkan ke daftar
           </button>

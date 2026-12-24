@@ -7,6 +7,16 @@ export interface ImportedCatalogRow {
   sourceRow: number;
 }
 
+export interface InvalidCatalogImportRow {
+  name: string;
+  price: string;
+  categoryName: string;
+  description: string;
+  leadTimeDays: string;
+  sourceRow: number;
+  issues: string[];
+}
+
 export type CatalogImportField = "name" | "price" | "categoryName" | "description" | "leadTimeDays";
 export type CatalogImportMapping = Partial<Record<CatalogImportField, string>>;
 export const CATALOG_IMPORT_FIELDS: ReadonlyArray<{ field: CatalogImportField; label: string; required?: boolean }> = [
@@ -19,6 +29,7 @@ export const CATALOG_IMPORT_FIELDS: ReadonlyArray<{ field: CatalogImportField; l
 
 export interface CatalogCsvImportResult {
   rows: ImportedCatalogRow[];
+  invalidRows: InvalidCatalogImportRow[];
   errors: string[];
   headers: string[];
 }
@@ -102,7 +113,7 @@ function parseRupiah(value: string): number | null {
 
 export function parseCatalogCsv(source: string, mapping: CatalogImportMapping = {}): CatalogCsvImportResult {
   if (new TextEncoder().encode(source).byteLength > MAX_CSV_BYTES) {
-    return { rows: [], errors: ["File CSV terlalu besar. Maksimal 200 KB."], headers: [] };
+    return { rows: [], invalidRows: [], errors: ["File CSV terlalu besar. Maksimal 200 KB."], headers: [] };
   }
 
   const firstLine = source.replace(/^\uFEFF/, "").split(/\r?\n/, 1)[0] ?? "";
@@ -116,9 +127,9 @@ export function parseCatalogCsv(source: string, mapping: CatalogImportMapping = 
   try {
     records = parseRecords(source, delimiter);
   } catch (error) {
-    return { rows: [], errors: [error instanceof Error ? error.message : "File CSV tidak terbaca."], headers: [] };
+    return { rows: [], invalidRows: [], errors: [error instanceof Error ? error.message : "File CSV tidak terbaca."], headers: [] };
   }
-  if (records.length < 2) return { rows: [], errors: ["CSV perlu baris judul kolom dan minimal satu produk."], headers: records[0] ?? [] };
+  if (records.length < 2) return { rows: [], invalidRows: [], errors: ["CSV perlu baris judul kolom dan minimal satu produk."], headers: records[0] ?? [] };
 
   const headers = records[0].map((header) => header.replace(/^\uFEFF/, "").trim());
   const columns = new Map<string, number>();
@@ -138,11 +149,12 @@ export function parseCatalogCsv(source: string, mapping: CatalogImportMapping = 
     }
   }
   if (!columns.has("name") || !columns.has("price")) {
-    return { rows: [], errors: ["Pilih kolom untuk nama produk dan harga sebelum melanjutkan."], headers };
+    return { rows: [], invalidRows: [], errors: ["Pilih kolom untuk nama produk dan harga sebelum melanjutkan."], headers };
   }
 
   const errors: string[] = [];
   const rows: ImportedCatalogRow[] = [];
+  const invalidRows: InvalidCatalogImportRow[] = [];
   const slugRows = new Map<string, number>();
   const dataRecords = records.slice(1);
   if (dataRecords.length > MAX_IMPORTED_ROWS) {
@@ -156,30 +168,27 @@ export function parseCatalogCsv(source: string, mapping: CatalogImportMapping = 
     const price = parseRupiah(get("price"));
     const sourceRow = index + 2;
     if (!name && !get("price")) continue;
-    if (name.length < 3 || name.length > 100) {
-      errors.push(`Baris ${sourceRow}: nama produk perlu 3–100 karakter.`);
-      continue;
-    }
+    const rowIssues: string[] = [];
+    if (name.length < 3 || name.length > 100) rowIssues.push("Nama produk perlu 3–100 karakter.");
     const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
     const previousRow = slugRows.get(slug);
     if (slug && previousRow !== undefined) {
-      errors.push(`Baris ${sourceRow}: nama ini menghasilkan slug yang sama dengan baris ${previousRow}; ubah salah satu nama sebelum disimpan.`);
+      rowIssues.push(`Nama menghasilkan slug yang sama dengan baris ${previousRow}; ubah salah satu nama.`);
     } else if (slug) {
       slugRows.set(slug, sourceRow);
     }
-    if (price === null) {
-      errors.push(`Baris ${sourceRow}: harga perlu angka minimal Rp1.000.`);
-      continue;
-    }
+    if (price === null) rowIssues.push("Harga perlu angka minimal Rp1.000.");
     const leadTimeRaw = get("leadTimeDays");
     const leadTimeDays = leadTimeRaw ? Number(leadTimeRaw) : 0;
-    if (!Number.isInteger(leadTimeDays) || leadTimeDays < 0 || leadTimeDays > 30) {
-      errors.push(`Baris ${sourceRow}: waktu persiapan harus 0–30 hari.`);
+    if (!Number.isInteger(leadTimeDays) || leadTimeDays < 0 || leadTimeDays > 30) rowIssues.push("Waktu persiapan harus 0–30 hari.");
+    if (rowIssues.length) {
+      errors.push(...rowIssues.map((issue) => `Baris ${sourceRow}: ${issue}`));
+      invalidRows.push({ name, price: get("price"), categoryName: get("categoryName").slice(0, 80), description: get("description").slice(0, 4_000), leadTimeDays: leadTimeRaw, sourceRow, issues: rowIssues });
       continue;
     }
     rows.push({
       name,
-      price,
+      price: price!,
       categoryName: get("categoryName").slice(0, 80),
       description: get("description").slice(0, 4_000),
       leadTimeDays,
@@ -187,7 +196,7 @@ export function parseCatalogCsv(source: string, mapping: CatalogImportMapping = 
     });
   }
 
-  return { rows, errors, headers };
+  return { rows, invalidRows, errors, headers };
 }
 
 export const CATALOG_CSV_TEMPLATE = [

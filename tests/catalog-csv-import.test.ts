@@ -19,7 +19,9 @@ assert.equal(manuallyMapped.rows[0].price, 125000);
 assert.equal(manuallyMapped.rows[0].categoryName, "Hampers");
 assert.deepEqual(manuallyMapped.headers, ["Nama Barang", "Nominal Jual", "Kelompok"]);
 const duplicateSlugs = parseCatalogCsv("nama,harga\nBuket Mawar,125000\nBuket-Mawar,125000");
-assert.equal(duplicateSlugs.rows.length, 2, "duplicate rows remain available for seller correction");
+assert.equal(duplicateSlugs.rows.length, 1);
+assert.equal(duplicateSlugs.invalidRows.length, 1, "duplicate rows remain available for seller correction or skipping");
+assert.equal(duplicateSlugs.invalidRows[0].sourceRow, 3);
 assert.match(duplicateSlugs.errors[0], /Baris 3.*slug yang sama dengan baris 2/);
 
 const semicolon = parseCatalogCsv("Nama;Harga;Kategori;Deskripsi;Waktu Persiapan\n\"Paket, spesial\";Rp 1.250.000;Gift;Isi custom;4");
@@ -31,9 +33,12 @@ assert.equal(semicolon.rows[0].categoryName, "Gift");
 const partial = parseCatalogCsv("name,price,lead_time_days\nRoti,500,0\nHampers,70000,31\nBuket,80000,2");
 assert.equal(partial.rows.length, 1);
 assert.equal(partial.rows[0].name, "Buket");
+assert.deepEqual(partial.invalidRows.map(({ sourceRow }) => sourceRow), [2, 3]);
+assert.equal(partial.invalidRows[0].price, "500");
+assert.equal(partial.invalidRows[1].leadTimeDays, "31");
 assert.deepEqual(partial.errors, [
-  "Baris 2: harga perlu angka minimal Rp1.000.",
-  "Baris 3: waktu persiapan harus 0–30 hari.",
+  "Baris 2: Harga perlu angka minimal Rp1.000.",
+  "Baris 3: Waktu persiapan harus 0–30 hari.",
 ]);
 
 assert.match(parseCatalogCsv("nama,detail\nProduk,abc").errors[0], /Pilih kolom.*nama produk dan harga/);
@@ -76,7 +81,8 @@ async function testXlsxImport() {
   XLSX.utils.book_append_sheet(formulaBook, formulaSheet, "Produk");
   const formulaResult = await parseCatalogXlsx(XLSX.write(formulaBook, { type: "array", bookType: "xlsx" }) as ArrayBuffer);
   assert.equal(formulaResult.rows.length, 0, "formula cells are not accepted as seller-entered product values");
-  assert.match(formulaResult.errors[0], /harga perlu angka/);
+  assert.equal(formulaResult.invalidRows.length, 1, "formula rows remain available to correct or skip");
+  assert.match(formulaResult.errors[0], /harga perlu angka/i);
 
   const wideWorkbook = await parseCatalogXlsx(makeXlsx([["Nama", "Harga", ...Array.from({ length: 50 }, (_, index) => `Kolom ${index + 1}`)]]));
   assert.match(wideWorkbook.errors[0], /Maksimal 50 kolom/);
