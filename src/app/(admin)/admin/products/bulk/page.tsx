@@ -57,6 +57,7 @@ export default function BulkProductsPage() {
   const [newCatName, setNewCatName] = useState("");
   const [creatingCategory, setCreatingCategory] = useState(false);
   const [rows, setRows] = useState<BulkRow[]>(() => [makeRow()]);
+  const [pendingImport, setPendingImport] = useState<BulkRow[] | null>(null);
   const [saving, setSaving] = useState(false);
   const [importingFile, setImportingFile] = useState(false);
   const [feedback, setFeedback] = useState("");
@@ -284,7 +285,7 @@ export default function BulkProductsPage() {
         photoRequired: false,
       };
     });
-    setRows((current) => [...current.filter((row) => row.name.trim() || row.price.trim() || row.description.trim() || row.photos.length), ...mappedRows]);
+    setPendingImport(mappedRows);
     const unknownCategory = result.rows.some((item) => item.categoryName && !categories.some((category) => category.name.toLowerCase() === item.categoryName.toLowerCase()));
     setFeedback([
       `${mappedRows.length} produk siap ditinjau. Tambah foto jika ada, lalu simpan.`,
@@ -457,6 +458,44 @@ export default function BulkProductsPage() {
           <span>{feedback}</span>
           <button onClick={() => setFeedback("")} className="text-cocoa-400 hover:text-cocoa-600"><X size={16} /></button>
         </div>
+      )}
+
+      {pendingImport && (
+        <section aria-labelledby="import-preview-title" className="border border-caramel-300 bg-white p-4 dark:border-white/15 dark:bg-stone-900 sm:p-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 id="import-preview-title" className="text-base font-semibold text-cocoa-950 dark:text-white">
+                Tinjau {pendingImport.length} produk
+              </h2>
+              <p className="mt-1 text-sm text-cocoa-600 dark:text-stone-300">
+                Belum masuk ke daftar. Cek nama dan harga, lalu tambahkan kalau sudah benar.
+              </p>
+            </div>
+            <button type="button" onClick={() => setPendingImport(null)} className="min-h-11 px-3 text-sm font-medium text-cocoa-700 underline underline-offset-4 dark:text-stone-300">
+              Batal
+            </button>
+          </div>
+          <ul className="mt-4 divide-y divide-caramel-100 border-y border-caramel-100 dark:divide-white/10 dark:border-white/10">
+            {pendingImport.slice(0, 6).map((row, index) => (
+              <li key={row.key} className="flex items-start justify-between gap-4 py-3 text-sm">
+                <span className="min-w-0"><span className="mr-2 text-xs text-cocoa-500">{index + 1}.</span>{row.name}</span>
+                <span className="shrink-0 tabular-nums font-medium">Rp{Number(row.price).toLocaleString("id-ID")}</span>
+              </li>
+            ))}
+          </ul>
+          {pendingImport.length > 6 && <p className="mt-2 text-xs text-cocoa-600 dark:text-stone-400">dan {pendingImport.length - 6} produk lainnya</p>}
+          <button
+            type="button"
+            onClick={() => {
+              setRows((current) => [...current.filter((row) => row.name.trim() || row.price.trim() || row.description.trim() || row.photos.length), ...pendingImport]);
+              setPendingImport(null);
+              setFeedback(`${pendingImport.length} produk ditambahkan ke daftar. Tinjau detail dan tambahkan foto sebelum disimpan.`);
+            }}
+            className="mt-4 min-h-12 w-full border border-cocoa-900 bg-cocoa-900 px-4 text-sm font-semibold text-white hover:bg-cocoa-800 sm:w-auto dark:border-stone-200 dark:bg-stone-100 dark:text-stone-950"
+          >
+            Tambahkan ke daftar
+          </button>
+        </section>
       )}
 
       {/* Quick Category Creator Bar */}
