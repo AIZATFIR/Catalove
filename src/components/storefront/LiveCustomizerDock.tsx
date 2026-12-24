@@ -1468,8 +1468,8 @@ export function LiveCustomizerDock() {
                 <label className="text-xs font-semibold text-[var(--storefront-muted)]">
                   Subjudul
                 </label>
-                <input
-                  type="text"
+                <textarea
+                  rows={3}
                   value={settings.hero_subtitle || ""}
                   onChange={(e) =>
                     saveEditorSettings({
@@ -1478,7 +1478,7 @@ export function LiveCustomizerDock() {
                     })
                   }
                   placeholder="Ubah warna, font, tata letak."
-                  className="w-full rounded-xl bg-[var(--storefront-surface)] px-3 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-[var(--storefront-accent)]"
+                  className="min-h-20 w-full resize-y rounded-xl bg-[var(--storefront-surface)] px-3 py-2.5 text-sm leading-relaxed focus:outline-none focus:ring-1 focus:ring-[var(--storefront-accent)]"
                 />
               </div>
             </div>

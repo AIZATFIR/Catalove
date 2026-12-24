@@ -218,6 +218,8 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 
 **Environment check (2026-12-29):** Vercel Preview variables exist and the configured Supabase hostname matches `vrugrxcajlkhsvmnayfc.supabase.co`; no values were printed. Supabase CLI confirms the Catalove project is `INACTIVE`, so live migration status and rate limiting cannot be verified or changed yet. The isolated PostgreSQL migration suite now includes the rate-limit migration and its RLS, function privilege, input validation, and cap assertions; local execution passed.
 
+**Hero copy on mobile (2026-12-29):** a 360px Canvas browser pass found the inline Hero subtitle editor was a single-line input, clipping most of the copy while editing. All Hero layouts and the Gaya inspector now use multiline text areas. Recheck at 360px measured no document overflow (`scrollWidth 345px`, viewport `360px`) and the sample subtitle fit inside its three visible rows (`scrollHeight 110px`, `clientHeight 110px`). This closes the inline Hero-copy visibility issue only; the full Pro form, file picker, and publish path still need authenticated device testing.
+
 ## Milestone 3B — Configurable custom quote
 
 **Goal:** handle custom products where the buyer needs to describe a job before the seller can confirm the price.

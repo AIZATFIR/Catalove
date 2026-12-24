@@ -206,7 +206,7 @@ export function Hero({
                 <textarea rows={2} value={title} onChange={(e) => updateHeroField("hero_title", e.target.value)} aria-label="Edit judul utama Hero" className={`w-full max-w-2xl resize-none rounded-xl border border-dashed border-[var(--storefront-accent)] bg-white/70 px-3 py-2 font-serif font-medium tracking-tight text-[var(--storefront-ink)] focus:outline-none ${headingSizeClass}`} />
               ) : <h1 data-gsap-title className={`max-w-2xl break-words font-serif font-medium tracking-[-0.03em] text-[var(--storefront-ink)] ${headingSizeClass}`}>{title}</h1>}
               {isCanvasMode ? (
-                <input value={subtitle} onChange={(e) => updateHeroField("hero_subtitle", e.target.value)} aria-label="Edit subjudul Hero" className={`w-full max-w-xl rounded-xl border border-dashed border-[var(--storefront-accent)] bg-white/70 px-3 py-2 text-[var(--storefront-ink)] focus:outline-none ${bodySizeClass}`} />
+                <textarea rows={3} value={subtitle} onChange={(e) => updateHeroField("hero_subtitle", e.target.value)} aria-label="Edit subjudul Hero" className={`min-h-20 w-full max-w-xl resize-none rounded-xl border border-dashed border-[var(--storefront-accent)] bg-white/70 px-3 py-2 text-[var(--storefront-ink)] leading-relaxed focus:outline-none ${bodySizeClass}`} />
               ) : <p className={`max-w-xl break-words text-[var(--storefront-ink)] opacity-80 ${bodySizeClass}`}>{subtitle}</p>}
             </div>
             {renderActionButtons(isCentered)}
@@ -257,7 +257,7 @@ export function Hero({
         >
           {isCanvasMode ? (
             <textarea
-              rows={2}
+              rows={3}
               value={title}
               onChange={(e) => updateHeroField("hero_title", e.target.value)}
               aria-label="Edit judul utama Hero"
@@ -275,12 +275,12 @@ export function Hero({
           )}
 
           {isCanvasMode ? (
-            <input
-              type="text"
+            <textarea
+              rows={2}
               value={subtitle}
               onChange={(e) => updateHeroField("hero_subtitle", e.target.value)}
               aria-label="Edit subjudul Hero"
-              className={`w-full max-w-2xl rounded-xl border border-dashed border-[var(--storefront-accent)] bg-white/60 dark:bg-white/5 px-4 py-2 text-[var(--storefront-ink)] focus:outline-none ${bodySizeClass} ${
+              className={`min-h-14 w-full max-w-2xl resize-none rounded-xl border border-dashed border-[var(--storefront-accent)] bg-white/60 dark:bg-white/5 px-4 py-2 leading-relaxed text-[var(--storefront-ink)] focus:outline-none ${bodySizeClass} ${
                 centerBlock ? "text-center" : "text-left"
               }`}
             />
@@ -366,12 +366,12 @@ export function Hero({
             )}
 
             {isCanvasMode ? (
-              <input
-                type="text"
+              <textarea
+                rows={3}
                 value={subtitle}
                 onChange={(e) => updateHeroField("hero_subtitle", e.target.value)}
                 aria-label="Edit subjudul Hero"
-                className={`w-full max-w-md rounded-xl border border-dashed border-[var(--storefront-accent)] bg-white/65 dark:bg-white/5 px-3 py-1.5 text-[var(--storefront-ink)] focus:outline-none ${bodySizeClass} ${
+                className={`min-h-14 w-full max-w-md resize-none rounded-xl border border-dashed border-[var(--storefront-accent)] bg-white/65 dark:bg-white/5 px-3 py-2 leading-relaxed text-[var(--storefront-ink)] focus:outline-none ${bodySizeClass} ${
                   isCentered ? "text-center mx-auto" : "text-left"
                 }`}
               />
