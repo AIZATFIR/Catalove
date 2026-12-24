@@ -18,6 +18,9 @@ assert.equal(manuallyMapped.rows[0].name, "Buket Pagi");
 assert.equal(manuallyMapped.rows[0].price, 125000);
 assert.equal(manuallyMapped.rows[0].categoryName, "Hampers");
 assert.deepEqual(manuallyMapped.headers, ["Nama Barang", "Nominal Jual", "Kelompok"]);
+const duplicateSlugs = parseCatalogCsv("nama,harga\nBuket Mawar,125000\nBuket-Mawar,125000");
+assert.equal(duplicateSlugs.rows.length, 2, "duplicate rows remain available for seller correction");
+assert.match(duplicateSlugs.errors[0], /Baris 3.*slug yang sama dengan baris 2/);
 
 const semicolon = parseCatalogCsv("Nama;Harga;Kategori;Deskripsi;Waktu Persiapan\n\"Paket, spesial\";Rp 1.250.000;Gift;Isi custom;4");
 assert.equal(semicolon.errors.length, 0);

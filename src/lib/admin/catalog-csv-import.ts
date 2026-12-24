@@ -143,6 +143,7 @@ export function parseCatalogCsv(source: string, mapping: CatalogImportMapping = 
 
   const errors: string[] = [];
   const rows: ImportedCatalogRow[] = [];
+  const slugRows = new Map<string, number>();
   const dataRecords = records.slice(1);
   if (dataRecords.length > MAX_IMPORTED_ROWS) {
     errors.push("Maksimal 100 baris per impor. Pisahkan daftar menjadi beberapa file.");
@@ -158,6 +159,13 @@ export function parseCatalogCsv(source: string, mapping: CatalogImportMapping = 
     if (name.length < 3 || name.length > 100) {
       errors.push(`Baris ${sourceRow}: nama produk perlu 3–100 karakter.`);
       continue;
+    }
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    const previousRow = slugRows.get(slug);
+    if (slug && previousRow !== undefined) {
+      errors.push(`Baris ${sourceRow}: nama ini menghasilkan slug yang sama dengan baris ${previousRow}; ubah salah satu nama sebelum disimpan.`);
+    } else if (slug) {
+      slugRows.set(slug, sourceRow);
     }
     if (price === null) {
       errors.push(`Baris ${sourceRow}: harga perlu angka minimal Rp1.000.`);

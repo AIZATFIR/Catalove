@@ -212,6 +212,8 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 
 **Spreadsheet import review:** CSV/XLSX imports now stop at an explicit review step before rows enter the editable product list. Sellers can preview imported names/prices and cancel. Column mapping is prefilled from known aliases and can be changed for each supported field, including files with custom headers; formula cells remain rejected. Local CSV/XLSX parser tests cover custom mapping. Live authenticated UI and publication remain unverified.
 
+**Spreadsheet import integrity:** duplicate normalized slugs are retained for correction and identified by source row. Spreadsheet photo columns are explicitly called out because media is not imported; sellers are told to attach photos after review. Parser tests cover duplicate reporting. Lint (0 errors, 72 warnings) and production build pass.
+
 **Environment check (2026-12-29):** Vercel Preview variables exist and the configured Supabase hostname matches `vrugrxcajlkhsvmnayfc.supabase.co`; no values were printed. Supabase CLI confirms the Catalove project is `INACTIVE`, so live migration status and rate limiting cannot be verified or changed yet. The isolated PostgreSQL migration suite now includes the rate-limit migration and its RLS, function privilege, input validation, and cap assertions; local execution passed.
 
 ## Milestone 3B — Configurable custom quote

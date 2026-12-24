@@ -27,6 +27,7 @@ type PhotoItem = {
 type BulkRow = {
   key: string;
   requestId: string;
+  sourceRow?: number;
   name: string;
   price: string;
   categoryId: string;
@@ -284,6 +285,7 @@ export default function BulkProductsPage() {
       const category = categories.find((candidate) => candidate.name.toLowerCase() === item.categoryName.toLowerCase());
       return {
         ...makeRow(),
+        sourceRow: item.sourceRow,
         name: item.name,
         price: String(item.price),
         categoryId: category?.id ?? "",
@@ -294,10 +296,12 @@ export default function BulkProductsPage() {
     });
     setPendingImport(mappedRows);
     const unknownCategory = result.rows.some((item) => item.categoryName && !categories.some((category) => category.name.toLowerCase() === item.categoryName.toLowerCase()));
+    const hasPhotoColumn = result.headers.some((header) => /^(foto|photo|image|gambar)/i.test(header.trim()));
     setFeedback([
       `${mappedRows.length} produk siap ditinjau. Tambah foto jika ada, lalu simpan.`,
-      result.errors.length ? `Baris dilewati: ${result.errors.join(" ")}` : "",
+      result.errors.length ? `Catatan impor: ${result.errors.join(" ")}` : "",
       unknownCategory ? "Kategori yang belum ada dibiarkan kosong." : "",
+      hasPhotoColumn ? "Kolom foto dari file tidak diimpor. Tambahkan foto di daftar produk sebelum menyimpan." : "",
     ].filter(Boolean).join(" "));
   };
 
@@ -311,11 +315,12 @@ export default function BulkProductsPage() {
         : parseCatalogCsv(await pendingImportFile.text(), importMapping);
       const mappedRows: BulkRow[] = result.rows.map((item) => {
         const category = categories.find((candidate) => candidate.name.toLowerCase() === item.categoryName.toLowerCase());
-        return { ...makeRow(), name: item.name, price: String(item.price), categoryId: category?.id ?? "", description: item.description, leadTime: String(item.leadTimeDays), photoRequired: false };
+        return { ...makeRow(), sourceRow: item.sourceRow, name: item.name, price: String(item.price), categoryId: category?.id ?? "", description: item.description, leadTime: String(item.leadTimeDays), photoRequired: false };
       });
       setPendingImport(mappedRows);
+      const hasPhotoColumn = result.headers.some((header) => /^(foto|photo|image|gambar)/i.test(header.trim()));
       setFeedback(mappedRows.length
-        ? `${mappedRows.length} produk cocok dengan pemetaan ini. Periksa ringkasan sebelum ditambahkan.`
+        ? `${mappedRows.length} produk cocok dengan pemetaan ini. Periksa ringkasan sebelum ditambahkan.${hasPhotoColumn ? " Kolom foto tidak diimpor; tambahkan foto setelahnya." : ""}`
         : result.errors.join(" ") || "Tidak ada baris produk valid dengan pemetaan ini.");
     } catch {
       setFeedback("Pemetaan belum berhasil dibaca. Pilih ulang file CSV atau XLSX.");
@@ -532,7 +537,7 @@ export default function BulkProductsPage() {
           <ul className="mt-4 divide-y divide-caramel-100 border-y border-caramel-100 dark:divide-white/10 dark:border-white/10">
             {pendingImport.slice(0, 6).map((row, index) => (
               <li key={row.key} className="flex items-start justify-between gap-4 py-3 text-sm">
-                <span className="min-w-0"><span className="mr-2 text-xs text-cocoa-500">{index + 1}.</span>{row.name}</span>
+                <span className="min-w-0"><span className="mr-2 text-xs text-cocoa-500">{row.sourceRow ? `Baris ${row.sourceRow}` : `${index + 1}.`}</span>{row.name}</span>
                 <span className="shrink-0 tabular-nums font-medium">Rp{Number(row.price).toLocaleString("id-ID")}</span>
               </li>
             ))}
