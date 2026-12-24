@@ -2,7 +2,7 @@
 
 Product goal and owner intent: [Product Vision](PRODUCT_VISION.md).
 
-**Status:** PRD aligned; local editor and buyer flows are in verification; live Pro service awaits runtime credentials (updated 2026-12-29)
+**Status:** PRD aligned; local editor and buyer flows are in verification; live Pro service awaits an active Supabase project and production environment configuration (updated 2026-12-24)
 **Companion PRD:** [Catalog Creator PRD](../superpowers/specs/2026-12-08-catalove-catalog-creator-prd.md)  
 **Requirement IDs:** [Structured requirements](catalog-creator-requirements.json)
 **Project guide:** [Catalove Project Guide](../../PROJECT_GUIDE.md)
@@ -223,6 +223,8 @@ The latest implementation also aligns the register, privacy, and terms pages wit
 **Canvas section controls on mobile (2026-12-29):** in a clean local browser profile at 360px, opened the add-section menu, added FAQ (3 → 4 sections), removed FAQ (4 → 3), then moved Hero below Katalog using its visible move control. Reload preserved the Katalog/Hero/Alur order. Each state kept `documentElement.scrollWidth <= innerWidth`. This verifies add/remove/reorder through touch-sized controls and reload for the sample local draft; Pro multi-device persistence and physical touch sensors remain unverified.
 
 **Local product draft form flow (2026-12-29):** the form was exercised at 360px with a local-only harness: selecting a photo, entering a name and price, saving, returning to Canvas, and reloading retained the local product and photo without horizontal overflow. The harness route was removed and the public no-account product route remains Pro-gated. The test exposed that local draft save still waited for a server settings sync; local-preview mode now keeps settings local and proceeds without that network step. Actual device gallery/camera picker behavior and authenticated Pro publishing remain unverified.
+
+**Supabase and Vercel release gate recheck (2026-12-24):** Vercel Preview has `NEXT_PUBLIC_SUPABASE_URL`, the Catalove project ref, the anon key and a hidden service-role secret configured; the URL host/ref match project `vrugrxcajlkhsvmnayfc`. The Supabase Management API lists that project as `INACTIVE`, and linked migration history cannot connect (login-role creation times out). The protected Preview `/api/health` therefore returns 503. Vercel Production currently has no environment variables and its current deployment predates this branch by 15 days. This is not a live Pro system. The project must be resumed in Supabase Dashboard, migrations inspected/applied to that exact project, and production environment values configured before public publishing or paid onboarding can be enabled.
 
 ## Milestone 3B — Configurable custom quote
 
